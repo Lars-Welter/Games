@@ -21,4 +21,9 @@ const PROJEKTE = [
 		text: "Fußball, sieben gegen sieben. Zeichne Pässe, Flanken und Schüsse mit dem Finger, gewinne das Turnier und kaufe neue Frisuren.",
 		en: "Football, seven a side. Draw passes, crosses and shots with your finger, win the cup and buy new hairstyles. In German.",
 	},
+	{
+		ordner: "spiele/friseursalon/", name: "Friseursalon", art: "Spiel", bild: "friseursalon.jpg", stand: "friseursalon",
+		text: "Immer neue Kunden mit neuen Wünschen. Waschen, schneiden, färben, locken und flechten, und auch die Bärte kommen dran.",
+		en: "New customers with new wishes all the time. Wash, cut, dye, curl and braid their hair, and trim the beards too. In German.",
+	},
 ];

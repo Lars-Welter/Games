@@ -1,0 +1,12 @@
+{
+  "name": "Friseursalon",
+  "short_name": "Friseursalon",
+  "lang": "de",
+  "start_url": ".",
+  "display": "fullscreen",
+  "background_color": "#5fc4c0",
+  "theme_color": "#0e6f78",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

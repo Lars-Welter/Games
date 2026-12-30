@@ -6,6 +6,7 @@ Eine schlichte Liste, getrennt nach Spielen und Programmen. Eine Rubrik ohne Ein
 index.html, projekte.js, bilder/, icon.png             die Auswahl
 spiele/blue-world/                                     Blue World, hier im Repository unter blue-world/
 spiele/strich-und-tor/                                 Strich und Tor, hier im Repository unter strich-und-tor/
+spiele/friseursalon/                                   Friseursalon, hier im Repository unter friseursalon/
 spiele/<name>/                                         weitere Spiele
 programme/<name>/                                      Programme
 ```
@@ -19,7 +20,7 @@ programme/<name>/                                      Programme
 4. In `index.html` die Zahl hinter `projekte.js?v=` um eins erhöhen.
 
 Alle Spiele teilen sich den Speicher des Browsers. Jedes braucht deshalb einen eigenen Namen für seinen
-Spielstand, zum Beispiel `mein-spiel-save`. `blue-world` und `strich-und-tor` sind vergeben.
+Spielstand, zum Beispiel `mein-spiel-save`. `blue-world`, `strich-und-tor` und `friseursalon` sind vergeben.
 
 Steht der Fortschritt unter `lerex:<ordnername>` im `localStorage`, zeigt ihn die Auswahl auf dem Knopf.
 
