@@ -382,7 +382,7 @@ function wardrobe(){
     for(const s of['head','neck'])ch(s+'s',[btn(!me()[s],'Nichts',icon(()=>line([[-22,22],[22,-22]],'#e9c4cd',9),40),()=>{me()[s]='';snd.pop();save()}),...ACC[s].map(a=>{const own=S.owned.includes(a.id);
       return btn(me()[s]===a.id,a.n,icon(()=>at(a.i[1],a.i[2],a.d,a.i[0]),52),()=>{
         if(!own){if(S.stars<a.p){$('wardM').textContent=`Dir fehlen noch ${a.p-S.stars} Sterne. Kümmere dich um deine Tiere, dann bekommst du welche!`;tone(200,.15,{to:150});return}S.stars-=a.p;S.owned.push(a.id);snd.star()}else snd.pop();
-        me()[s]=a.id;$('wardM').textContent=`${a.n} steht ${me().name} super!`;top();save()},own?0:a.p)})])};
+        me()[s]=a.id;$('wardM').textContent=`Das steht ${me().name} super!`;top();save()},own?0:a.p)})])};
   fill();$('ward').showModal();
 }
 function mirror(){const o=c;c=$('mirror').getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,520,560);c.fillStyle='#ffb3ca';c.beginPath();c.ellipse(260,540,300,90,0,0,TAU);c.fill();
