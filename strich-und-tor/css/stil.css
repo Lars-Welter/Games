@@ -111,5 +111,11 @@ input[type=text] { width: 100%; min-height: 48px; font-size: 18px; font-weight: 
   .home .club { flex: 1; } .hint, .hint.up { top: auto; bottom: 16px; left: 12px; transform: none; max-width: min(44vw, 420px); }
 }
 @media (max-height: 480px) { .home header { padding-bottom: 2px; } .home .logo h1 { font-size: min(9vw, 15.5vh); } .menu { gap: 8px; } .karte { padding: 8px 8px 8px 62px; min-height: 62px; align-content: center; border-radius: 15px; } .karte b { font-size: 17px; } .karte small { display: none; } .karte .bild { inset: 9px auto auto 8px; height: 44px; } .karte .bild canvas { width: 48px; height: 48px; } .karte .bild canvas + canvas { display: none; } .pokal .cupsvg { width: 42px; } .kachel { flex-direction: row; min-height: 46px; padding: 3px 8px 3px 5px; font-size: 14px; text-align: left; border-radius: 12px; justify-content: center; } .kachel img, .kachel canvas { width: 34px; height: 34px; } .menu .hub { min-height: 40px; } .home .logo svg { display: none; } .final { font-size: 48px; } }
+/* Niedriges Hochformat, etwa ein Handy mit den Leisten des Browsers: Spieler neben dem Schriftzug, flachere Karten */
+@media (max-height: 780px) and (max-aspect-ratio: 99/100) {
+  .home { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 55%) minmax(0, 1fr); } .home header, .home .menu { grid-column: 1 / -1; } .home .logo { grid-area: 2 / 1; padding-right: 0; } .home .logo svg { width: 48vw; } .home .stage { grid-area: 2 / 2; margin-bottom: 10px; }
+  .karte { padding: 8px 4px 8px 56px; min-height: 74px; align-content: center; border-radius: 16px; } .karte b { font-size: clamp(12.5px, 3.9vw, 22px); } .karte small { display: none; } .karte .bild { inset: 0 auto 0 7px; height: auto; align-items: center; } .karte .bild canvas { width: 44px; height: 44px; } .karte .bild canvas + canvas { display: none; } .pokal .cupsvg { width: 44px; }
+}
+@media (max-width: 345px) and (max-height: 780px) { .karte { padding-left: 45px; } .karte .bild canvas, .pokal .cupsvg { width: 34px; height: 34px; } }
 @media (max-width: 420px) { .subbtn { font-size: 17px; padding-inline: 14px; } }
 @media (prefers-reduced-motion: reduce) { .msg, .msg.band::before, .zug, .spitze { animation: none; } }

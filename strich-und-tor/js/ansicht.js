@@ -85,7 +85,7 @@
       const s = o.stage(), H = o.head ? 0.95 : 2.75, cy = o.head ? 1.88 : 1.1;
       const fov = 32; this.cam.fov = fov;
       const d = (H / 2 / Math.tan((fov * Math.PI) / 360)) * (this.h / Math.max(60, s.height)), wNeed = (o.head ? 0.95 : 1.75) / 2 / Math.tan((fov * Math.PI) / 360) * (this.h / Math.max(60, s.width));
-      const D = Math.max(d, wNeed);
+      const D = Math.min(Math.max(d, wNeed), 15); // nie hinter das Tor zurück
       this.cam.position.set(0, cy + D * (o.head ? 0.04 : 0.055), 14 + D); this.cam.lookAt(0, cy, 14);
       this.cam.setViewOffset(this.w, this.h, this.w / 2 - (s.left + s.width / 2), this.h / 2 - (s.top + s.height / 2), this.w, this.h);
       this.sun.target.position.set(0, 0, 14); this.sun.position.set(-15, 17, 32);
