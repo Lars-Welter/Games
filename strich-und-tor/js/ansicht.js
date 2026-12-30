@@ -1,0 +1,292 @@
+// Darstellung: Kamera, Spielszene, Fingerstrich und Umkleide-Vorschau.
+(function () {
+  const SUT = window.SUT, T = window.THREE, { W, L, GW, GH } = SUT.FIELD;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+
+  class View {
+    constructor(canvas, ink) {
+      this.canvas = canvas; this.ink = ink; this.g = ink.getContext('2d');
+      this.small = Math.min(screen.width, screen.height) < 500 || (navigator.hardwareConcurrency || 4) < 4;
+      this.r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+      this.r.shadowMap.enabled = true; this.r.shadowMap.type = T.PCFSoftShadowMap;
+      this.scene = new T.Scene(); this.scene.background = new T.Color('#9fd6f5'); this.scene.fog = new T.Fog('#b9e0f2', 90, 190);
+      this.cam = new T.PerspectiveCamera(45, 1, 0.3, 300);
+      this.scene.add(new T.HemisphereLight('#e4f4ff', '#5d8a4e', 1.75));
+      const sun = (this.sun = new T.DirectionalLight('#fff0d2', 2.5)); sun.position.set(-16, 30, 14); sun.castShadow = true;
+      sun.shadow.mapSize.setScalar(this.small ? 1024 : 2048); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.03;
+      Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 90 });
+      this.scene.add(sun, sun.target);
+      this.ray = new T.Raycaster(); this.v = new T.Vector3();
+      this.look = new T.Vector3(); this.pos = new T.Vector3(0, 14, 20);
+      this.models = []; this.time = 0; this.quality = 1; this.slow = 0; this.shake = 0;
+      this.makeMarkers();
+      this.resize();
+      addEventListener('resize', () => this.resize());
+      if (window.ResizeObserver) { this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(canvas.parentElement); }
+      this.bindInput();
+    }
+    resize() {
+      const p = this.canvas.parentElement, w = p.clientWidth || innerWidth, h = p.clientHeight || innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+      this.w = w; this.h = h; this.dpr = dpr;
+      this.r.setPixelRatio(Math.max(0.75, dpr * this.quality)); this.r.setSize(w, h, false);
+      this.ink.width = w * dpr; this.ink.height = h * dpr;
+      this.cam.aspect = w / h;
+    }
+    setBall(id) { if (this.ballId === id) return; this.ballId = id; if (this.ball) { this.scene.remove(this.ball); this.ball.geometry.dispose(); this.ball.material.map.dispose(); this.ball.material.dispose(); } this.ball = SUT.ballMesh(id); this.scene.add(this.ball); }
+    clearModels() { this.models.forEach((m) => m && m.dispose()); this.models = []; }
+    setStadium(home, away) { const k = home + away; if (this.stKey === k) return; this.stKey = k; if (this.stadium) this.stadium.dispose(); this.stadium = SUT.buildStadium(this.scene, home, away, this.small); }
+
+    makeMarkers() {
+      const ring = (a, b, c, o) => { const m = new T.Mesh(new T.RingGeometry(a, b, 36), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, side: T.DoubleSide })); m.rotation.x = -Math.PI / 2; m.visible = false; this.scene.add(m); return m; };
+      this.mCarrier = ring(0.62, 0.8, '#ffffff', 0.95); this.mTarget = ring(0.7, 0.95, '#ffd23c', 1);
+      this.mTeam = Array.from({ length: 7 }, () => ring(0.5, 0.6, '#ffffff', 0.35));
+      const arrow = new T.Mesh(new T.ConeGeometry(0.28, 0.5, 4), new T.MeshBasicMaterial({ color: '#ff4a1c' })); arrow.rotation.x = Math.PI; arrow.visible = false; this.scene.add(arrow); this.arrow = arrow;
+      const tex = {}, cols = { gold: ['#ffd23c', '#8a5a00', '500'], silber: ['#eef3f5', '#46555c', '250'], bronze: ['#e2935a', '#5b2a0c', '100'] };
+      for (const k in cols) {
+        const c = SUT.cv(128, 128), g = c.getContext('2d'), [a, b, t] = cols[k];
+        g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fillStyle = a; g.fill(); g.beginPath(); g.arc(64, 64, 48, 0, 7); g.fillStyle = b; g.fill(); g.beginPath(); g.arc(64, 64, 42, 0, 7); g.fillStyle = a; g.fill();
+        g.fillStyle = b; g.font = '46px "Changa One", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 64, 68);
+        tex[k] = new T.CanvasTexture(c); tex[k].colorSpace = T.SRGBColorSpace;
+      }
+      this.mRings = ['gold', 'silber', 'bronze'].map((k) => { const m = new T.Mesh(new T.CircleGeometry(1, 32), new T.MeshBasicMaterial({ map: tex[k], transparent: true, opacity: 0.93, side: T.DoubleSide })); m.visible = false; this.scene.add(m); return m; });
+      const hint = new T.Mesh(new T.RingGeometry(0.55, 0.75, 32), new T.MeshBasicMaterial({ color: '#ff4a1c', transparent: true, side: T.DoubleSide, depthTest: false })); hint.visible = false; this.scene.add(hint); this.mHint = hint;
+    }
+
+    // ---------- Umkleide: ein Spieler groß im freien Bereich des Menüs ----------
+    showroom(o) {
+      this.mode = 'room'; this.match = null; this.roomO = o;
+      this.clearModels();
+      const m = new SUT.PlayerModel(o.player, o.team, o.keeper ? SUT.keeperKit(o.team) : null);
+      this.scene.add(m.root); this.models = [m];
+      this.setBall(o.ball); this.setStadium(o.team.kit.c1, SUT.colorDist(o.team.kit.c1, o.team.kit.c2) > 60 ? o.team.kit.c2 : '#ffffff');
+      [this.mCarrier, this.mTarget, this.arrow, this.mHint, ...this.mTeam, ...this.mRings].forEach((x) => (x.visible = false));
+      this.roomAct = { type: 'wave', t: 0, dur: 1.8 };
+      if (this.spin === undefined) this.spin = 0.35;
+    }
+    frameRoom(dt) {
+      const m = this.models[0], o = this.roomO; if (!m) return;
+      if (this.roomAct) { this.roomAct.t += dt; if (this.roomAct.t > this.roomAct.dur) this.roomAct = null; }
+      if (!this.dragRoom) this.spin += (o.head ? 0.45 : 0.12) * dt * (o.head ? 1 : Math.cos(this.time * 0.4));
+      m.root.position.set(0, 0, 14); m.root.rotation.y = this.spin;
+      m.pose(dt, 0, this.roomAct, this.time);
+      this.ball.position.set(0.62, 0.24, 14.3); this.ball.rotation.set(0.3, this.time * 0.5, 0);
+      // Kamera so verschieben, dass die Figur in der Mitte der freien Fläche steht
+      const s = o.stage(), H = o.head ? 0.95 : 2.75, cy = o.head ? 1.88 : 1.1;
+      const fov = 32; this.cam.fov = fov;
+      const d = (H / 2 / Math.tan((fov * Math.PI) / 360)) * (this.h / Math.max(60, s.height)), wNeed = (o.head ? 0.95 : 1.75) / 2 / Math.tan((fov * Math.PI) / 360) * (this.h / Math.max(60, s.width));
+      const D = Math.max(d, wNeed);
+      this.cam.position.set(0, cy + D * 0.1, 14 + D); this.cam.lookAt(0, cy, 14);
+      this.cam.setViewOffset(this.w, this.h, this.w / 2 - (s.left + s.width / 2), this.h / 2 - (s.top + s.height / 2), this.w, this.h);
+      this.sun.target.position.set(0, 0, 14); this.sun.position.set(-9, 22, 34);
+    }
+
+    // Kleines Kopfbild für Listen und Frisurenauswahl
+    thumb(hair, color, skin) {
+      this.thumbs = this.thumbs || {};
+      const key = hair + color + skin; if (this.thumbs[key]) return this.thumbs[key];
+      if (!this.tScene) { this.tScene = new T.Scene(); this.tScene.add(new T.HemisphereLight('#ffffff', '#b5c7b0', 2)); const l = new T.DirectionalLight('#fff3dd', 2.4); l.position.set(-2, 3, 4); this.tScene.add(l); this.tCam = new T.PerspectiveCamera(24, 1, 0.1, 10); this.tCam.position.set(0, 0.16, 1.95); this.tCam.lookAt(0, 0.045, 0); }
+      const g = new T.Group(), h = SUT.buildHead(skin, color), f = SUT.buildHair(hair, color); g.add(h, f); g.rotation.y = 0.5; this.tScene.add(g);
+      const S = 168; this.r.setPixelRatio(1); this.r.setSize(S, S, false); this.r.setClearColor(0, 0); this.r.render(this.tScene, this.tCam);
+      const c = SUT.cv(S, S); c.getContext('2d').drawImage(this.canvas, 0, 0);
+      this.tScene.remove(g); h.geometry.dispose(); if (f.geometry) f.geometry.dispose();
+      this.r.setPixelRatio(Math.max(0.75, this.dpr * this.quality)); this.r.setSize(this.w, this.h, false);
+      return (this.thumbs[key] = c.toDataURL());
+    }
+
+    // ---------- Spiel ----------
+    startMatch(match, teams, ball) {
+      this.mode = 'match'; this.match = match; this.teams = teams;
+      this.cam.clearViewOffset();
+      this.clearModels(); this.setBall(ball); this.setStadium(teams[0].kit.c1, teams[1].kit.c1);
+      const k0 = SUT.keeperKit(teams[0], teams[1]); teams[0].keeperC = k0.c1;
+      const k1 = SUT.keeperKit(teams[1], teams[0]);
+      this.kk = [k0, k1];
+      this.models = match.players.map((p) => this.addModel(p));
+      this.draw = null; this.trail = []; this.camInit = false; this.slow = 0; this.confetti = [];
+    }
+    addModel(p) { const m = new SUT.PlayerModel(p.data, this.teams[p.team], p.i === 0 ? this.kk[p.team] : null); this.scene.add(m.root); return m; }
+    replaceModel(p) { const i = this.match.players.indexOf(p); this.models[i].dispose(); this.models[i] = this.addModel(p); }
+
+    // Zeitfaktor: beim Zeichnen läuft das Spiel in Zeitlupe
+    timeScale() {
+      if (this.draw && this.match.canDraw() && !this.match.pen) return this.draw.t < 3 ? 0.13 : 0.5;
+      return this.slow > 0 ? 0.32 : 1;
+    }
+    frameMatch(dt, gdt) {
+      const M = this.match, b = M.ball, P = M.pen;
+      this.slow = Math.max(0, this.slow - dt);
+      if (this.draw) this.draw.t += dt;
+      M.players.forEach((p, i) => {
+        const m = this.models[i]; m.root.position.set(p.x, p.y, p.z); m.root.rotation.y = p.heading;
+        if (p.act) p.act.flip = p.team ? 1 : -1;
+        m.pose(gdt, Math.hypot(p.vx, p.vz), p.act, this.time);
+        m.root.visible = !P || p === P.shooter || p === P.keeper || Math.abs(p.z) < 3;
+      });
+      const B = this.ball, dx = b.x - B.position.x, dz = b.z - B.position.z;
+      B.position.set(b.x, b.y + 0.04, b.z);
+      const dist = Math.hypot(dx, dz);
+      if (dist > 0.001 && dist < 3) B.rotateOnWorldAxis(this.v.set(dz / dist, 0, -dx / dist), dist / 0.24);
+      // Markierungen
+      const own = b.owner && b.owner.team === 0 ? b.owner : null, can = M.canDraw();
+      this.mCarrier.visible = !!own && !P; if (own) { this.mCarrier.position.set(own.x, 0.03, own.z); this.mCarrier.scale.setScalar(1 + Math.sin(this.time * 6) * 0.06); }
+      this.arrow.visible = !!own && !P && !this.draw; if (own) this.arrow.position.set(own.x, 2.85 + Math.sin(this.time * 6) * 0.1 + own.y, own.z);
+      const c = this.teams[0].kit.c1; this.mTeam.forEach((r, i) => { const p = M.players[i]; r.visible = !P && p !== own; r.position.set(p.x, 0.025, p.z); r.material.color.set(c); r.material.opacity = 0.75; });
+      const rec = this.draw && this.draw.receiver; this.mTarget.visible = !!rec; if (rec) this.mTarget.position.set(rec.x, 0.04, rec.z);
+      M.rings.forEach((q, i) => { const m = this.mRings[i], pul = 1 + Math.sin(this.time * 3 + i * 2) * 0.04; m.visible = !P; m.position.set(q.x, q.y, -L + 0.02); m.scale.setScalar(q.r * pul); });
+      this.mHint.visible = !!(P && P.turn === 1 && P.hint && P.state === 'run' && P.t < 0.75);
+      if (this.mHint.visible) { this.mHint.position.set(P.hint.x, P.hint.y, L); this.mHint.scale.setScalar(1.35 - P.t * 0.5); this.mHint.material.opacity = 1 - P.t / 0.8; }
+      this.camera(dt);
+      this.drawInk(dt, can);
+    }
+    camera(dt) {
+      const M = this.match, b = M.ball, P = M.pen, tall = this.w / this.h < 0.85;
+      // Beim Zeichnen steht die Kamera still, sonst verrutscht der Strich gegenüber dem Feld
+      if (this.draw && this.camInit && (M.canDraw() || (P && P.turn === 1))) return;
+      // Bildausschnitt: im Hochformat weiter weg, damit links und rechts genug zu sehen ist
+      const hf = tall ? 43 : 58, vf = clamp((2 * Math.atan(Math.tan((hf * Math.PI) / 360) / (this.w / this.h)) * 180) / Math.PI, 30, 68);
+      this.cam.fov = lerp(this.cam.fov, vf, this.camInit ? Math.min(1, dt * 4) : 1);
+      const e = this.v; let k = 2.6;
+      let px, py, pz, lx, ly, lz;
+      if (P && P.state !== 'done') {
+        if (P.turn === 0) { px = 0; py = tall ? 4.6 : 3.2; pz = -L + 11 + (tall ? 11 : 6.8); lx = 0; ly = 1.2; lz = -L; }
+        else { px = 0; py = tall ? 4.8 : 3.4; pz = L + (tall ? 12 : 7); lx = 0; ly = 1.1; lz = L - 7; }
+        k = 5;
+      } else {
+        const near = clamp((b.z + 6) / -20, 0, 1), own = clamp((b.z - 8) / 22, 0, 1); // Nähe zum gegnerischen / eigenen Tor
+        const back = tall ? lerp(17, 14.5, near) : lerp(16, 13, near), up = tall ? lerp(23, 14, near) : lerp(12.5, 8.5, near);
+        const cx = b.x * lerp(0.8, 0.62, near);
+        const bz = Math.min(b.z, L - 5);
+        px = cx; pz = bz + back; py = up + own * 2;
+        lx = cx * lerp(1, 0.55, near); lz = bz - (tall ? 5 : 5.2) - near * (tall ? 4 : 3); ly = 0;
+        if (M.phase === 'goal' && M.goalBy && M.phaseT < 3) { const g = M.goalBy; px = g.x * 0.72; py = 3.4; pz = g.z + 8.5; lx = g.x; ly = 1.4; lz = g.z; k = 3; }
+      }
+      const f = this.camInit ? 1 - Math.exp(-dt * k) : 1; this.camInit = true;
+      this.pos.lerp(e.set(px, py, pz), f); this.look.lerp(e.set(lx, ly, lz), f);
+      this.shake = Math.max(0, this.shake - dt * 1.6);
+      this.cam.position.copy(this.pos); if (this.shake) { this.cam.position.x += Math.sin(this.time * 70) * this.shake * 0.25; this.cam.position.y += Math.cos(this.time * 61) * this.shake * 0.2; }
+      this.cam.lookAt(this.look);
+      this.sun.target.position.set(this.look.x, 0, this.look.z + 3); this.sun.position.set(this.look.x - 16, 30, this.look.z + 17);
+    }
+
+    // ---------- Fingerstrich ----------
+    bindInput() {
+      const c = this.ink, at = (e) => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+      c.addEventListener('pointerdown', (e) => {
+        SUT.sound.unlock();
+        if (this.mode === 'room') { this.dragRoom = { x: e.clientX }; return; }
+        if (!this.match || this.paused || this.draw) return;
+        try { c.setPointerCapture(e.pointerId); } catch (x) { /* ältere Browser */ }
+        this.draw = { id: e.pointerId, pts: [at(e)], t: 0, start: performance.now() };
+      });
+      c.addEventListener('pointermove', (e) => {
+        if (this.dragRoom) { this.spin += (e.clientX - this.dragRoom.x) * 0.012; this.dragRoom.x = e.clientX; return; }
+        const d = this.draw; if (!d || d.id !== e.pointerId) return;
+        for (const q of e.getCoalescedEvents ? e.getCoalescedEvents().concat(e) : [e]) { const p = at(q), l = d.pts[d.pts.length - 1]; if (Math.hypot(p.x - l.x, p.y - l.y) > 4) d.pts.push(p); }
+        this.preview();
+      });
+      const end = (e, cancel) => {
+        this.dragRoom = null;
+        const d = this.draw; if (!d || d.id !== e.pointerId) return;
+        this.draw = null; if (!cancel && !this.paused) this.release(d);
+      };
+      addEventListener('pointerup', (e) => end(e, false)); addEventListener('pointercancel', (e) => end(e, true));
+      c.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+      c.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+    project(x, y, z) { const v = this.v.set(x, y, z).project(this.cam); return { x: ((v.x + 1) / 2) * this.w, y: ((1 - v.y) / 2) * this.h }; }
+    rayAt(p) { this.ray.setFromCamera(new T.Vector2((p.x / this.w) * 2 - 1, 1 - (p.y / this.h) * 2), this.cam); return this.ray.ray; }
+    planeZ(p, z) { const r = this.rayAt(p), t = (z - r.origin.z) / r.direction.z; return t > 0 ? { x: r.origin.x + r.direction.x * t, y: r.origin.y + r.direction.y * t } : null; }
+    ground(p) { const r = this.rayAt(p); if (r.direction.y > -0.01) return { x: r.origin.x + r.direction.x * 80, z: -L - 20 }; const t = -r.origin.y / r.direction.y; return { x: r.origin.x + r.direction.x * t, z: r.origin.z + r.direction.z * t }; }
+
+    // Aus der gezeichneten Linie wird ein Schuss, ein Pass oder eine Flanke.
+    interpret(d) {
+      const M = this.match, b = M.ball, end = d.pts[d.pts.length - 1];
+      // ein Pass ist unterwegs: der Strich gilt ab dem Punkt, an dem er ankommt
+      const s = b.path && !b.owner ? { x: b.path.end.x, y: 0.2, z: b.path.end.z } : { x: b.x, y: b.y, z: b.z };
+      let len = 0; for (let i = 1; i < d.pts.length; i++) len += Math.hypot(d.pts[i].x - d.pts[i - 1].x, d.pts[i].y - d.pts[i - 1].y);
+      if (len < 26) return null;
+      const g = this.planeZ(end, -L), sec = Math.max(0.05, (performance.now() - d.start) / 1000), power = clamp(len / sec / (this.h * 2.2), 0, 1);
+      if (g && Math.abs(g.x) < GW + 1.6 && g.y > -0.12 && g.y < GH + 1.6 && (s.z < 6 || M.pen)) {
+        // Schuss: seitliche Abweichung vom geraden Weg, umgerechnet in Meter
+        const y = clamp(g.y, 0.2, GH + 1.6), dev = [];
+        for (let i = 0; i <= 14; i++) {
+          const t = i / 14, wx = lerp(s.x, g.x, t), wy = lerp(s.y, y, t), wz = lerp(s.z, -L, t), a = this.project(wx, wy, wz), m = Math.abs(this.project(wx + 1, wy, wz).x - a.x) || 1;
+          let o = 0;
+          for (let k = 1; k < d.pts.length; k++) { const u = d.pts[k - 1], w = d.pts[k]; if ((u.y - a.y) * (w.y - a.y) <= 0 && u.y !== w.y) { o = (lerp(u.x, w.x, (a.y - u.y) / (w.y - u.y)) - a.x) / m; break; } }
+          dev.push(clamp(o, -5, 5) * Math.sin(Math.PI * Math.min(1, Math.max(0, t))) ** 0.35);
+        }
+        return { kind: 'shot', x: clamp(g.x, -GW - 1.6, GW + 1.6), y, z: -L, dev: smooth(dev), power };
+      }
+      const pts = d.pts.map((p) => this.ground(p)), e = pts[pts.length - 1];
+      e.x = clamp(e.x, -W + 0.6, W - 0.6); e.z = clamp(e.z, -L + 0.8, L - 0.8);
+      const dx = e.x - s.x, dz = e.z - s.z, D = Math.hypot(dx, dz);
+      if (D < 1.5) return null;
+      const dev = [0]; for (let i = 1; i < 14; i++) { const f = (i / 14) * (pts.length - 1), k = Math.min(pts.length - 2, Math.floor(f)); const x = lerp(pts[k].x, pts[k + 1].x, f - k), z = lerp(pts[k].z, pts[k + 1].z, f - k); const along = ((x - s.x) * dx + (z - s.z) * dz) / D; dev.push(along < 0 ? 0 : clamp(((x - s.x) * -dz + (z - s.z) * dx) / D, -9, 9)); }
+      dev.push(0);
+      return { kind: D > 17 ? 'cross' : 'pass', x: e.x, y: 0, z: e.z, dev: smooth(dev), power };
+    }
+    preview() {
+      if (this.onStroke) this.onStroke();
+      const d = this.draw, M = this.match; d.spec = null; d.receiver = null;
+      if (!M.canDraw()) return;
+      const s = (d.spec = this.interpret(d));
+      if (s && s.kind !== 'shot' && !M.pen) d.receiver = M.findReceiver({ end: s }, M.ball.owner || (M.ball.path && M.ball.path.receiver) || M.players[0]);
+    }
+    release(d) {
+      const M = this.match, P = M.pen;
+      if (P && P.turn === 1) { const g = this.planeZ(d.pts[d.pts.length - 1], L); if (g && M.userDive(g.x, g.y)) this.trail.push({ pts: d.pts, a: 1, c: '#ffd23c' }); return; }
+      if (!M.canDraw()) { if (M.userPress() && this.onPress) this.onPress(); return; }
+      const s = this.interpret(d);
+      if (!s) return;
+      if (M.userKick(s)) { this.trail.push({ pts: d.pts, a: 1, c: s.kind === 'shot' ? '#ff4a1c' : '#ffffff' }); if (this.onDraw) this.onDraw(s.kind); }
+    }
+    chalk(pts, c, a, w) {
+      const g = this.g; if (pts.length < 2) return;
+      g.globalAlpha = a; g.lineCap = g.lineJoin = 'round';
+      for (const [lw, st] of [[w + 5, 'rgba(6,40,20,.45)'], [w, c]]) {
+        g.beginPath(); g.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length - 1; i++) g.quadraticCurveTo(pts[i].x, pts[i].y, (pts[i].x + pts[i + 1].x) / 2, (pts[i].y + pts[i + 1].y) / 2);
+        const e = pts[pts.length - 1]; g.lineTo(e.x, e.y); g.lineWidth = lw; g.strokeStyle = st; g.stroke();
+      }
+      const e = pts[pts.length - 1], q = pts[Math.max(0, pts.length - 4)], an = Math.atan2(e.y - q.y, e.x - q.x);
+      g.beginPath(); g.moveTo(e.x + Math.cos(an) * 13, e.y + Math.sin(an) * 13); g.lineTo(e.x + Math.cos(an + 2.35) * 15, e.y + Math.sin(an + 2.35) * 15); g.lineTo(e.x + Math.cos(an - 2.35) * 15, e.y + Math.sin(an - 2.35) * 15); g.closePath(); g.fillStyle = c; g.fill();
+      g.globalAlpha = 1;
+    }
+    drawInk(dt, can) {
+      const g = this.g, d = this.draw, b = this.match.ball; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.clearRect(0, 0, this.w, this.h);
+      this.trail = this.trail.filter((t) => (t.a -= dt * 2.2) > 0); this.trail.forEach((t) => this.chalk(t.pts, t.c, t.a, 6));
+      if (d && (can || (this.match.pen && this.match.pen.turn === 1))) {
+        const P = this.match.pen, s = d.spec;
+        if (d.pts.length > 1) {
+          const pts = P && P.turn === 1 ? d.pts : [b.path && !b.owner ? this.project(b.path.end.x, 0.2, b.path.end.z) : this.project(b.x, b.y, b.z), ...d.pts.slice(1)];
+          this.chalk(pts, s && s.kind === 'shot' ? '#ff4a1c' : '#ffffff', 1, 7);
+          if (s) {
+            const t = { shot: 'Schuss', pass: 'Pass', cross: 'Flanke' }[s.kind], e = pts[pts.length - 1]; g.font = '22px "Changa One", sans-serif'; g.textAlign = 'center';
+            const x = clamp(e.x, 50, this.w - 50), y = Math.max(96, e.y - 34); g.lineWidth = 6; g.strokeStyle = 'rgba(6,40,20,.85)'; g.lineJoin = 'round'; g.strokeText(t, x, y); g.fillStyle = '#fff'; g.fillText(t, x, y);
+          }
+        }
+      }
+      if (this.confetti.length) {
+        this.confetti = this.confetti.filter((c) => c.y < this.h + 20);
+        for (const c of this.confetti) { c.vy += 420 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.r += c.w * dt; g.save(); g.translate(c.x, c.y); g.rotate(c.r); g.scale(1, Math.abs(Math.cos(c.r * 1.7)) + 0.15); g.fillStyle = c.c; g.fillRect(-5, -3, 10, 7); g.restore(); }
+      }
+    }
+    party(cols) {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      for (let i = 0; i < 110; i++) this.confetti.push({ x: Math.random() * this.w, y: -20 - Math.random() * this.h * 0.5, vx: (Math.random() - 0.5) * 120, vy: 60 + Math.random() * 160, r: Math.random() * 6, w: (Math.random() - 0.5) * 9, c: cols[i % cols.length] });
+    }
+
+    render(dt, gdt) {
+      this.time += dt;
+      if (this.stadium) this.stadium.animate(this.time, dt);
+      if (this.mode === 'match') this.frameMatch(dt, gdt); else { this.g.clearRect(0, 0, this.ink.width, this.ink.height); this.frameRoom(dt); }
+      this.cam.updateProjectionMatrix();
+      this.r.render(this.scene, this.cam);
+      // Auflösung senken, wenn das Gerät nicht mitkommt
+      this.ft = lerp(this.ft || 0.016, dt, 0.03); this.fc = (this.fc || 0) + 1;
+      if (this.fc > 150 && this.ft > 0.03 && this.quality > 0.55) { this.quality -= 0.15; this.fc = 0; this.resize(); }
+    }
+  }
+  function smooth(a) { let r = a.slice(); for (let n = 0; n < 2; n++) r = r.map((v, i) => (i === 0 || i === r.length - 1 ? 0 : (r[i - 1] + 2 * v + r[i + 1]) / 4)); return r; }
+  SUT.View = View;
+})();
