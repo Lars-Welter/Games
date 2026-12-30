@@ -115,3 +115,4 @@ dialog p{margin:8px 0}
 @media(max-height:480px){#top{flex-wrap:nowrap;padding-block:6px}#rings{order:0;width:auto}#acts{display:flex;max-width:none}#acts button{width:86px;padding:3px;font-size:13px}#acts .ic{height:34px!important;width:34px!important}#dock{padding-bottom:6px}#side{top:64px}#play{max-width:760px;grid-template-columns:auto minmax(0,1fr)}#play:has(#tray:empty){grid-template-columns:1fr}#tray button{width:66px;font-size:13px}#tray .ic{width:36px!important;height:36px!important}}
 @media(prefers-reduced-motion:reduce){#acts button.wish{animation:none}#toast,#fade,#bar i,#pop,#flash{transition:none}}
 @media(max-width:400px){body:not(.home) #title{font-size:17px;padding:8px 10px 0}#top{gap:8px 7px}#top h1 small{font-size:13px}}
+@media(max-height:640px){.lauf #rings{visibility:hidden}}

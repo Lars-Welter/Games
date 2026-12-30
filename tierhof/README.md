@@ -19,6 +19,7 @@ Ein Tierpflege-Spiel für Kinder ab etwa sieben Jahren. Reines HTML, CSS und Jav
 | --- | --- |
 | `art.js` | Zeichenhelfer, Bilder für Knöpfe, Verkleidungen |
 | `tiere.js` | alle Tiere und Tierkinder |
+| `gang.js` | Seitenansicht mit Gelenken: Schritt, Trab, Kanter, Galopp, Hoppeln, Sprung |
 | `scenes.js`, `details.js` | Kulissen, Jahreszeiten, Dekoration, Kleinigkeiten |
 | `kern.js` | Spielstand, Ton, Oberfläche, Eingabe, Belohnung |
 | `pflege.js`, `spiele.js` | Pflege, Läufe und Minispiele |

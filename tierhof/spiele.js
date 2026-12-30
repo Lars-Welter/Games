@@ -26,7 +26,7 @@ Object.assign(MODES,{
     draw(){
       const s=min(.9,A.s),h=max(0,this.hop),x=lerp(this.cx+90*s,this.rx,this.u),b=abs(sin(this.u*TAU*1.05))*70,on=abs(this.u-1)<.17&&this.dir>0;
       E(this.rx,G-6,70,18,on?'#59bd6b88':'#ffffff66');c.beginPath();c.ellipse(this.rx,G-6,70,18,0,0,TAU);c.strokeStyle=on?'#38913f':'#fff';c.lineWidth=6;c.stroke();
-      pet('cat','side',me(),faceOf({walk:0,amp:0,air:h>.05,look:[1,.4],eye:this.over?'happy':'open',mouth:h>0?.4:0}),this.cx,G-sin(h/.35*3.14)*40,s,1);
+      pet('cat','side',me(),faceOf({prof:1,air:h>.05,jp:clamp(1-h/.35*2,-1,1),look:[1,.4],eye:this.over?'happy':'open',mouth:h>0?.4:0}),this.cx,G-sin(h/.35*3.14)*40,s,1);
       curve(this.cx+70*s,G-6,(this.cx+x)/2,G+6,x-10,G-26-b,'#a374e6',4);at(x,G-32-b,I.yarn,.95,undefined,this.u*9);
     }
   },
@@ -89,7 +89,7 @@ Object.assign(MODES,{
     draw(){
       const d=this.do,u=clamp(this.t/1.2),f=faceOf({eye:d&&d!=='laut'||this.over?'happy':'open',mouth:d==='laut'?abs(sin(this.t*11))*.9:0,look:[0,0]});
       if(d==='rolle'&&u<1)at(A.x,A.y-60*A.s,()=>at(0,60,()=>POSE.lie('dog',me(),f)),A.s*.95,undefined,u*TAU);
-      else if(d==='hopp'){const y=sin(u*3.14)*150*A.s;alpha(.6,()=>E(A.x,G+3,90*A.s*(1-y/400),10,'#4b2a3d40'));pet('dog','side',me(),{...f,air:u<1},A.x-20,A.y-y,A.s*.95)}
+      else if(d==='hopp'){const y=sin(u*3.14)*150*A.s;alpha(.6,()=>E(A.x,G+3,90*A.s*(1-y/400),10,'#4b2a3d40'));pet('dog','side',me(),{...f,prof:1,air:u<1,jp:u*2-1,rot:(u-.5)*.4},A.x-20,A.y-y,A.s*.95)}
       else if(d==='pfote'||d==='sitz'||d==='laut'||this.over||this.w==='pfote'||this.w==='laut'){pet('dog','sit',me(),f,A.x,A.y,A.s);if(d==='pfote'&&u<1)at(A.x,A.y,()=>{const q=furOf('dog',me()),a=sin(u*3.14);line([[26,-92],[62*a+24,-92-44*a+(1-a)*70]],q[1],34);EB(66*a+24,-96-48*a+(1-a)*80,24,20,q[3],q[2]);for(const[x,y]of[[-9,-7],[0,-11],[9,-7]])E(66*a+24+x,-96-48*a+(1-a)*80+y,3.6,4.4,'#c98a7a');E(66*a+24,-92-48*a+(1-a)*80,7,5.4,'#c98a7a')},A.s)}
       else pet('dog','side',me(),f,A.x-20,A.y,A.s*.95);
       if(this.path?.length>1)line(this.path,'#ffffffc0',12);
@@ -113,7 +113,7 @@ Object.assign(MODES,{
       const d=this.dg>0;
       const rows=[0,1,2].map(r=>()=>{for(const s of this.sp.slice(r*4,r*4+4)){const[x,y]=this.xy(s.i);if(s.o){E(x,y,50,20,'#7b4a2b');E(x,y+4,40,13,'#4f2d18');if(s.k==='bone')at(x,y-14-sin(T*3)*4,I.bone,.85);else{E(x,y-2,11,11,{heiss:'#ff5a4d',warm:'#ffb01f',kalt:'#7fd0f5'}[s.k]);E(x-3,y-5,3,3,'#ffffffa0')}}else{E(x,y+3,46,17,'#6b3d2244');E(x,y,44,16,'#a56b43');E(x-6,y-4,28,8,'#bd8257')}}});
       const row=d?this.cur.i>>2:0;if(!d)pet('dog','side',me(),faceOf({look:[0,.8]}),V.w/2,G-(V.w>760?168:112),min(.62,A.s*.62));
-      rows.forEach((f,r)=>{f();if(d&&r===row)pet('dog','side',me(),faceOf({graze:.8+sin(T*20)*.08,walk:T*22,amp:.35}),this.x-58,this.y+8,.56)});
+      rows.forEach((f,r)=>{f();if(d&&r===row)pet('dog','side',me(),faceOf({prof:1,graze:.85+sin(T*20)*.08,hocke:-.3,scharr:T*3.4}),this.x-58,this.y+8,.56)});
     }
   },
   braid:{ /* Mähne flechten */
@@ -176,7 +176,7 @@ Object.assign(MODES,{
   eggs:{ /* Eier suchen */
     enter(){const w=V.w>760,n=9,id=[...Array(n).keys()].sort(()=>Math.random()-.5);this.sp=[...Array(n).keys()].map(i=>({i,x:V.w*(w?.14+(i%5)*.18+(i>4?.09:0):.16+(i%3)*.34),y:w?(i>4?G+34:G-86):G-150+Math.floor(i/3)*92,k:['korb','busch','topf','eimer','heu'][i%5],e:id.indexOf(i)<6,o:0,sh:0}));this.hx=V.w/2;this.tx=V.w/2;this.walk=0},
     down(){if(this.over)return;let b=null,d=78;for(const s of this.sp)if(!s.o){const u=Math.hypot(s.x-ptr.x,s.y-30-ptr.y);if(u<d){d=u;b=s}}if(!b)return;b.o=1;this.tx=b.x-60;if(b.e){this.n++;bump('eier');snd.star();puff(b.x,b.y-50,'egg',1,{s:.9,l:1.3,up:-150});if(Math.random()<.5)snd.hen();if(this.n>=6)win('Alle Eier gefunden!',{spass:45,wach:-6},4)}else{const m=pick(['worm','feather','leaf']);puff(b.x,b.y-50,m,1,{s:.7,up:-140});snd.no();toast(m==='worm'?'Nur ein Regenwurm!':m==='feather'?'Nur eine Feder!':'Nur ein Blatt!',900)}},
-    update(dt){const d=this.tx-this.hx;if(abs(d)>8){this.dir=d>0?1:-1;this.hx+=this.dir*min(abs(d),260*dt);this.walk+=dt*11;this.mv=1}else this.mv=0;for(const s of this.sp)if(!s.o&&s.e&&Math.random()<dt*.22*(2-EASY()))s.sh=.5;for(const s of this.sp)s.sh-=dt;if(!this.over)hint('Wo sind die Eier versteckt? Achte auf das Wackeln!',this.n/6)},
+    update(dt){const d=this.tx-this.hx;if(abs(d)>8){this.dir=d>0?1:-1;this.hx+=this.dir*min(abs(d),260*dt);this.walk+=dt*260/(min(.74,A.s*.7)*HUHN.weg)*TAU;this.mv=1}else this.mv=0;for(const s of this.sp)if(!s.o&&s.e&&Math.random()<dt*.22*(2-EASY()))s.sh=.5;for(const s of this.sp)s.sh-=dt;if(!this.over)hint('Wo sind die Eier versteckt? Achte auf das Wackeln!',this.n/6)},
     draw(){
       const it=s=>at(s.x,s.y,()=>{shadow(46,8);if(s.o&&s.e)at(0,-28,I.egg,.6);
         const r=()=>{if(s.k==='korb'){D('M-44,-44 L44,-44 L34,0 L-34,0Z',ball(0,-24,44,34,'#d9a066','#9b6237'));for(let i=0;i<3;i++)line([[-42+i*3,-34+i*12],[42-i*3,-34+i*12]],'#9b623766',3);D('M-40,-44 C-36,-96 36,-96 40,-44',null,'#b87b4b',7);for(let i=0;i<8;i++)line([[-36+i*10,-42],[-28+i*10,-54]],'#f2cf62',5)}

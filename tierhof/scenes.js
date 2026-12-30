@@ -32,20 +32,36 @@ function dusk(h,lights){const n=NIGHT();if(!n)return;c.save();c.globalCompositeO
 const glow=(x,y,r,col='#ffd86a')=>{const g=c.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,col+'cc');g.addColorStop(1,col+'00');E(x,y,r,r,g)};
 function hills(y,amp,col,len,off,x0=0){c.beginPath();c.moveTo(0,V.h);for(let x=0;x<=V.w+20;x+=20)c.lineTo(x,y-sin((x+x0)/len+off)*amp-sin((x+x0)/len*2.3+off*2)*amp*.3);c.lineTo(V.w+20,V.h);c.closePath();c.fillStyle=grad(y-amp,y+amp*3+40,mix(col,'#ffffff',.2),col);c.fill()}
 function fir(x,y,s,col){at(x,y,()=>{shadow(56,9);R(-9,-30,18,32,4,'#8d5733');for(const[w,h]of[[78,-26],[62,-78],[44,-126]]){D(`M${-w},${h} Q0,${h+16} ${w},${h} L0,${h-88}Z`,ball(-10,h-30,w,70,col[1],col[0],.2));D(`M${-w*.55},${h-40} Q${-w*.2},${h-34} 0,${h-42} Q${w*.3},${h-34} ${w*.55},${h-40} L0,${h-88}Z`,'#fff')}},s)}
-function tree(x,y,s,i=1,fruit){const S=SEA(),col=Array.isArray(i)?i:S.tree[mod(i,3)];if(snowy()&&mod(i|0,3)!==1)return fir(x,y,s*.95,col);
+function treeRoh(x,y,s,i=1,fruit){const S=SEA(),col=Array.isArray(i)?i:S.tree[mod(i,3)];if(snowy()&&mod(i|0,3)!==1)return fir(x,y,s*.95,col);
   at(x,y,()=>{shadow(62,9);D('M-15,2 C-7,-40 -9,-80 -13,-116 L13,-116 C9,-80 8,-40 17,2 Q0,8 -15,2Z',grad(-110,0,'#7b4a2b','#b0774c'));line([[0,-90],[-30,-130]],'#8d5733',9);line([[2,-80],[32,-122]],'#8d5733',8);
     if(snowy()){for(const[a,b,q,r]of[[-30,-130,-52,-176],[-30,-130,-14,-186],[32,-122,56,-168],[32,-122,24,-190],[0,-116,4,-206]]){line([[a,b],[q,r]],'#8d5733',6);line([[a,b-4],[q,r-3]],'#fff',3)}return}
     for(const[a,b,r]of[[-46,-140,46],[48,-138,48],[0,-128,54],[-34,-184,46],[36,-186,46],[0,-212,46],[0,-166,60]])E(a+3,b+7,r,r*.9,col[0]);
     for(const[a,b,r]of[[-46,-146,42],[48,-144,44],[-34,-190,42],[36,-192,42],[0,-218,42],[0,-170,56]])EB(a,b,r,r*.88,col[1],mix(col[1],col[0],.75),0,.28);
-    for(let j=0;j<9;j++)E(-50+seed(j+x|0)*100,-226+seed(j+3)*92,5,3.4,'#ffffff45',.6);
+    curve(-4,-100,-8,-50,-7,-6,'#6b3d2266',3);curve(5,-96,7,-50,8,-8,'#6b3d2255',2.4);
+    /* einzelne Blätter: oben Licht, unten Schatten */
+    const LB='M-7,0 C-4,-5 4,-5 8,0 C4,4 -4,4 -7,0Z';
+    for(let j=0;j<150;j++){const w=seed(j+1)*TAU,r=Math.sqrt(seed(j+200)),X=cos(w)*78*r,Y=-174+sin(w)*74*r,o=(Y+176)/78+X/220;if(Math.hypot(X/88,(Y+176)/84)>1)continue;at(X,Y,()=>D(LB,o<-.25?mix(col[1],'#ffffff',.18+seed(j)*.3):o<.3?mix(col[1],col[0],seed(j)*.6):mix(col[0],INK,.04+seed(j)*.14)),.7+seed(j+50)*.6,undefined,seed(j+90)*TAU)}
+    for(let j=0;j<30;j++){const w=j/30*TAU,X=cos(w)*(76+seed(j)*8),Y=-172+sin(w)*(74+seed(j+4)*8);at(X,Y,()=>D(LB,Y<-176?col[1]:col[0]),1,undefined,w+seed(j)*2)}
     if(fruit&&!snowy())for(const[a,b]of[[-44,-150],[12,-196],[46,-152],[0,-146],[-12,-222]])EB(a,b,9,9,fruit,mix(fruit,INK,.35))},s)}
+/* Bäume sind aufwendig, darum einmal malen und dann als Bild einsetzen */
+const BAUM={};
+function tree(x,y,s,i=1,fruit){
+  const k=SC*DPR,n=[seaName(),Array.isArray(i)?i:mod(i,3),fruit||'',k.toFixed(2)].join();let b=BAUM[n];
+  if(!b){if(Object.keys(BAUM).length>24)for(const z in BAUM)delete BAUM[z];b=BAUM[n]=document.createElement('canvas');b.width=Math.ceil(230*k*1.1);b.height=Math.ceil(300*k*1.1);const old=c;c=b.getContext('2d');c.scale(k*1.1,k*1.1);treeRoh(115,284,1,i,fruit);c=old}
+  c.drawImage(b,x-115*s,y-284*s,230*s,300*s)}
+/* Grashalme als nahtlose Kachel, nach vorn größer */
+const GRAS={};
+function halme(y0,y1,x=0){const S=SEA(),k=min(2,SC*DPR),n=seaName()+k.toFixed(2);let b=GRAS[n];
+  if(!b){for(const z in GRAS)delete GRAS[z];b=GRAS[n]=document.createElement('canvas');b.width=480*k;b.height=60*k;const old=c;c=b.getContext('2d');c.scale(k,k);const w=snowy();
+    for(let j=0;j<(w?46:210);j++){const X=seed(j)*480,h=w?5+seed(j+3)*8:12+seed(j+3)*22,t=(seed(j+9)-.5)*13,col=w?'#a9c3d8':[mix(S.grass[1],'#1f5a3a',.16),S.grass[1],mix(S.grass[0],S.grass[1],.5),mix(S.grass[0],'#ffffff',.22)][j%4];for(const d of[-480,0,480])if(X+d>-20&&X+d<500)haar(X+d,34+seed(j+20)*24,X+d+t*.2,44-h*.6,X+d+t,40+seed(j+20)*20-h,2.6,col+(w?'66':'a8'))}c=old}
+  for(let r=0;r<6;r++){const u=r/5,y=lerp(y0,y1,u*u*.55+u*.45),s=.55+u*.75;for(let a=-mod(x+r*137,480*s);a<V.w;a+=480*s)c.drawImage(b,a,y-34*s,480*s,60*s)}}
 function flower(x,y,s,col){if(!col||snowy())return;at(x,y,()=>{curve(0,0,3,-14,0,-28,'#3f9a45',4.5);E(9,-11,9,4,'#58b552',-.6);E(-8,-7,8,3.6,'#4aab4b',.6);for(let a=0;a<6;a++)EB(cos(a*TAU/6)*9,-35+sin(a*TAU/6)*9,7.4,7.4,col,mix(col,'#c0406a',.22));EB(0,-35,6,6,'#ffe48a','#f0b43a')},s)}
 function tuft(x,y,s,col){at(x,y,()=>{for(const[a,b]of[[-13,-14],[-6,-21],[0,-26],[7,-20],[13,-13]])D(`M${a*.3-2.5},0 Q${a*.5},${b*.6} ${a},${b} Q${a*.5+3},${b*.5} ${a*.3+2.5},0Z`,col)},s)}
 function mush(x,y,s){at(x,y,()=>{E(0,2,20,4,'#2f6b3a26');R(-7,-20,14,22,6,'#fff3df');D('M-24,-16 C-22,-46 22,-46 24,-16 Q0,-8 -24,-16Z',ball(0,-26,24,18,'#ee4f5a','#b9283a'));for(const[a,b,r]of[[-11,-24,4],[3,-31,5],[13,-21,3.4]])E(a,b,r,r*.8,'#fff')},s)}
 const cap=(x,y,w,h=9)=>{if(snowy()){R(x-3,y-h+3,w+6,h,h/2,'#fff')}};
 function fence(x0,x1,y,col='#fff',sh='#e2d6d0'){R(x0-8,y-62,x1-x0+8,11,5,mix(col,sh,.6));R(x0-8,y-30,x1-x0+8,11,5,mix(col,sh,.6));for(let x=x0;x<x1;x+=44){D(`M${x},${y} L${x},${y-74} Q${x+14},${y-98} ${x+28},${y-74} L${x+28},${y}Z`,col);box(x+21,y-76,7,76,sh);cap(x,y-80,28)}}
 function rail(x0,x1,y,off=0,col='#b87b4b',sh='#97603a'){for(let x=x0-mod(off,130);x<x1;x+=130){R(x,y-86,17,92,6,col);R(x+11,y-86,6,92,3,sh);cap(x,y-86,17)}for(const h of[74,40]){R(x0,y-h,x1-x0,13,5,col);box(x0,y-h+9,x1-x0,4,sh);if(snowy())box(x0,y-h-3,x1-x0,5,'#fff')}}
-function lawn(y,curved){const S=SEA();c.fillStyle=grad(y,V.h,S.grass[0],S.grass[1]);if(curved){c.beginPath();c.moveTo(0,y+24);c.quadraticCurveTo(V.w/2,y-12,V.w,y+24);c.lineTo(V.w,V.h);c.lineTo(0,V.h);c.fill()}else c.fillRect(0,y,V.w,V.h-y)}
+function lawn(y,curved,x0=0){const S=SEA();c.fillStyle=grad(y,V.h,S.grass[0],S.grass[1]);if(curved){c.beginPath();c.moveTo(0,y+24);c.quadraticCurveTo(V.w/2,y-12,V.w,y+24);c.lineTo(V.w,V.h);c.lineTo(0,V.h);c.fill()}else c.fillRect(0,y,V.w,V.h-y);halme(y+(curved?34:16),V.h+10,x0)}
 function meadow(y0,n,free){const S=SEA();for(let i=0;i<n;i++){const x=seed(i)*V.w,y=y0+Math.pow(seed(i+50),.8)*(V.h-y0);tuft(x,y,.6+(y-y0)/(V.h-y0)*.7,S.tuft[i%2])}for(let i=0;i<n*.45;i++){const x=seed(i+3)*V.w,y=y0+seed(i+77)*(V.h-y0);if(!free||!free(x,y))flower(x,y,.65+seed(i)*.45,S.flower[i%4])}if(seaName()==='herbst')for(let i=0;i<n;i++)at(seed(i+300)*V.w,y0+seed(i+400)*(V.h-y0),()=>D('M-12,8 C-14,-8 0,-16 14,-12 C14,4 4,14 -12,8Z',['#f08a2b','#d9622b','#ffc14a'][i%3]),.7+seed(i)*.5,undefined,seed(i)*6)}
 /* Rahmen aus Blättern vorn, gibt Tiefe */
 function front(){const S=SEA(),k=snowy()?['#dfecf6','#fff']:[mix(S.grass[1],'#1f5a3a',.35),mix(S.grass[1],'#1f5a3a',.12)];for(const m of[0,1])for(let i=0;i<7;i++){const x=m?V.w+14-i*16:-14+i*16,a=(m?-1:1)*(i*.13-.1);at(x,V.h+14,()=>D('M-13,0 C-22,-50 -8,-96 4,-122 C16,-92 22,-48 13,0Z',k[i%2]),.95-i*.09,undefined,a)}}
@@ -211,16 +227,16 @@ function runWorld(kind,x,t){
     strip(x,330,.4,(a,i)=>house(a,h+36,.8+seed(i)*.26,['#ffb08f','#ffdb8a','#a3d3f5','#fab8d0'][mod(i,4)],['#c63f4c','#4b8fd0','#8a5bd0','#d9743a'][mod(i,4)],['#4b8fd0','#d92d68','#ffc933','#3fa98a'][mod(i,4)]));
     hills(h+34,10,S.grass[0],150,2,x*.6);
     strip(x,300,.7,(a,i)=>tree(a+seed(i)*90,h+86,.8+seed(i+2)*.35,i));
-    box(0,h+76,V.w,V.h,grad(h+76,G,S.grass[0],mix(S.grass[0],S.grass[1],.5)));
+    box(0,h+76,V.w,V.h,grad(h+76,G,S.grass[0],mix(S.grass[0],S.grass[1],.5)));halme(h+92,G-40,x);
     strip(x,170,1,(a,i)=>flower(a+seed(i)*100,h+112,.8,fl[mod(i,4)]));
     box(0,G-50,V.w,104,grad(G-50,G+54,snowy()?'#eef3f8':'#fae6bc',snowy()?'#dbe5ee':'#ecd19a'));box(0,G+42,V.w,12,snowy()?'#c5d3e0':'#d6b478');
     strip(x,96,1,(a,i)=>E(a+seed(i)*60,G-34+seed(i+8)*66,9,4,'#c9a66a66'));
-    box(0,G+54,V.w,V.h,mix(S.grass[0],S.grass[1],.6));strip(x,64,1,(a,i)=>tuft(a+seed(i)*40,G+72+seed(i+3)*90,1.2,S.tuft[mod(i,2)]));
+    box(0,G+54,V.w,V.h,mix(S.grass[0],S.grass[1],.6));halme(G+74,V.h+20,x);strip(x,64,1,(a,i)=>tuft(a+seed(i)*40,G+72+seed(i+3)*90,1.2,S.tuft[mod(i,2)]));
   }else{
     hills(h+6,24,S.hill[1],200,2,x*.35);
     strip(x,420,.5,(a,i)=>tree(a+seed(i)*200,h+58,.7+seed(i+2)*.4,i));
     if(kind==='show')strip(x,900,.7,(a,i)=>at(a,h+118,()=>{R(-250,-120,500,120,10,'#a9704a');for(let r=0;r<3;r++)for(let j=0;j<11;j++){const u=-222+j*44+(r%2)*18,v=-96+r*34-abs(sin(t*5+j+r))*7,k=seed(i*7+j+r*11);E(u,v+17,15,16,['#ff5c8d','#4bb8ee','#ffc933','#59bd6b','#a374e6'][Math.floor(k*5)]);E(u,v,12,12,k>.5?'#ffd3ae':'#c98a63');D(`M${u-12},${v} C${u-12},${v-17} ${u+12},${v-17} ${u+12},${v}Z`,['#8d4a2b','#3f2a22','#e5b04a'][Math.floor(k*3)])}for(let r=0;r<3;r++)R(-250,-66+r*34,500,9,3,'#c98648');at(-250,-140,()=>DTOP[0].d(500))},V.w<700?.8:1));
-    lawn(h+46);
+    lawn(h+46,0,x);
     rail(0,V.w,h+118,x*.8,'#fff','#e2d6d0');
     strip(x,58,1,(a,i)=>tuft(a+seed(i)*30,G-34+seed(i+3)*180,1.1,S.tuft[mod(i,2)]));
     strip(x,130,1,(a,i)=>flower(a+seed(i)*80,(i%2?G+60:G-46)+seed(i+5)*24,.9,fl[mod(i,4)]));
@@ -229,9 +245,10 @@ function runWorld(kind,x,t){
   dusk(h);
 }
 /* Kind an der Leine */
+const KIND={ab:[0,.5],auf:[.5,.5],weg:122,hub:[20,20],vor:6,mitte:[2,2]};
 function kid(x,y,ph,am,s=1,doc){at(x,y,()=>{
   shadow(42,9);const b=abs(sin(ph))*5*am,w=snowy();
-  for(const[o,k]of[[Math.PI,'#2f6ea8'],[0,'#3c8fd6']]){const a=sin(ph+o)*.55*am;line([[0,-66-b],[sin(a)*58,-66+cos(a)*56]],k,21);EB(sin(a)*60+6,-7,16,9,'#ee4f7f','#b01f52')}
+  for(const[i,k,d]of[[1,'#2f6ea8','#245887'],[0,'#3c8fd6','#2f74b0']]){const z=tritt(KIND,i,ph/TAU),[n,F]=knick([i?3:-2,-68-b],[z[0]*am+(i?5:-4),-10+z[1]*am],[31,31],-1);limb(i?3:-2,-68-b,23,n[0],n[1],20,k,d);limb(n[0],n[1],20,F[0],F[1],17,k,d);at(F[0],F[1],()=>{EB(6,3,16,9,'#ee4f7f','#b01f52');R(-9,7,30,5,2.5,'#fff');curve(2,-3,7,0,12,-1,'#fff',2.2)},1,1,z[2]*am*.7)}
   D('M-31,-60 C-36,-136 -20,-150 0,-150 C20,-150 36,-136 31,-60 Q0,-50 -31,-60Z',doc?ball(0,-110,40,56,'#ffffff','#cfe0ea'):ball(0,-110,34,50,'#ffd447','#e8a020'));line([[0,-140],[0,-60]],doc?'#c3d3df':'#e0a01c',4);for(const v of[-120,-98,-76])E(6,v,3,3,'#fff3c4');
   line([[10,-128],[30,-104],[58,-108]],doc?'#e4eef5':'#f0b32c',18);if(doc){curve(-16,-146,-2,-104,16,-146,'#4b8fd0',5);EB(-1,-122,8,8,'#c9d6e2','#8fa3b8');at(-17,-84,I.vet,.24)}E(61,-108,10,10,'#ffd3ae');
   at(4,-188-b,()=>{EB(-40,8,17,25,'#a05a36','#6d3820');EB(0,0,47,45,'#ffdcbc','#f0b48c');D('M-48,8 C-58,-62 58,-62 48,2 C34,-20 8,-26 -12,-26 C-24,-22 -36,-10 -48,8Z',ball(0,-30,50,30,'#a05a36','#6d3820'));if(w&&!doc){D('M-52,-8 C-56,-66 56,-66 50,-10 Q0,-26 -52,-8Z','#4b8fd0');R(-54,-18,108,14,7,'#fff');E(0,-54,12,12,'#fff')}else E(-42,-6,9,9,'#d92d68');for(const m of[0,32]){E(m,4,6,8.5,INK);E(m-2,1,2.2,2.8,'#fff');E(m+1.6,7,1.2,1.4,'#fff')}E(-10,18,9,6,'#ff7f9c80');E(40,18,7,6,'#ff7f9c80');D('M8,18 Q16,28 25,18',null,INK,4)});
