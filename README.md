@@ -1,7 +1,7 @@
 # Games
 
-## Mein Tierhof
+- [Blue World](blue-world/): Jump-and-Run mit 200 Leveln
+- [Mein Tierhof](tierhof/): sechs Tiere pflegen, über 20 Minispiele, Tierkinder und eine Tierarztpraxis
+- [Strich und Tor](strich-und-tor/): Fußballspiel, bei dem man Pässe und Schüsse mit dem Finger zeichnet
 
-Ein niedliches Tierpflege-Spiel für den Browser: `tierhof/index.html` öffnen und losspielen. Es ist keine Installation nötig.
-Sechs Tiere, über 20 Minispiele, Tierkinder, Stickeralbum, Fotos und eine eigene Tierarztpraxis. Mehr dazu in
-[tierhof/README.md](tierhof/README.md), auch wie das Spiel auf lerex.org kommt.
+Die Spieleauswahl von lerex.org liegt in [startseite](startseite/).
