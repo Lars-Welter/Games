@@ -68,10 +68,36 @@
   let GLOW;
   const glowTex = () => { if (!GLOW) { const c = SUT.cv(128, 128), g = c.getContext('2d'), l = g.createRadialGradient(64, 64, 0, 64, 64, 64); l.addColorStop(0, 'rgba(255,252,236,1)'); l.addColorStop(0.16, 'rgba(255,244,210,.85)'); l.addColorStop(0.42, 'rgba(255,226,170,.22)'); l.addColorStop(1, 'rgba(255,220,160,0)'); g.fillStyle = l; g.fillRect(0, 0, 128, 128); GLOW = new T.CanvasTexture(c); GLOW.colorSpace = T.SRGBColorSpace; } return GLOW; };
   SUT.buildSky = function (scene) {
-    const t = new T.CanvasTexture(SUT.skyCanvas()); t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping;
+    const paint = (k) => { const t = new T.CanvasTexture(SUT.skyCanvas(k)); t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; return t; }, t = paint('abend');
     const m = new T.Mesh(new T.CylinderGeometry(230, 230, 170, 48, 1, true), new T.MeshBasicMaterial({ map: t, side: T.BackSide, fog: false, depthWrite: false })); m.position.y = 68; m.renderOrder = -2;
     const lid = new T.Mesh(new T.CircleGeometry(231, 40), new T.MeshBasicMaterial({ color: '#1f62b8', fog: false, depthWrite: false })); lid.rotation.x = Math.PI / 2; lid.position.y = 152; lid.renderOrder = -2;
     scene.add(m, lid);
+    const LID = { abend: '#1f62b8', tag: '#1668c9', nacht: '#050b1f', regen: '#4d5a68', schnee: '#8fa6bb' };
+    let now = 'abend';
+    return { set(k) { if (k === now) return; now = k; m.material.map.dispose(); m.material.map = paint(k); lid.material.color.set(LID[k]); } };
+  };
+
+  // Regen und Schnee fallen in einem Kasten rund um die Blickrichtung der Kamera
+  SUT.buildFall = function (scene, small) {
+    const N = small ? 420 : 800, B = [46, 17, 46], r = SUT.prng(8), base = Array.from({ length: N }, () => [r() * B[0], r() * B[1], r() * B[2], 0.8 + r() * 0.5]);
+    const flake = SUT.cv(32, 32), fg = flake.getContext('2d'), fl = fg.createRadialGradient(16, 16, 0, 16, 16, 16); fl.addColorStop(0, '#fff'); fl.addColorStop(0.45, 'rgba(255,255,255,.9)'); fl.addColorStop(1, 'rgba(255,255,255,0)'); fg.fillStyle = fl; fg.fillRect(0, 0, 32, 32);
+    const geo = (k) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(N * k * 3), 3)); return g; };
+    const rain = new T.LineSegments(geo(2), new T.LineBasicMaterial({ color: '#dcebf5', transparent: true, opacity: 0.6, depthWrite: false })), snow = new T.Points(geo(1), new T.PointsMaterial({ map: new T.CanvasTexture(flake), size: 0.2, transparent: true, opacity: 0.95, depthWrite: false }));
+    [rain, snow].forEach((m) => { m.frustumCulled = false; m.visible = false; m.renderOrder = 3; scene.add(m); });
+    let kind = '';
+    const mod = (a, b) => ((a % b) + b) % b;
+    return {
+      set(k) { kind = k; rain.visible = k === 'regen'; snow.visible = k === 'schnee'; },
+      tick(t, c) {
+        if (!rain.visible && !snow.visible) return;
+        const wet = kind === 'regen', m = wet ? rain : snow, a = m.geometry.attributes.position, p = a.array, x0 = c.x - B[0] / 2, z0 = c.z - B[2] / 2, v = wet ? 21 : 2.1;
+        for (let i = 0, j = 0; i < N; i++) {
+          const q = base[i], y = mod(q[1] - t * v * q[3], B[1]), x = x0 + mod(q[0] - x0 + (wet ? t * 3 : Math.sin(t * 0.9 + i) * 0.7 + t * 0.6), B[0]), z = z0 + mod(q[2] - z0 + (wet ? 0 : Math.cos(t * 0.7 + i * 2) * 0.6), B[2]);
+          p[j++] = x; p[j++] = y; p[j++] = z; if (wet) { p[j++] = x - 0.09; p[j++] = y + 0.62; p[j++] = z; }
+        }
+        a.needsUpdate = true;
+      },
+    };
   };
   // Drei Sorten Fans: sitzend, mit erhobenen Armen, mit Schal. Weiß nimmt die Trikotfarbe an
   function fans() {
@@ -81,11 +107,11 @@
     return [[body, sh, down(-1), down(1)], [body, sh, arm(-1), arm(1)], [body, sh, down(-1), arm(1)], [body, sh, arm(-1), arm(1), ...scarf]].map((l) => merge(l.map((q) => ({ g: q.g.clone(), c: q.c }))));
   }
   function flagGeo() { const g = new T.PlaneGeometry(3, 1.9, 10, 1); g.translate(1.5, 0, 0); return g; }
-  SUT.buildStadium = function (scene, homeC, awayC, small) {
+  SUT.buildStadium = function (scene, homeC, awayC, small, wx = 'abend') {
     const { W, L } = SUT.FIELD, g = new T.Group(), M = 8, dark = (c, k) => SUT.mix(c, '#101c2c', k), strong = SUT.lum(homeC) > 0.86 ? SUT.mix(homeC, '#7fa8c9', 0.35) : homeC;
-    const pt = new T.CanvasTexture(SUT.pitchCanvas(homeC, !small)); pt.colorSpace = T.SRGBColorSpace; pt.anisotropy = 8;
-    const pitch = new T.Mesh(new T.PlaneGeometry((W + M) * 2, (L + M) * 2), new T.MeshLambertMaterial({ map: pt })); pitch.rotation.x = -Math.PI / 2; pitch.receiveShadow = true; g.add(pitch);
-    const under = new T.Mesh(new T.PlaneGeometry(400, 400), new T.MeshLambertMaterial({ color: '#1c5a37' })); under.rotation.x = -Math.PI / 2; under.position.y = -0.06; g.add(under);
+    const pt = new T.CanvasTexture(SUT.pitchCanvas(homeC, !small, wx === 'schnee')); pt.colorSpace = T.SRGBColorSpace; pt.anisotropy = 8;
+    const pitch = new T.Mesh(new T.PlaneGeometry((W + M) * 2, (L + M) * 2), wx === 'regen' ? new T.MeshPhongMaterial({ map: pt, color: '#b4cbbd', specular: '#566a70', shininess: 46 }) : new T.MeshLambertMaterial({ map: pt })); pitch.rotation.x = -Math.PI / 2; pitch.receiveShadow = true; g.add(pitch);
+    const under = new T.Mesh(new T.PlaneGeometry(400, 400), new T.MeshLambertMaterial({ color: wx === 'schnee' ? '#dfe9ee' : '#1c5a37' })); under.rotation.x = -Math.PI / 2; under.position.y = -0.06; g.add(under);
     g.goals = [goalMesh(-1), goalMesh(1)]; g.goals.forEach((x) => g.add(x));
     // Eckfahnen
     g.add(mesh([-1, 1].flatMap((x) => [-1, 1].flatMap((z) => [part(new T.CylinderGeometry(0.035, 0.035, 1.5, 6), '#ffffff', { p: [x * W, 0.75, z * L] }), part(new T.BoxGeometry(0.5, 0.32, 0.02), '#ff4a1c', { p: [x * W - x * 0.27, 1.32, z * L] })]))));
@@ -112,7 +138,7 @@
     }
     g.add(mesh(steps, false));
     // Dach mit Trägern und Lichtband, dazu vier Flutlichtmasten
-    const top = 0.9 + rows * 0.85 + 6.6, wall = 0.9 + rows * 0.85 + 0.7, ox = W + 7.5 + rows * 1.35 + 0.5, zb = -L - ox + W, roofC = '#f4f6f4', steel = '#5d6f7e';
+    const top = 0.9 + rows * 0.85 + 6.6, wall = 0.9 + rows * 0.85 + 0.7, ox = W + 7.5 + rows * 1.35 + 0.5, zb = -L - ox + W, roofC = wx === 'schnee' ? '#ffffff' : '#f4f6f4', steel = '#5d6f7e';
     const roof = [], lamps = [], lit = [], len = L * 2 + 22;
     for (const s of [-1, 1]) {
       roof.push(part(new T.BoxGeometry(10, 0.35, len), roofC, { p: [s * (ox - 2.4), top, 0], r: [0, 0, s * 0.1] }), part(new T.BoxGeometry(0.4, 0.8, len), strong, { p: [s * (ox - 7.4), top - 0.55, 0] }), part(new T.BoxGeometry(0.4, wall, len), strong, { p: [s * (ox + 1.4), wall / 2, 0] }), part(new T.BoxGeometry(0.5, 0.25, len), front, { p: [s * (ox + 1.4), wall, 0] }));
@@ -129,7 +155,7 @@
     }
     g.add(mesh(roof, false));
     g.add(new T.Mesh(merge(lit), new T.MeshBasicMaterial({ vertexColors: true, fog: false })));
-    const gm = new T.SpriteMaterial({ map: glowTex(), blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: 0.75, transparent: true });
+    const gm = new T.SpriteMaterial({ map: glowTex(), blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: { nacht: 1, regen: 0.85, tag: 0.3 }[wx] || 0.75, transparent: true });
     for (const [x, y, z, k] of lamps) { const q = new T.Sprite(gm); q.position.set(x, y, z); q.scale.setScalar(k); g.add(q); }
     // Zuschauer
     const kinds = fans(), hg = merge([part(sph(0.185, 7, 5), '#ffffff', { p: [0, 0.8, 0] })]), capg = merge([part(new T.SphereGeometry(0.2, 7, 3, 0, Math.PI * 2, 0, 1.7), '#ffffff', { p: [0, 0.825, -0.015] })]);

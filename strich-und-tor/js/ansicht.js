@@ -9,9 +9,9 @@
       this.small = Math.min(screen.width, screen.height) < 500 || (navigator.hardwareConcurrency || 4) < 4;
       this.r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
       this.r.shadowMap.enabled = true; this.r.shadowMap.type = T.PCFSoftShadowMap;
-      this.scene = new T.Scene(); this.scene.fog = new T.Fog('#f2cfa6', 55, 230); SUT.buildSky(this.scene);
+      this.scene = new T.Scene(); this.scene.fog = new T.Fog('#f2cfa6', 55, 230); this.sky = SUT.buildSky(this.scene); this.fall = SUT.buildFall(this.scene, this.small); this.wx = 'abend';
       this.cam = new T.PerspectiveCamera(45, 1, 0.3, 300);
-      this.scene.add(new T.HemisphereLight('#dcebff', '#a08a68', 1.7));
+      this.scene.add((this.hemi = new T.HemisphereLight('#dcebff', '#a08a68', 1.7)));
       const sun = (this.sun = new T.DirectionalLight('#ffe0ac', 2.9)); sun.position.set(-16, 30, 14); sun.castShadow = true;
       sun.shadow.mapSize.setScalar(this.small ? 1024 : 2048); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.03;
       Object.assign(sun.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28, near: 1, far: 100 });
@@ -38,7 +38,17 @@
     }
     setBall(id) { if (this.ballId === id) return; this.ballId = id; if (this.ball) { this.scene.remove(this.ball); this.ball.geometry.dispose(); this.ball.material.map.dispose(); this.ball.material.dispose(); } this.ball = SUT.ballMesh(id); this.scene.add(this.ball); }
     clearModels() { this.models.forEach((m) => m && m.dispose()); this.models = []; }
-    setStadium(home, away) { const k = home + away; if (this.stKey === k) return; this.stKey = k; if (this.stadium) this.stadium.dispose(); this.stadium = SUT.buildStadium(this.scene, home, away, this.small); }
+    setStadium(home, away) { const wet = this.wx === 'abend' ? '' : this.wx, k = home + away + wet; if (this.stKey === k) return; this.stKey = k; if (this.stadium) this.stadium.dispose(); this.stadium = SUT.buildStadium(this.scene, home, away, this.small, this.wx); }
+    // Tageszeit und Wetter: Himmel, Licht, Dunst und was vom Himmel fällt
+    setWeather(id) {
+      if (this.wx === id) return; this.wx = id;
+      const [sky, soil, h, sun, s, fog, near, far] = {
+        abend: ['#dcebff', '#a08a68', 1.7, '#ffe0ac', 2.9, '#f2cfa6', 55, 230], tag: ['#e6f3ff', '#8fa07a', 1.9, '#fffaf0', 3.1, '#d8eefa', 70, 260], nacht: ['#8fa6e0', '#4a5a66', 1.0, '#eaf2ff', 2.7, '#1b2a50', 60, 240],
+        regen: ['#cdd9e2', '#7d8a80', 1.75, '#e9f0f5', 1.35, '#a3aeb2', 34, 150], schnee: ['#eaf3fb', '#c9d6de', 1.7, '#fff6ea', 1.5, '#dfe8ed', 34, 160],
+      }[id];
+      this.hemi.color.set(sky); this.hemi.groundColor.set(soil); this.hemi.intensity = h; this.sun.color.set(sun); this.sun.intensity = s; Object.assign(this.scene.fog, { near, far }); this.scene.fog.color.set(fog);
+      this.sky.set(id); this.fall.set(id);
+    }
 
     makeMarkers() {
       const ring = (a, b, c, o) => { const m = new T.Mesh(new T.RingGeometry(a, b, 36), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, side: T.DoubleSide })); m.rotation.x = -Math.PI / 2; m.visible = false; this.scene.add(m); return m; };
@@ -66,25 +76,26 @@
       this.setBall(o.ball);
       // Beim Ausprobieren von Farben zieht das Stadion erst nach, wenn man kurz innehält
       const deck = () => this.setStadium(o.team.kit.c1, SUT.colorDist(o.team.kit.c1, o.team.kit.c2) > 60 ? o.team.kit.c2 : '#ffffff');
-      clearTimeout(this.deckT); if (this.stadium) this.deckT = setTimeout(deck, 350); else deck();
+      const wx = this.wx; this.setWeather('abend'); this.replay = null;
+      clearTimeout(this.deckT); if (this.stadium && wx === 'abend') this.deckT = setTimeout(deck, 350); else deck();
       [this.mCarrier, this.mTarget, this.arrow, this.mHint, ...this.mTeam, ...this.mRings].forEach((x) => (x.visible = false));
-      this.roomAct = { type: 'wave', t: 0, dur: 1.8 }; this.tail = [];
+      this.roomAct = o.cheer ? { type: 'cheer', style: o.cheer, t: 0, dur: o.cheer === 'salto' ? 1.5 : o.cheer === 'sprung' ? 1 : 2.8 } : { type: 'wave', t: 0, dur: 1.8 }; this.tail = [];
       if (this.spin === undefined) this.spin = 0.35;
     }
     frameRoom(dt) {
       const m = this.models[0], o = this.roomO; if (!m) return;
-      if (this.roomAct) { this.roomAct.t += dt; if (this.roomAct.t > this.roomAct.dur) this.roomAct = null; }
-      if (!this.dragRoom) this.spin += (o.head ? 0.45 : 0.12) * dt * (o.head ? 1 : Math.cos(this.time * 0.4));
+      if (this.roomAct) { this.roomAct.t += dt; if (this.roomAct.t > this.roomAct.dur + (o.cheer ? 0.7 : 0)) this.roomAct = o.cheer ? { ...this.roomAct, t: 0 } : null; }
+      if (!this.dragRoom) this.spin += (o.focus === 'boots' ? 0.5 : o.head ? 0.45 : o.cheer ? 0.06 : 0.12) * dt * (o.head || o.focus === 'boots' ? 1 : Math.cos(this.time * 0.4));
       m.root.position.set(0, 0, 14); m.root.rotation.y = this.spin;
-      m.hold = !o.showBall; m.pose(dt, 0, this.roomAct, this.time);
+      m.hold = !o.showBall && !o.cheer && !o.focus; m.pose(dt, 0, this.roomAct && this.roomAct.t < this.roomAct.dur ? this.roomAct : null, this.time);
       m.root.updateMatrixWorld(true);
-      if (o.showBall) { this.ball.position.set(0.62, 0.24, 14.3); this.ball.rotation.set(0.3, this.time * 0.9, 0); } else { m.upper.localToWorld(this.ball.position.set(0.405, 0.05, 0.03)); this.ball.rotation.set(0.3, this.spin + 0.6, 0); }
+      if (o.cheer || o.focus) this.ball.position.set(0, -2, 14); else if (o.showBall) { this.ball.position.set(0.62, 0.24, 14.3); this.ball.rotation.set(0.3, this.time * 0.9, 0); } else { m.upper.localToWorld(this.ball.position.set(0.405, 0.05, 0.03)); this.ball.rotation.set(0.3, this.spin + 0.6, 0); }
       this.mCarrier.visible = true; this.mCarrier.position.set(0, 0.03, 14); this.mCarrier.scale.setScalar(1.15);
       this.blob(0, 0, 14, 0); for (let i = 1; i < 16; i++) this.blob(i, 0, 0, 9); if (o.showBall) this.blob(15, 0.62, 14.3, 0, 0.6);
       // Kamera so verschieben, dass die Figur in der Mitte der freien Fläche steht
-      const s = o.stage(), H = o.head ? 0.95 : 2.75, cy = o.head ? 1.88 : 1.1;
+      const s = o.stage(), [H, cy] = o.head ? [0.95, 1.88] : o.cheer ? [3.5, 1.4] : o.focus === 'boots' ? [1.05, 0.36] : o.focus === 'gloves' ? [1.95, 1.62] : [2.75, 1.1];
       const fov = 32; this.cam.fov = fov;
-      const d = (H / 2 / Math.tan((fov * Math.PI) / 360)) * (this.h / Math.max(60, s.height)), wNeed = (o.head ? 0.95 : 1.75) / 2 / Math.tan((fov * Math.PI) / 360) * (this.h / Math.max(60, s.width));
+      const d = (H / 2 / Math.tan((fov * Math.PI) / 360)) * (this.h / Math.max(60, s.height)), wNeed = (o.head || o.focus === 'boots' ? 0.95 : 1.75) / 2 / Math.tan((fov * Math.PI) / 360) * (this.h / Math.max(60, s.width));
       const D = Math.min(Math.max(d, wNeed), 15); // nie hinter das Tor zurück
       this.cam.position.set(0, cy + D * (o.head ? 0.04 : 0.055), 14 + D); this.cam.lookAt(0, cy, 14);
       this.cam.setViewOffset(this.w, this.h, this.w / 2 - (s.left + s.width / 2), this.h / 2 - (s.top + s.height / 2), this.w, this.h);
@@ -108,14 +119,15 @@
     // ---------- Spiel ----------
     startMatch(match, teams, ball) {
       clearTimeout(this.deckT); this.mode = 'match'; this.match = match; this.teams = teams;
-      this.cam.clearViewOffset();
+      this.cam.clearViewOffset(); this.setWeather(match.wx.id);
       this.clearModels(); this.setBall(ball); this.setStadium(teams[0].kit.c1, teams[1].kit.c1);
       const k0 = SUT.keeperKit(teams[0], teams[1]); teams[0].keeperC = k0.c1;
       const k1 = SUT.keeperKit(teams[1], teams[0]);
       this.kk = [k0, k1];
       SUT.detail = 0.62;
       this.models = match.players.map((p) => this.addModel(p));
-      this.draw = null; this.trail = []; this.tail = []; this.camInit = false; this.slow = 0; this.intro = 1.7; this.confetti = [];
+      this.draw = null; this.trail = []; this.tail = []; this.camInit = false; this.slow = 0; this.intro = match.duel ? 0.8 : 1.7; this.confetti = []; this.fkick = null;
+      this.tape = []; this.tapeT = 0; this.goalAt = null; this.replay = null;
     }
     addModel(p) { const m = new SUT.PlayerModel(p.data, this.teams[p.team], p.i === 0 ? this.kk[p.team] : null); this.scene.add(m.root); return m; }
     replaceModel(p) { const i = this.match.players.indexOf(p); this.models[i].dispose(); this.models[i] = this.addModel(p); }
@@ -126,13 +138,58 @@
       return this.slow > 0 ? 0.32 : 1;
     }
     blob(i, x, z, y, k = 1) { const s = Math.max(0.001, k * (1 - y / 3)); this.bm.makeScale(s, 1, s).setPosition(x, 0.02, z); this.blobs.setMatrixAt(i, this.bm); this.blobs.instanceMatrix.needsUpdate = true; }
+
+    // ---------- Torwiederholung ----------
+    // Mitschnitt der letzten Sekunden: 30 Bilder je Sekunde Spielzeit, alte Bilder werden wiederverwendet
+    record(gdt) {
+      this.tapeT += gdt;
+      const M = this.match, n = this.tape.length, last = n ? this.tape[n - 1].t : -1;
+      if (this.tapeT - last < 1 / 31 || (this.goalAt !== null && this.tapeT > this.goalAt + 0.55)) return;
+      const f = n >= 100 ? this.tape.shift() : { p: new Float32Array(14 * 5), acts: new Array(14), b: [0, 0, 0] };
+      f.t = this.tapeT; f.b[0] = M.ball.x; f.b[1] = M.ball.y; f.b[2] = M.ball.z;
+      M.players.forEach((q, i) => { const k = i * 5; f.p[k] = q.x; f.p[k + 1] = q.y; f.p[k + 2] = q.z; f.p[k + 3] = q.heading; f.p[k + 4] = Math.hypot(q.vx, q.vz); f.acts[i] = q.act ? { a: q.act, t: q.act.t } : null; });
+      this.tape.push(f);
+    }
+    markGoal() { this.goalAt = this.tapeT; }
+    startReplay() {
+      if (this.goalAt === null || this.tape.length < 30) { this.goalAt = null; return false; }
+      const end = this.tape[this.tape.length - 1].t, t0 = Math.max(this.tape[0].t, this.goalAt - 1.9), g = this.tape[this.tape.length - 1].b, sz = Math.sign(g[2]);
+      const s = this.tape.find((f) => f.t >= t0).b, side = Math.sign(s[0] - g[0]) || 1;
+      // Entweder von hinter dem Netz oder flach neben dem Pfosten
+      const cam = Math.random() < 0.5 ? [-side * 3.4, 2.5, sz * (L + 4)] : [side * -(GW + 5.5), 1.5, sz * (L - 4.5)];
+      this.replay = { t: t0, t1: end, i: 0, cam, sz }; this.draw = null; this.tail = [];
+      return true;
+    }
+    stopReplay() { this.replay = null; this.goalAt = null; this.tape = []; this.tail = []; this.camInit = false; }
+    frameReplay(dt) {
+      const R = this.replay, F = this.tape, near = this.goalAt - R.t, sp = near < 0.5 && near > -0.2 ? 0.3 : 0.6, gdt = dt * sp;
+      R.t += gdt; if (R.t >= R.t1) { R.done = true; return; }
+      while (R.i < F.length - 2 && F[R.i + 1].t < R.t) R.i++;
+      const a = F[R.i], c = F[R.i + 1], u = clamp((R.t - a.t) / (c.t - a.t), 0, 1), far = Math.hypot(c.b[0] - a.b[0], c.b[2] - a.b[2]) > 3 ? 0 : u;
+      this.match.players.forEach((p, i) => {
+        const m = this.models[i], k = i * 5, x = lerp(a.p[k], c.p[k], u), y = lerp(a.p[k + 1], c.p[k + 1], u), z = lerp(a.p[k + 2], c.p[k + 2], u), A = a.acts[i], h = Math.atan2(Math.sin(c.p[k + 3] - a.p[k + 3]), Math.cos(c.p[k + 3] - a.p[k + 3]));
+        m.root.position.set(x, y, z); m.root.rotation.y = a.p[k + 3] + h * u; m.root.visible = true;
+        m.pose(gdt, a.p[k + 4], A && { ...A.a, t: A.t + (R.t - a.t), flip: p.team ? 1 : -1 }, this.time); this.blob(i, x, z, y);
+      });
+      const B = this.ball, x = lerp(a.b[0], c.b[0], far), y = lerp(a.b[1], c.b[1], far), z = lerp(a.b[2], c.b[2], far); B.position.set(x, y + 0.04, z); B.rotation.x += gdt * 9; this.blob(14, x, z, Math.min(2.4, y), 0.5);
+      if (near < 1.2) { this.tail.push([x, y + 0.04, z]); if (this.tail.length > 26) this.tail.shift(); } this.tailC = '255,210,60';
+      [this.mCarrier, this.mTarget, this.arrow, this.mHint, ...this.mTeam].forEach((q) => (q.visible = false));
+      this.mRings.forEach((q) => (q.visible = R.cam[2] * R.sz < L)); // von hinten verdecken sie das Bild
+      const tall = this.w / this.h < 0.85, gz = R.sz * L, k = clamp(1 - near / 1.6, 0, 1) * 0.55;
+      this.cam.fov = tall ? 62 : 46; this.cam.position.set(...R.cam); this.look.set(lerp(x, 0, k), lerp(Math.max(0.8, y), 1.2, k), lerp(z, gz, k)); this.cam.lookAt(this.look);
+      this.sun.target.position.set(this.look.x, 0, this.look.z); this.sun.position.set(this.look.x - 21, 24, this.look.z + 17);
+      this.drawInk(dt, false);
+    }
+
     frameMatch(dt, gdt) {
+      if (this.replay) return this.frameReplay(dt);
       const M = this.match, b = M.ball, P = M.pen;
+      if (!P) this.record(gdt);
       this.slow = Math.max(0, this.slow - dt);
       if (this.draw) this.draw.t += dt;
       M.players.forEach((p, i) => {
         const m = this.models[i]; m.root.position.set(p.x, p.y, p.z); m.root.rotation.y = p.heading;
-        if (p.act) p.act.flip = p.team ? 1 : -1;
+        if (p.act) p.act.flip = p.team || M.duel ? 1 : -1;
         m.pose(gdt, Math.hypot(p.vx, p.vz), p.act, this.time);
         m.root.visible = !P || p === P.shooter || p === P.keeper || Math.abs(p.z) < 3;
         this.blob(i, p.x, p.z, m.root.visible ? p.y : 9);
@@ -158,15 +215,26 @@
       this.camera(dt);
       this.drawInk(dt, can);
     }
+    // Freistoß vor dem Tor: hinter dem Ball, mit Mauer und ganzem Tor im Bild
+    freeCam(x, z, vf) {
+      const tall = this.w / this.h < 0.85, l = Math.hypot(x, z + L), ux = -x / l, uz = (-L - z) / l, h = tall ? 6 : 3.9, at = l * 0.42;
+      // so weit zurück, dass der Ball über dem Hinweis unten im Bild bleibt
+      let B = tall ? 8.5 : 6; const low = () => Math.atan(h / B) - Math.atan((h - 0.6) / (B + at));
+      while (low() > Math.atan((tall ? 0.42 : 0.5) * Math.tan((vf * Math.PI) / 360)) && B < 20) B += 0.25;
+      return { p: [x - ux * B, h, z - uz * B], l: [x + ux * at, 0.6, z + uz * at] };
+    }
     // Ecke: Kamera so drehen und zurücksetzen, dass Ball, Tor und Strafraum zusammen ins freie Bild passen
     cornerCam(x, z, vf) {
       const key = [Math.sign(x), Math.sign(z), this.w, this.h].join(); if (this.cc && this.cc.key === key) return this.cc;
-      const tall = this.w / this.h < 0.85, sx = Math.sign(x), sz = Math.sign(z), cam = new T.PerspectiveCamera(vf, this.w / this.h, 0.1, 300), v = new T.Vector3();
+      const tall = this.w / this.h < 0.85, sx = Math.sign(x), sz = Math.sign(z);
       const pts = [[x + sx * 0.9, 0, z], [x, 1.9, z], [-GW, 0, sz * L], [GW, 0, sz * L], [-GW, GH, sz * L], [GW, GH, sz * L], [-6.5, 0, sz * (L - 6)], [6.5, 0, sz * (L - 6)], [-6.5, 0, sz * (L - 12)], [6.5, 0, sz * (L - 12)]];
       const yaw = !tall ? 1.2 : sz > 0 ? 0.62 : 0.4, pitch = tall ? 0.7 : 0.5, dir = [-sx * Math.cos(yaw) * Math.cos(pitch), -Math.sin(pitch), -Math.sin(yaw) * Math.cos(pitch)];
       // Freie Fläche ohne Spielstand oben und Knopf unten
-      const m = Math.min(28, this.w * 0.06), x0 = m, x1 = this.w - m, y0 = 74, y1 = this.h - (tall ? 92 : sz > 0 ? 84 : 24);
-      const look = new T.Vector3(x * 0.4, 0, z - sz * 5); let D = 24;
+      return (this.cc = this.fitCam(key, pts, dir, new T.Vector3(x * 0.4, 0, z - sz * 5), 74, this.h - (tall ? 92 : sz > 0 ? 84 : 24), vf));
+    }
+    // Abstand und Blickpunkt suchen, bei denen alle Punkte in die freie Fläche zwischen y0 und y1 passen
+    fitCam(key, pts, dir, look, y0, y1, vf) {
+      const cam = new T.PerspectiveCamera(vf, this.w / this.h, 0.1, 300), v = new T.Vector3(), m = Math.min(28, this.w * 0.06), x0 = m, x1 = this.w - m; let D = 24;
       for (let i = 0; i < 24; i++) {
         cam.position.set(look.x - dir[0] * D, look.y - dir[1] * D, look.z - dir[2] * D); cam.lookAt(look); cam.updateMatrixWorld();
         let a = 1e9, b = -1e9, c = 1e9, d = -1e9;
@@ -175,20 +243,22 @@
         look.addScaledVector(v.setFromMatrixColumn(cam.matrixWorld, 0), ex).addScaledVector(v.setFromMatrixColumn(cam.matrixWorld, 1), -ey);
         D = clamp(D * lerp(1, Math.max((b - a) / (x1 - x0), (d - c) / (y1 - y0)), 0.7), 9, 60);
       }
-      return (this.cc = { key, p: [look.x - dir[0] * D, look.y - dir[1] * D, look.z - dir[2] * D], l: [look.x, look.y, look.z] });
+      return { key, p: [look.x - dir[0] * D, look.y - dir[1] * D, look.z - dir[2] * D], l: [look.x, look.y, look.z] };
     }
     camera(dt) {
       const M = this.match, b = M.ball, P = M.pen, tall = this.w / this.h < 0.85;
       // Beim Zeichnen steht die Kamera still, sonst verrutscht der Strich gegenüber dem Feld
-      if (this.draw && this.camInit && (M.canDraw() || (P && P.turn === 1))) return;
+      if (this.draw && this.camInit && (M.canDraw() || P)) return;
       // Bildausschnitt: im Hochformat weiter weg, damit links und rechts genug zu sehen ist
       const hf = tall ? 43 : 58, vf = clamp((2 * Math.atan(Math.tan((hf * Math.PI) / 360) / (this.w / this.h)) * 180) / Math.PI, 30, 68);
       this.cam.fov = lerp(this.cam.fov, vf, this.camInit ? Math.min(1, dt * 4) : 1);
       const e = this.v; let k = 2.6;
       let px, py, pz, lx, ly, lz;
       if (P && P.state !== 'done') {
-        if (P.turn === 0) { px = 0; py = tall ? 4.6 : 3.2; pz = -L + 11 + (tall ? 11 : 6.8); lx = 0; ly = 1.2; lz = -L; }
-        else { px = 0; py = tall ? 4.8 : 3.4; pz = L + (tall ? 12 : 7); lx = 0; ly = 1.1; lz = L - 7; }
+        // so weit zurück, dass Ball oder Torlinie auch auf flachen Bildschirmen über dem unteren Rand bleibt
+        const back = (B, h, y, at, k) => { const lim = Math.atan(k * Math.tan((vf * Math.PI) / 360)); while (B < 30 && Math.atan(h / B) - Math.atan((h - y) / (B + at)) > lim) B += 0.25; return B; };
+        if (P.turn === 0 || M.duel) { px = 0; py = tall ? 4.6 : 2.9; ly = tall ? 1.2 : 0.8; pz = -L + 11 + back(tall ? 11 : 6.8, py, ly, 11, 0.56); lx = 0; lz = -L; }
+        else { px = 0; py = tall ? 4.8 : 3.4; ly = 1.1; pz = L + back(tall ? 12 : 7, py, ly, 7, 0.8); lx = 0; lz = L - 7; }
         k = 5;
       } else {
         const near = clamp((b.z + 6) / -20, 0, 1), own = clamp((b.z - 8) / 22, 0, 1); // Nähe zum gegnerischen / eigenen Tor
@@ -212,7 +282,12 @@
         if (q) { this.corner = { x: Math.sign(q.x) * (W - 0.4), z: Math.sign(q.z) * (L - 0.4), path: null }; }
         else if (this.corner) { if (!this.corner.path) this.corner.path = b.path; if (!b.path || b.path !== this.corner.path || M.phase !== 'play') this.corner = null; }
         if (this.corner) { const c = this.cornerCam(this.corner.x, this.corner.z, vf); [px, py, pz] = c.p; [lx, ly, lz] = c.l; k = 5; }
-        if (M.phase === 'goal' && M.goalBy && M.phaseT < 3) { const g = M.goalBy; px = g.x * 0.72; py = 3.4; pz = g.z + 8.5; lx = g.x; ly = 1.4; lz = g.z; k = 3; }
+        // Freistoß: von der Vorbereitung bis der Ball angekommen ist
+        const f = M.phase === 'restart' && M.pending && M.pending.kind === 'freekick' && M.pending.team === 0 && M.shootable(0, M.pending.x, M.pending.z) ? M.pending : M.free && M.free.team === 0 ? M.free : null;
+        if (f) this.fkick = { x: f.x, z: f.z, path: null };
+        else if (this.fkick) { if (!this.fkick.path) this.fkick.path = b.path; if (!b.path || b.path !== this.fkick.path || M.phase !== 'play') this.fkick = null; }
+        if (this.fkick) { const c = this.freeCam(this.fkick.x, this.fkick.z, vf); [px, py, pz] = c.p; [lx, ly, lz] = c.l; k = 5; }
+        if (M.phase === 'goal' && M.goalBy && M.phaseT < 3) { const g = M.goalBy; px = g.x * 0.86; py = 2.7; pz = g.z + (tall ? 7.4 : 6.6); lx = g.x; ly = tall ? 1.35 : 2; lz = g.z; k = 4; }
       }
       // Zum Anpfiff schwebt die Kamera aus dem Stadionrund herein
       if (this.intro > 0) { if (!this.camInit) { this.pos.set(-17, 9, 27); this.look.set(4, 3, -14); this.camInit = true; } this.intro -= dt; k = M.canDraw() ? 7 : lerp(5, 1.4, Math.max(0, this.intro) / 1.7); }
@@ -230,6 +305,7 @@
       c.addEventListener('pointerdown', (e) => {
         SUT.sound.unlock();
         if (this.mode === 'room') { this.dragRoom = { x: e.clientX }; return; }
+        if (this.replay) { this.replay.done = true; return; }
         if (!this.match || this.paused || this.draw) return;
         try { c.setPointerCapture(e.pointerId); } catch (x) { /* ältere Browser */ }
         this.draw = { id: e.pointerId, pts: [at(e)], t: 0, start: performance.now() };
@@ -266,7 +342,9 @@
         // Schuss: seitliche Abweichung vom geraden Weg, umgerechnet in Meter
         const y = clamp(g.y, 0.2, GH + 1.6), dev = [];
         for (let i = 0; i <= 14; i++) {
-          const t = i / 14, wx = lerp(s.x, g.x, t), wy = lerp(s.y, y, t), wz = lerp(s.z, -L, t), a = this.project(wx, wy, wz), m = Math.abs(this.project(wx + 1, wy, wz).x - a.x) || 1;
+          // ein Meter quer zur Schussbahn, wie er auf dem Bildschirm aussieht
+          const t = i / 14, wx = lerp(s.x, g.x, t), wy = lerp(s.y, y, t), wz = lerp(s.z, -L, t), a = this.project(wx, wy, wz), one = Math.abs(this.project(wx + 1, wy, wz).x - a.x) || 1, q = Math.hypot(g.x - s.x, L + s.z) || 1;
+          const m = Math.max(one * 0.3, this.project(wx + (L + s.z) / q, wy, wz + (g.x - s.x) / q).x - a.x);
           let o = 0;
           for (let k = 1; k < d.pts.length; k++) { const u = d.pts[k - 1], w = d.pts[k]; if ((u.y - a.y) * (w.y - a.y) <= 0 && u.y !== w.y) { o = (lerp(u.x, w.x, (a.y - u.y) / (w.y - u.y)) - a.x) / m; break; } }
           dev.push(clamp(o, -5, 5) * Math.sin(Math.PI * Math.min(1, Math.max(0, t))) ** 0.35);
@@ -290,7 +368,8 @@
     }
     release(d) {
       const M = this.match, P = M.pen;
-      if (P && P.turn === 1) { const g = this.planeZ(d.pts[d.pts.length - 1], L); if (g && M.userDive(g.x, g.y)) this.trail.push({ pts: d.pts, a: 1, c: '#ffd23c' }); return; }
+      if (M.duel && P && P.state === 'hide') { const g = this.planeZ(d.pts[d.pts.length - 1], -L); if (g) M.duelDive(g.x, g.y); return; }
+      if (P && P.turn === 1 && !M.duel) { const g = this.planeZ(d.pts[d.pts.length - 1], L); if (g && M.userDive(g.x, g.y)) this.trail.push({ pts: d.pts, a: 1, c: '#ffd23c' }); return; }
       if (!M.canDraw()) { if (M.userPress() && this.onPress) this.onPress(); return; }
       const s = this.interpret(d);
       if (!s) return;
@@ -310,12 +389,13 @@
     }
     drawInk(dt, can) {
       const g = this.g, d = this.draw, b = this.match.ball; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.clearRect(0, 0, this.w, this.h);
-      for (let i = 1; i < this.tail.length; i++) { const p = this.project(...this.tail[i - 1]), q = this.project(...this.tail[i]), k = i / this.tail.length, r = Math.abs(this.project(this.tail[i][0] + 0.2, this.tail[i][1], this.tail[i][2]).x - q.x); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.lineCap = 'round'; g.lineWidth = Math.max(1, r * 2 * k); g.strokeStyle = `rgba(${this.tailC},${(k * 0.5).toFixed(2)})`; g.stroke(); }
+      for (let i = 1; i < this.tail.length; i++) { const p = this.project(...this.tail[i - 1]), q = this.project(...this.tail[i]), k = i / this.tail.length, r = Math.abs(this.project(this.tail[i][0] + 0.2, this.tail[i][1], this.tail[i][2]).x - q.x); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.lineCap = 'round'; g.lineWidth = clamp(r * 2 * k, 1, 30); g.strokeStyle = `rgba(${this.tailC},${(k * 0.5).toFixed(2)})`; g.stroke(); }
       this.trail = this.trail.filter((t) => (t.a -= dt * 2.2) > 0); this.trail.forEach((t) => this.chalk(t.pts, t.c, t.a, 6));
-      if (d && (can || (this.match.pen && this.match.pen.turn === 1))) {
-        const P = this.match.pen, s = d.spec;
+      const guard = this.match.pen && this.match.pen.turn === 1 && !this.match.duel;
+      if (d && (can || guard)) {
+        const s = d.spec;
         if (d.pts.length > 1) {
-          const pts = P && P.turn === 1 ? d.pts : [b.path && !b.owner ? this.project(b.path.end.x, 0.2, b.path.end.z) : this.project(b.x, b.y, b.z), ...d.pts.slice(1)];
+          const pts = guard ? d.pts : [b.path && !b.owner ? this.project(b.path.end.x, 0.2, b.path.end.z) : this.project(b.x, b.y, b.z), ...d.pts.slice(1)];
           this.chalk(pts, s && s.kind === 'shot' ? '#ff4a1c' : '#ffffff', 1, 7);
           if (s) {
             const t = { shot: 'Schuss', pass: 'Pass', cross: 'Flanke' }[s.kind], e = pts[pts.length - 1]; g.font = '22px "Changa One", sans-serif'; g.textAlign = 'center';
@@ -336,6 +416,7 @@
     render(dt, gdt) {
       this.time += dt;
       if (this.stadium) this.stadium.animate(this.time, dt);
+      this.fall.tick(this.time, this.look);
       if (this.mode === 'match') this.frameMatch(dt, gdt); else { this.g.clearRect(0, 0, this.ink.width, this.ink.height); this.frameRoom(dt); }
       this.cam.updateProjectionMatrix();
       this.r.render(this.scene, this.cam);

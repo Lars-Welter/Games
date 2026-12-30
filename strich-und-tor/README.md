@@ -13,20 +13,28 @@ Fußballspiel für Tablet, Handy und Computer: sieben gegen sieben. Die Spieler 
 - **Beim Zeichnen** läuft das Spiel in Zeitlupe. Man kann auch schon zeichnen, während der Ball unterwegs ist, dann wird direkt weitergespielt oder geköpft.
 - **Gegner am Ball:** Antippen lässt den nächsten eigenen Spieler angreifen.
 - **Spielzeit:** zwei Halbzeiten zu je zwei Minuten, mit Jubel und Pausen 3 bis 5 Minuten.
+- **Fouls:** Wer beim Grätschen den Gegner trifft, verursacht einen Freistoß, im Strafraum einen Elfmeter. Vor dem Tor steht eine Mauer: Der Strich muss in einer Kurve außen herum.
+- **Wetter:** Abendsonne, Mittag, Flutlicht, Regen (schneller Ball, Torhüter halten schlechter fest) und Schnee (langsamer Ball). Im Freundschaftsspiel wählbar, sonst Zufall.
+- **Wiederholung:** Jedes Tor läuft noch einmal in Zeitlupe. Tippen überspringt sie, im Pausenmenü lässt sie sich abschalten.
 - **Auswechseln:** fünfmal pro Spiel, frische Spieler sind schneller und schießen genauer.
 - **Sieg:** 1000 Münzen. Frisuren kosten 500 bis 100.000 Münzen.
 - **Turnier:** 16 Mannschaften, vier K.-o.-Runden, zugeloste Gegner. Bei Gleichstand gibt es Elfmeterschießen.
+- **Liga:** fünf Ligen, acht Mannschaften, sieben Spieltage. Platz 1 und 2 steigen auf, 7 und 8 ab. Für die Plätze 1 bis 3 gibt es eine Prämie.
+- **Aufgaben:** jeden Tag drei neue mit Extra-Münzen, für alle dieselben.
+- **Training:** Tempo, Schuss, Abwehr, Ausdauer und Paraden in fünf Stufen verbessern.
+- **Shop:** Frisuren, Torjubel, Schuhe, Handschuhe und Bälle.
+- **Elfmeter zu zweit:** Wer im Tor steht, tippt heimlich die Ecke an, dann zieht der andere den Schuss.
 
 ## Aufbau
 
 | Datei | Inhalt |
 |---|---|
-| `js/daten.js` | Mannschaften, Frisuren mit Preisen, Bälle, Spielstand, Turnier |
-| `js/spiel.js` | Spiellogik ohne Grafik (Laufwege, Schüsse, Torwart, Standards, Elfmeter) |
-| `js/malen.js` | Wappen, Trikots, Bälle, Rasen, Abendhimmel |
-| `js/modell.js` | Hilfen zum Bauen, Ball, Tore, Stadion mit Fans, Fahnen und Flutlicht |
-| `js/figur.js` | 3D-Spieler: Gesichter, Frisuren, Kleidung, Bewegungen |
-| `js/ansicht.js` | Kamera und Fingerstrich |
+| `js/daten.js` | Mannschaften, Preise, Bälle, Wetter, Spielstand, Turnier, Liga, Tagesaufgaben |
+| `js/spiel.js` | Spiellogik ohne Grafik (Laufwege, Schüsse, Torwart, Standards, Fouls, Mauer, Elfmeter) |
+| `js/malen.js` | Wappen, Trikots, Bälle, Rasen, Himmel |
+| `js/modell.js` | Hilfen zum Bauen, Ball, Tore, Stadion mit Fans, Fahnen und Flutlicht, Regen und Schnee |
+| `js/figur.js` | 3D-Spieler: Gesichter, Frisuren, Kleidung, Bewegungen, Torjubel |
+| `js/ansicht.js` | Kamera, Fingerstrich, Licht und Torwiederholung |
 | `js/ton.js` | im Browser erzeugte Töne |
 | `js/app.js` | Menüs, Shop, Ablauf |
 

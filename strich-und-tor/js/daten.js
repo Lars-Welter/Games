@@ -22,6 +22,40 @@
     { id: 'regenbogen', name: 'Regenbogen-Iro', price: 80000, fixed: true },
     { id: 'krone', name: 'Goldkrone', price: 100000, fixed: true },
   ];
+  // Ausrüstung gilt für die ganze Mannschaft. Jedes erste Stück gehört von Anfang an dazu.
+  SUT.GEAR = {
+    cheer: [
+      { id: 'sprung', name: 'Luftsprung', price: 0 }, { id: 'flieger', name: 'Flieger', price: 1500 }, { id: 'rutscher', name: 'Knierutscher', price: 4000 },
+      { id: 'tanz', name: 'Tanz', price: 10000 }, { id: 'robo', name: 'Roboter', price: 18000 }, { id: 'salto', name: 'Salto', price: 35000 },
+    ],
+    boots: [
+      { id: 'bunt', name: 'Bunt gemischt', price: 0 }, { id: 'schwarz', name: 'Klassisch', price: 1000, c: ['#1b1f22', '#ffffff'] }, { id: 'weiss', name: 'Schneeweiß', price: 1500, c: ['#f8f9f7', '#1f56d8'] },
+      { id: 'neon', name: 'Neon', price: 3000, c: ['#c6f51e', '#15181b'] }, { id: 'lava', name: 'Lava', price: 6000, c: ['#ff3d12', '#ffc91f'] }, { id: 'eis', name: 'Eisblau', price: 9000, c: ['#7fdcff', '#152a63'] },
+      { id: 'pink', name: 'Pink', price: 12000, c: ['#ff4fa3', '#ffffff'] }, { id: 'gold', name: 'Goldschuhe', price: 45000, c: ['#ffc21a', '#fff3c4'] },
+    ],
+    gloves: [
+      { id: 'weiss', name: 'Weiß', price: 0, c: ['#f4f7f5', '#15181b'] }, { id: 'rot', name: 'Rot', price: 800, c: ['#e0222f', '#ffffff'] }, { id: 'neon', name: 'Neon', price: 2500, c: ['#c6f51e', '#15181b'] },
+      { id: 'nacht', name: 'Nachtblau', price: 5000, c: ['#1d3a8f', '#58b7f2'] }, { id: 'tatze', name: 'Tigertatze', price: 14000, c: ['#ff8a1f', '#15181b'] }, { id: 'gold', name: 'Goldhände', price: 40000, c: ['#ffc21a', '#ffffff'] },
+    ],
+  };
+  SUT.gear = (kind, id) => SUT.GEAR[kind].find((x) => x.id === id) || SUT.GEAR[kind][0];
+
+  // Training: fünf Stufen je Wert, jede bringt 3 Punkte
+  SUT.TRAIN_PRICE = [500, 1000, 2000, 4000, 8000];
+  SUT.TRAIN_STEP = 3;
+  SUT.trainable = (i) => (i === 0 || i === 7 ? [['def', 'Paraden']] : [['speed', 'Tempo'], ['shot', 'Schuss'], ['def', 'Abwehr'], ['stamina', 'Ausdauer']]);
+
+  // Wetter: ball = Tempo flacher Pässe, roll = Bremsen auf dem Rasen, run = Lauftempo, grip = wie sicher Torhüter festhalten
+  SUT.WEATHER = [
+    { id: 'abend', name: 'Abendsonne', ball: 1, roll: 1, run: 1, grip: 1, text: '' },
+    { id: 'tag', name: 'Mittag', ball: 1, roll: 1, run: 1, grip: 1, text: '' },
+    { id: 'nacht', name: 'Flutlicht', ball: 1, roll: 1, run: 1, grip: 1, text: '' },
+    { id: 'regen', name: 'Regen', ball: 1.16, roll: 0.62, run: 1, grip: 0.45, text: 'Nasser Rasen: Der Ball ist schneller und rutscht dem Torwart leichter weg.' },
+    { id: 'schnee', name: 'Schnee', ball: 0.88, roll: 1.9, run: 0.95, grip: 0.8, text: 'Im Schnee rollt der Ball langsamer, und alle laufen etwas schwerer.' },
+  ];
+  SUT.weather = (id) => SUT.WEATHER.find((w) => w.id === id) || SUT.WEATHER[0];
+  SUT.randomWeather = (rand = Math.random) => ['abend', 'abend', 'tag', 'tag', 'nacht', 'nacht', 'regen', 'regen', 'schnee'][Math.floor(rand() * 9)];
+
   SUT.HAIR_COLORS = ['#1d1512', '#4a2c17', '#8a5528', '#d9a441', '#f0dc9a', '#b5381c', '#8d949c', '#f4f4f0', '#1f6fe0', '#e23a8e', '#25a45a', '#7a3fd0'];
   SUT.SKINS = ['#f6d3b5', '#e9b88f', '#c98d5e', '#a06a40', '#74482b', '#4d2f1e'];
 
@@ -112,11 +146,15 @@
     return SUT.BASE_STATS.map((b, i) => {
       const st = {};
       for (const k in b) st[k] = Math.max(25, Math.min(97, Math.round(b[k] + d + (r() - 0.5) * 8)));
-      return { name: names[i], number: SUT.NUMBERS[i], role: SUT.ROLES[i], hair: styles[Math.floor(r() * styles.length)].id, hairColor: SUT.HAIR_COLORS[Math.floor(r() * 7)], skin: SUT.SKINS[Math.floor(r() * 6)], ...st };
+      return { name: names[i], number: SUT.NUMBERS[i], role: SUT.ROLES[i], hair: styles[Math.floor(r() * styles.length)].id, hairColor: SUT.HAIR_COLORS[Math.floor(r() * 7)], skin: SUT.SKINS[Math.floor(r() * 6)], cheer: SUT.GEAR.cheer[(i * 5 + team.strength) % 6].id, ...st };
     });
   };
 
-  SUT.mySquad = (save) => save.players.map((p, i) => ({ ...p, number: SUT.NUMBERS[i], role: SUT.ROLES[i], ...SUT.BASE_STATS[i] }));
+  SUT.mySquad = (save) => save.players.map((p, i) => {
+    const st = { ...SUT.BASE_STATS[i] };
+    for (const [k] of SUT.trainable(i)) st[k] = Math.min(97, st[k] + ((p.up || {})[k] || 0) * SUT.TRAIN_STEP);
+    return { ...p, number: SUT.NUMBERS[i], role: SUT.ROLES[i], ...st, boots: SUT.gear('boots', save.look.boots).c, gloves: SUT.gear('gloves', save.look.gloves).c, cheer: save.look.cheer };
+  });
 
   SUT.newSave = () => ({
     v: 1, rev: 0, coins: 0, setup: false, sound: true,
@@ -127,8 +165,9 @@
     },
     ball: 'klassik',
     owned: ['kurz', 'glatze'],
-    players: NAMES.map((name, i) => ({ name, hair: i === 9 ? 'glatze' : 'kurz', hairColor: SUT.HAIR_COLORS[START_HC[i]], skin: SUT.SKINS[START_SKIN[i]] })),
-    stats: { played: 0, wins: 0, draws: 0, losses: 0, goals: 0, targets: 0, titles: 0 },
+    players: NAMES.map((name, i) => ({ name, hair: i === 9 ? 'glatze' : 'kurz', hairColor: SUT.HAIR_COLORS[START_HC[i]], skin: SUT.SKINS[START_SKIN[i]], up: Object.fromEntries(SUT.trainable(i).map(([k]) => [k, 0])) })),
+    look: { cheer: 'sprung', boots: 'bunt', gloves: 'weiss' }, gear: [], replay: true, weather: 'zufall', duel: ['Spieler 1', 'Spieler 2'], daily: null, league: null,
+    stats: { played: 0, wins: 0, draws: 0, losses: 0, goals: 0, targets: 0, titles: 0, leagues: 0, days: 0 },
     cup: null,
   });
 
@@ -140,6 +179,13 @@
     out.team = { ...d.team, ...s.team, crest: { ...d.team.crest, ...(s.team || {}).crest }, kit: { ...d.team.kit, ...(s.team || {}).kit } };
     out.players = d.players.map((p, i) => ({ ...p, ...((s.players || [])[i] || {}) }));
     out.owned = Array.from(new Set([...d.owned, ...(s.owned || [])]));
+    out.look = { ...d.look, ...s.look };
+    for (const k in SUT.GEAR) out.look[k] = SUT.gear(k, out.look[k]).id;
+    out.gear = Array.isArray(s.gear) ? s.gear.filter((x) => typeof x === 'string') : [];
+    out.players.forEach((p, i) => { const up = {}; for (const [k] of SUT.trainable(i)) up[k] = Math.max(0, Math.min(SUT.TRAIN_PRICE.length, Math.floor(Number((p.up || {})[k]) || 0))); p.up = up; });
+    out.duel = [0, 1].map((i) => String((Array.isArray(s.duel) && s.duel[i]) || d.duel[i]).slice(0, 12));
+    if (!(s.league && Array.isArray(s.league.teams) && s.league.teams.length === 8 && Array.isArray(s.league.results) && SUT.LEAGUES[s.league.level])) out.league = null;
+    if (!(s.daily && Array.isArray(s.daily.ids) && Array.isArray(s.daily.n))) out.daily = null;
     out.coins = Math.max(0, Math.floor(Number(s.coins) || 0));
     return out;
   };
@@ -173,5 +219,58 @@
     else if (next.length === 1) cup.state = 'won';
     else { cup.rounds.push(next); cup.round++; }
     return cup;
+  };
+
+  // ---------- Liga: 8 Mannschaften, jeder einmal gegen jeden ----------
+  SUT.LEAGUES = ['Kreisliga', 'Bezirksliga', 'Landesliga', '2. Liga', '1. Liga'];
+  SUT.LEAGUE_PRIZE = [5000, 3000, 1000];
+  SUT.newLeague = function (level = 0, season = 1, rand = Math.random) {
+    const near = SUT.TEAMS.map((t) => [Math.abs(t.strength - level - 1) + rand() * 0.9, t.id]).sort((a, b) => a[0] - b[0]).slice(0, 7).map((x) => x[1]);
+    return { level, season, round: 0, state: 'running', teams: ['me', ...near.sort(() => rand() - 0.5)], results: [] };
+  };
+  // Spielplan: einer bleibt stehen, die anderen rücken jede Runde einen Platz weiter
+  SUT.leagueRound = function (lg, round) {
+    const r = lg.teams.slice(1), k = round % 7, o = [lg.teams[0], ...r.slice(k), ...r.slice(0, k)];
+    return [0, 1, 2, 3].map((i) => [o[i], o[7 - i]]);
+  };
+  SUT.leagueOpponent = (lg) => SUT.leagueRound(lg, lg.round)[0][1];
+  SUT.leagueTable = function (lg) {
+    const t = Object.fromEntries(lg.teams.map((id) => [id, { id, played: 0, win: 0, draw: 0, lost: 0, plus: 0, minus: 0, points: 0 }]));
+    for (const m of lg.results.flat()) for (const [a, x, y] of [[t[m.a], m.sa, m.sb], [t[m.b], m.sb, m.sa]]) { a.played++; a.plus += x; a.minus += y; a[x > y ? 'win' : x < y ? 'lost' : 'draw']++; a.points += x > y ? 3 : x === y ? 1 : 0; }
+    return Object.values(t).sort((a, b) => b.points - a.points || b.plus - b.minus - (a.plus - a.minus) || b.plus - a.plus || lg.teams.indexOf(a.id) - lg.teams.indexOf(b.id));
+  };
+  SUT.leagueAdvance = function (lg, my, opp, rand = Math.random) {
+    lg.results.push(SUT.leagueRound(lg, lg.round).map(([a, b], i) => {
+      if (i === 0) return { a, b, sa: my, sb: opp };
+      const d = SUT.teamById(a).strength - SUT.teamById(b).strength, g = (k) => Math.max(0, Math.round(1.4 + k * 0.45 + (rand() - 0.5) * 3.4));
+      return { a, b, sa: g(d), sb: g(-d) };
+    }));
+    if (++lg.round === 7) { lg.state = 'done'; lg.place = SUT.leagueTable(lg).findIndex((x) => x.id === 'me') + 1; }
+    return lg;
+  };
+  // Plätze 1 und 2 steigen auf, 7 und 8 steigen ab
+  SUT.leagueNext = (lg) => Math.max(0, Math.min(SUT.LEAGUES.length - 1, lg.level + (lg.place <= 2 ? 1 : lg.place >= 7 ? -1 : 0)));
+
+  // ---------- Tagesaufgaben: drei am Tag, für alle dieselben ----------
+  // key = Zähler, der im Spiel hochläuft (siehe app.js)
+  SUT.TASKS = [
+    { id: 'sieg', key: 'win', n: 1, coins: 500, text: 'Gewinne ein Spiel' }, { id: 'tore', key: 'goal', n: 3, coins: 400, text: 'Schieße 3 Tore' },
+    { id: 'ziele', key: 'ring', n: 2, coins: 500, text: 'Triff 2 Ziele im Tor' }, { id: 'gold', key: 'gold', n: 1, coins: 700, text: 'Triff das goldene Ziel' },
+    { id: 'flanke', key: 'cross', n: 1, coins: 800, text: 'Triff nach einer Flanke' }, { id: 'freistoss', key: 'free', n: 1, coins: 1200, text: 'Triff mit einem Freistoß' },
+    { id: 'zunull', key: 'clean', n: 1, coins: 900, text: 'Gewinne ohne Gegentor' }, { id: 'wechsel', key: 'sub', n: 3, coins: 300, text: 'Wechsle 3 Spieler ein' },
+    { id: 'wetter', key: 'wet', n: 1, coins: 700, text: 'Gewinne bei Regen oder Schnee' }, { id: 'paesse', key: 'pass', n: 25, coins: 400, text: 'Spiele 25 Pässe zum Mitspieler' },
+    { id: 'ballklau', key: 'steal', n: 6, coins: 400, text: 'Nimm dem Gegner 6-mal den Ball ab' }, { id: 'fern', key: 'far', n: 1, coins: 900, text: 'Triff aus mehr als 18 Metern' },
+  ];
+  SUT.today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  SUT.dailyFor = function (day) {
+    const r = prng(day.split('').reduce((s, c) => (Math.imul(s, 31) + c.charCodeAt(0)) | 0, 17)), pool = SUT.TASKS.slice(), ids = [];
+    while (ids.length < 3) ids.push(pool.splice(Math.floor(r() * pool.length), 1)[0].id);
+    return { day, ids, n: [0, 0, 0] };
+  };
+  // Zählt weiter und gibt die Aufgaben zurück, die gerade fertig geworden sind
+  SUT.dailyCount = function (daily, key, k = 1) {
+    const done = [];
+    daily.ids.forEach((id, i) => { const t = SUT.TASKS.find((x) => x.id === id); if (!t || t.key !== key || daily.n[i] >= t.n) return; daily.n[i] = Math.min(t.n, daily.n[i] + k); if (daily.n[i] >= t.n) done.push(t); });
+    return done;
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -233,12 +233,12 @@
     return { ...k, shorts: k.c2 === '#ffffff' ? k.c1 : k.c2, socks: k.c1 };
   };
   const BOOTS = [['#f6f7f5', '#ff4a1c'], ['#ff6a13', '#15181b'], ['#17b3b0', '#ffffff'], ['#ffe14a', '#15181b'], ['#20262b', '#8fd12b'], ['#e8478f', '#ffffff'], ['#2a62e8', '#ffc91f']];
-  function handParts(s, skin, glove) {
-    const c = glove || skin, k = glove ? 1.4 : 1, y = -0.2;
+  function handParts(s, skin, gl) {
+    const glove = gl && gl[0], c = glove || skin, k = glove ? 1.4 : 1, y = -0.2;
     return [part(sph(0.034 * k, 11, 8), c, { p: [0, y - 0.018, 0.002], s: [0.62, 1.12, 1] }),
       ...[0, 1, 2, 3].map((i) => part(cap(0.0098 * k, 0.03 * k, 2, 6), c, { p: [s * -0.005, y - 0.06 * k + Math.abs(i - 1.4) * 0.004, (i - 1.5) * 0.0165 * k], r: [0, 0, s * -0.3] })),
       part(cap(0.0105 * k, 0.024 * k, 2, 6), c, { p: [s * -0.012, y - 0.018, 0.037 * k], r: [-0.65, 0, s * -0.25] }),
-      ...(glove ? [part(new T.CylinderGeometry(0.044, 0.04, 0.035, 12), '#15181b', { p: [0, y + 0.03, 0] })] : [])];
+      ...(glove ? [part(new T.CylinderGeometry(0.044, 0.04, 0.035, 12), gl[1], { p: [0, y + 0.03, 0] })] : [])];
   }
 
   class PlayerModel {
@@ -272,11 +272,11 @@
           ...(long ? [] : [part(tor(0.0718, 0.0085, 6, 20), trim, { p: [0, -0.158, 0], r: [Math.PI / 2, 0, 0] }), part(lathe([[0.043, -0.24], [0.047, -0.19], [0.05, -0.13], [0.045, -0.06]], 14), skin)]),
           part(sph(0.043, 12, 9), long ? sleeve : skin, { p: [0, -0.225, 0] }),
         ]));
-        fore.add(mesh([part(lathe([[0.026, -0.195], [0.03, -0.17], [0.041, -0.08], [0.044, -0.03], [0.042, 0]], 14), long ? sleeve : skin), ...handParts(s, skin, long ? '#f4f7f5' : null)]));
+        fore.add(mesh([part(lathe([[0.026, -0.195], [0.03, -0.17], [0.041, -0.08], [0.044, -0.03], [0.042, 0]], 14), long ? sleeve : skin), ...handParts(s, skin, long ? data.gloves || ['#f4f7f5', '#15181b'] : null)]));
         g.add(fore); this.upper.add(g); return { g, fore };
       });
       // Beine
-      const [boot, boot2] = BOOTS[(data.number * 3 + data.name.length) % 7];
+      const [boot, boot2] = data.boots || BOOTS[(data.number * 3 + data.name.length) % 7];
       this.legs = [-1, 1].map((s) => {
         const g = new T.Group(); g.position.set(s * 0.098, -0.1, 0);
         const shin = new T.Group(); shin.position.y = -0.33;
@@ -336,6 +336,25 @@
         B.position.y = 0.8 - 0.5 * k; B.rotation.x = -0.95 * k; U.rotation.x = 0.25 * k; this.head.rotation.x = 0.35 * k; lR.g.rotation.x = -0.55 * k; lR.shin.rotation.x = 0; lL.g.rotation.x = -0.3 * k; lL.shin.rotation.x = 1.3 * k; aL.g.rotation.set(0.8 * k, 0, -0.9 * k); aR.g.rotation.set(0.8 * k, 0, 0.6);
       } else if (act.type === 'trip') {
         const k = Math.sin(u * Math.PI); B.rotation.x = 0.75 * k; B.position.y = 0.8 - 0.28 * k; aL.g.rotation.x = aR.g.rotation.x = -1.6 * k; lL.shin.rotation.x = 1.1 * k;
+      } else if (act.type === 'cheer' && act.style === 'flieger') {
+        const k = Math.min(1, act.t * 5), w = Math.sin(act.t * 3.4) * 0.34 * k; B.rotation.z = w; U.rotation.x = 0.28; aL.g.rotation.set(0, 0, -1.5 * k); aR.g.rotation.set(0, 0, 1.5 * k); aL.fore.rotation.set(-0.06, 0, 0); aR.fore.rotation.set(-0.06, 0, 0); this.head.rotation.set(-0.2, 0, -w * 0.5);
+      } else if (act.type === 'cheer' && act.style === 'rutscher') {
+        const k = Math.min(1, act.t * 4) * (u > 0.93 ? (1 - u) / 0.07 : 1), p = act.t > 0.9 ? Math.sin(t * 11) * 0.25 : 0;
+        B.position.y = 0.8 - 0.36 * k; B.rotation.x = -0.16 * k; lL.g.rotation.set(0.1 * k, 0, -0.16 * k); lR.g.rotation.set(0.1 * k, 0, 0.16 * k); lL.shin.rotation.x = lR.shin.rotation.x = 1.62 * k; U.rotation.x = -0.18 * k; this.head.rotation.x = -0.25 * k;
+        aL.g.rotation.set(-0.25 * k, 0, -2.1 * k); aR.g.rotation.set(-0.25 * k, 0, 2.1 * k); aL.fore.rotation.set((-0.5 + p) * k, 0, 0); aR.fore.rotation.set((-0.5 + p) * k, 0, 0);
+      } else if (act.type === 'cheer' && act.style === 'tanz') {
+        const q = act.t * 7, a = Math.sin(q), h = Math.abs(Math.cos(q)); B.position.y = 0.8 + h * 0.07 - 0.03; B.position.x = a * 0.09; B.rotation.y = a * 0.35; U.rotation.z = -a * 0.16; this.head.rotation.set(0, 0, a * 0.2);
+        lL.g.rotation.set(-0.35 * Math.max(0, a), 0, -0.14); lR.g.rotation.set(-0.35 * Math.max(0, -a), 0, 0.14); lL.shin.rotation.x = 0.25 + 0.7 * Math.max(0, a); lR.shin.rotation.x = 0.25 + 0.7 * Math.max(0, -a);
+        const up = Math.floor(act.t / 0.9) % 2; [[aL, -1, a], [aR, 1, -a]].forEach(([m, d, e]) => { m.g.rotation.set(up ? -0.3 : -0.9 + e * 0.5, 0, d * (up ? 2.5 + e * 0.35 : 0.5)); m.fore.rotation.set(up ? -0.3 : -1.7, 0, 0); });
+      } else if (act.type === 'cheer' && act.style === 'robo') {
+        // Ruckartige Bewegung: von Stellung zu Stellung mit kurzem Halt
+        const P = [[-1.57, 0.12, 0, 0.12, -1.57, 0.12, 0.35], [0, 1.57, -1.57, 1.57, 0, 0, -0.35], [-1.57, 0.12, -1.57, 0.12, -1.57, 0, 0.35], [0, 1.57, 0, 1.57, -1.57, -1.57, 0]], n = act.t / 0.42, i = Math.floor(n), e = Math.min(1, (n - i) * 3.5), g = (j) => P[i % 4][j] * e + P[(i + 3) % 4][j] * (1 - e);
+        aL.g.rotation.set(g(0), 0, -g(1)); aR.g.rotation.set(g(2), 0, g(3)); aL.fore.rotation.set(g(4), 0, 0); aR.fore.rotation.set(g(5), 0, 0); U.rotation.set(0, g(6), 0); this.head.rotation.set(0, -g(6) * 1.6, 0); lL.g.rotation.z = -0.12; lR.g.rotation.z = 0.12;
+      } else if (act.type === 'cheer' && act.style === 'salto') {
+        // Rückwärtssalto: Hocke, Absprung, Drehung, Landung mit Armen nach oben
+        const k = Math.max(0, Math.min(1, (u - 0.14) / 0.5)), air = Math.sin(k * Math.PI), dip = u < 0.14 ? Math.sin((u / 0.14) * Math.PI) : 0, end = Math.max(0, (u - 0.64) / 0.36);
+        B.position.y = 0.8 + air * 0.95 - dip * 0.16; B.rotation.x = -Math.PI * 2 * (k * k * (3 - 2 * k)); const tuck = air * 1.5 + dip * 0.7;
+        lL.g.rotation.set(-tuck, 0, -0.06); lR.g.rotation.set(-tuck, 0, 0.06); lL.shin.rotation.x = lR.shin.rotation.x = tuck * 1.25; const w = k < 1 ? 2.8 - air * 2 : 2.8 * (1 - end * 0.2); aL.g.rotation.set(-air * 0.9, 0, -w); aR.g.rotation.set(-air * 0.9, 0, w);
       } else if (act.type === 'cheer') {
         B.position.y += Math.abs(Math.sin(u * Math.PI * 2)) * 0.4; aL.g.rotation.set(0, 0, -2.6); aR.g.rotation.set(0, 0, 2.6); aL.fore.rotation.set(-0.35, 0, 0); aR.fore.rotation.set(-0.35, 0, 0); lL.shin.rotation.x = lR.shin.rotation.x = 0.7; this.head.rotation.x = -0.2;
       } else if (act.type === 'dive') {

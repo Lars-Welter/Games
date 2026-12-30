@@ -121,3 +121,109 @@ test('auch ohne eine einzige Eingabe endet ein Spiel', () => {
     assert.strictEqual(m.phase, 'end', m.phase + ' ' + t);
   }
 });
+
+// Freistoß aufbauen: Mannschaft, Ort
+const freekick = (seed, team, x, z, opt = {}) => {
+  const m = fresh(3, seed, { auto: false, ...opt });
+  while (m.phase !== 'play') m.step(0.02);
+  m.restart('freekick', team, x, z); while (m.phase !== 'play') m.step(0.02);
+  m.events.length = 0; return m;
+};
+const settle = (m) => { const log = []; for (let i = 0; i < 160 && !log.some((e) => /goal$|save|miss|post|block|corner/.test(e.type)); i++) { m.step(0.02); log.push(...m.events); m.events.length = 0; } return log; };
+
+test('Fouls kommen vor und werden mit Freistoß oder Elfmeter fortgesetzt', () => {
+  let fouls = 0, pens = 0;
+  for (let seed = 0; seed < 30; seed++) {
+    const { log } = play(fresh(1 + (seed % 5), seed * 13 + 7));
+    fouls += log.foul || 0; pens += log.penalty || 0;
+    assert.strictEqual(log.foul || 0, (log.freekick || 0) + (log.penalty || 0));
+  }
+  assert.ok(fouls > 40 && fouls < 210, 'Fouls ' + fouls); assert.ok(pens > 0 && pens < 25, 'Elfmeter ' + pens);
+});
+
+test('Freistoß: Die Mauer hält gerade Schüsse auf, gezirkelte kommen vorbei', () => {
+  let wall = 0, past = 0, goals = 0, n = 0;
+  for (const [x, z] of [[0, -14], [-8, -14], [9, -16], [12, -21], [-15, -22], [4, -8]]) for (let seed = 0; seed < 10; seed++) {
+    let m = freekick(seed, 0, x, z), F = m.free; n++;
+    assert.ok(F && m.players.filter((p) => p.wall).length >= 3, 'Mauer steht');
+    assert.ok(m.players.filter((p) => p.wall).every((p) => Math.abs(p.x) < 23 && Math.abs(p.z) < 32), 'Mauer steht auf dem Platz');
+    m.userKick({ kind: 'shot', x: F.side * 1.6, y: 1.2, z: -32, dev: null, power: 0.5 });
+    if (settle(m).some((e) => e.type === 'block' && e.wall)) wall++;
+    m = freekick(seed, 0, x, z); F = m.free;
+    // Kurve außen um die Mauer ins kurze Eck
+    const tx = F.side * 2.8, dx = tx - x, dz = -32 - z, l = Math.hypot(dx, dz), off = ((F.cx - x) * -dz + (F.cz - z) * dx) / l, t = ((F.cx - x) * dx + (F.cz - z) * dz) / (l * l);
+    const c = [off + F.half + 0.7, off - F.half - 0.7].map((o) => o / Math.sin(Math.PI * t)).sort((a, b) => Math.abs(a) - Math.abs(b))[0];
+    m.userKick({ kind: 'shot', x: tx, y: 1.8, z: -32, dev: Array.from({ length: 15 }, (_, i) => c * Math.sin((Math.PI * i) / 14)), power: 0.5 });
+    const log = settle(m); if (!log.some((e) => e.type === 'block' && e.wall)) past++;
+    if (log.some((e) => e.type === 'goal')) { goals++; assert.ok(log.find((e) => e.type === 'goal').free, 'zählt als Freistoßtor'); }
+  }
+  assert.ok(wall >= n * 0.8, `gerade in die Mauer ${wall}/${n}`); assert.ok(past >= n * 0.9, `vorbei ${past}/${n}`); assert.ok(goals > n * 0.25 && goals < n * 0.9, `Tore ${goals}/${n}`);
+});
+
+test('Freistöße des Computers sind gefährlich, aber zu halten', () => {
+  let goals = 0, n = 0;
+  for (let seed = 0; seed < 60; seed++) { const m = freekick(seed, 1, [0, -9, 12][seed % 3], [15, 18, 21][seed % 3]); for (let i = 0; i < 260 && !m.events.some((e) => e.type === 'goal'); i++) m.step(0.02); n++; if (m.events.some((e) => e.type === 'goal')) goals++; }
+  assert.ok(goals > n * 0.05 && goals < n * 0.55, `${goals}/${n}`);
+});
+
+test('Elfmeter im Spiel: Tor zählt, danach geht es normal weiter', () => {
+  let goals = 0, misses = 0;
+  for (let seed = 0; seed < 24; seed++) {
+    const team = seed % 2, m = fresh(3, seed + 70, { auto: false });
+    while (m.phase !== 'play') m.step(0.02);
+    m.restart('penalty', team, 0, team ? 24 : -24); while (!m.pen) m.step(0.02);
+    let t = 0; while (m.pen && t < 60) { m.step(0.02); t += 0.02; if (m.pen && m.pen.turn === 0 && m.pen.state === 'aim') m.userKick({ kind: 'shot', x: 2.5, y: 1, z: -32, power: 0.5 }); }
+    assert.ok(!m.pen, 'Elfmeter ist vorbei'); const s = m.score[0] + m.score[1]; assert.ok(s <= 1); if (s) { goals++; assert.strictEqual(m.score[team], 1); } else misses++;
+    for (let i = 0; i < 200; i++) m.step(0.02);
+    assert.strictEqual(m.phase, 'play');
+  }
+  assert.ok(goals > 5 && misses > 0, goals + ' Tore, ' + misses + ' vergeben');
+});
+
+test('Elfmeterschießen zu zweit: beide zielen aufs selbe Tor, am Ende gewinnt einer', () => {
+  const wins = [0, 0];
+  for (let seed = 0; seed < 30; seed++) {
+    const r = SUT.prng(seed + 5), m = fresh(3, seed, { auto: false, duel: true }); let t = 0;
+    while (m.phase !== 'end' && t < 400) {
+      m.step(1 / 30); t += 1 / 30; m.events.length = 0;
+      if (m.pen.state === 'hide') { assert.ok(!m.canDraw()); m.duelDive((r() - 0.5) * 8, r() * 2.5); }
+      else if (m.pen.state === 'aim') { assert.ok(m.ball.z < 0 && m.pen.keeper.z < -31, 'immer am selben Tor'); m.userKick({ kind: 'shot', x: (r() - 0.5) * 9, y: 0.3 + r() * 2.6, z: -32, power: 0.5 }); }
+    }
+    assert.strictEqual(m.phase, 'end'); wins[m.winner()]++;
+  }
+  assert.ok(wins[0] > 4 && wins[1] > 4, wins.join(':'));
+});
+
+test('Wetter: Pässe sind bei Regen schneller und im Schnee langsamer', () => {
+  const time = (weather) => { let s = 0; for (let seed = 0; seed < 20; seed++) { const m = fresh(1, seed, { auto: false, weather }); while (m.phase !== 'play') m.step(0.02); m.userKick({ kind: 'pass', x: -10, z: 8 }); s += m.ball.path.T; } return s; };
+  assert.ok(time('regen') < time('abend') && time('abend') < time('schnee'));
+  for (const w of SUT.WEATHER) for (let seed = 0; seed < 3; seed++) { const m = fresh(3, seed + 9, { weather: w.id }); const { t } = play(m); assert.ok(t < 345, w.id + ' ' + t); }
+});
+
+test('Training und Ausrüstung kommen in der Mannschaft an', () => {
+  const s = SUT.newSave(), base = SUT.mySquad(s)[6].shot;
+  assert.ok(s.players.every((p, i) => SUT.trainable(i).every(([k]) => p.up[k] === 0)), 'am Anfang ist nichts trainiert');
+  s.players[6].up.shot = 5; s.players[0].up.def = 2; s.look = { cheer: 'salto', boots: 'gold', gloves: 'rot' };
+  const q = SUT.mySquad(SUT.fixSave(JSON.parse(JSON.stringify(s))));
+  assert.strictEqual(q[6].shot, Math.min(97, base + 15)); assert.strictEqual(q[6].cheer, 'salto'); assert.ok(q[6].boots && q[0].gloves); assert.strictEqual(q[0].def, SUT.BASE_STATS[0].def + 6);
+  const bad = SUT.fixSave({ v: 1, players: [{ up: { def: 99, shot: 'x' } }], look: { cheer: 'gibtsnicht' }, league: { teams: 3 }, daily: 5, duel: 7 });
+  assert.strictEqual(bad.players[0].up.def, 5); assert.strictEqual(bad.look.cheer, 'sprung'); assert.strictEqual(bad.league, null); assert.strictEqual(bad.duel.length, 2);
+});
+
+test('Liga: jeder spielt gegen jeden, Tabelle, Auf- und Abstieg', () => {
+  const r = SUT.prng(3), lg = SUT.newLeague(0, 1, r), seen = new Set(), pairs = new Set();
+  assert.strictEqual(new Set(lg.teams).size, 8);
+  while (lg.state === 'running') { for (const p of SUT.leagueRound(lg, lg.round)) pairs.add(p.slice().sort().join()); const o = SUT.leagueOpponent(lg); assert.notStrictEqual(o, 'me'); seen.add(o); SUT.leagueAdvance(lg, 3, 0, r); }
+  assert.strictEqual(seen.size, 7); assert.strictEqual(pairs.size, 28);
+  const t = SUT.leagueTable(lg); assert.strictEqual(t[0].id, 'me'); assert.strictEqual(t[0].points, 21); assert.ok(t.every((x) => x.played === 7));
+  assert.strictEqual(lg.place, 1); assert.strictEqual(SUT.leagueNext(lg), 1);
+  const down = SUT.newLeague(2, 1, r); while (down.state === 'running') SUT.leagueAdvance(down, 0, 5, r);
+  assert.strictEqual(SUT.leagueNext(down), 1);
+  assert.ok(SUT.fixSave({ v: 1, league: JSON.parse(JSON.stringify(lg)) }).league);
+});
+
+test('Tagesaufgaben: am selben Tag gleich, zählen einmal', () => {
+  const a = SUT.dailyFor('2026-12-30'), b = SUT.dailyFor('2026-12-30'); assert.deepStrictEqual(a, b); assert.strictEqual(new Set(a.ids).size, 3);
+  const all = new Set(); for (let i = 1; i < 60; i++) SUT.dailyFor('2027-01-' + i).ids.forEach((x) => all.add(x)); assert.strictEqual(all.size, SUT.TASKS.length);
+  const t = SUT.TASKS.find((x) => x.id === a.ids[0]); let done = 0; for (let i = 0; i < t.n + 5; i++) done += SUT.dailyCount(a, t.key).length; assert.strictEqual(done, 1);
+});
