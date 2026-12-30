@@ -13,7 +13,21 @@
   function store() {
     save.rev++;
     try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* privater Modus */ }
+    hubText();
     clearTimeout(cloudTimer); cloudTimer = setTimeout(pushCloud, 1500);
+  }
+  // Auf lerex.org liegt das Spiel in spiele/strich-und-tor/. Die Auswahl dort zeigt, wie weit man ist.
+  const IN_HUB = /\/spiele\/[^/]+\/(index\.html)?$/.test(location.pathname);
+  function hubText() {
+    const { wins, titles } = save.stats, n = (k, one, many) => (k ? `${k} ${k === 1 ? one : many}` : '');
+    const text = [n(wins, 'Sieg', 'Siege'), n(titles, 'Pokal', 'Pokale')].filter(Boolean).join(', ');
+    if (IN_HUB && text) try { localStorage.setItem('lerex:strich-und-tor', text); } catch (e) { /* privater Modus */ }
+  }
+  // Als App vom Home-Bildschirm steht das Spiel für sich, außer die App ist die Auswahl selbst.
+  function hubLink() {
+    const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || (matchMedia('(display-mode: fullscreen)').matches && matchMedia('(pointer: coarse)').matches);
+    let start = null; try { start = localStorage.getItem('lerex:start'); } catch (e) { /* privater Modus */ }
+    return IN_HUB && (!app || start) ? `<a class="hub" href="../../">${I.back}Alle Spiele auf lerex.org</a>` : '';
   }
   async function pushCloud() {
     if (!cloudDoc) return;
@@ -73,7 +87,7 @@
         <div class="logo"><h1>Strich<br>und Tor</h1><svg viewBox="0 0 400 46" fill="none" aria-hidden="true"><path d="M4 34C90 6 214 2 372 20" stroke="#0b3a22" stroke-width="13" stroke-linecap="round" opacity=".55"/><path d="M4 32C90 4 214 0 372 18" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M362 2l32 19-36 13z" fill="#ff4a1c"/></svg></div>
         <div class="stage"></div>
         <nav class="menu"><button class="btn hot big" data-go="freund">Freundschafts&shy;spiel</button><button class="btn hot big" data-go="turnier">Turnier</button>
-        <button class="btn" data-go="spieler">Frisuren</button><button class="btn" data-go="verein">Wappen & Trikot</button><button class="btn" data-go="baelle">Fußbälle</button></nav></div>`;
+        <button class="btn" data-go="spieler">Frisuren</button><button class="btn" data-go="verein">Wappen & Trikot</button><button class="btn" data-go="baelle">Fußbälle</button>${hubLink()}</nav></div>`;
       sel.player = 6; room(false);
     },
     verein() {
@@ -348,7 +362,7 @@
     } else view.render(dt, dt);
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden && game && !game.done && dlg.hidden) pauseMenu(); });
-  function boot() { $('#laden').remove(); SUT.sound.set(save.sound); go('home'); requestAnimationFrame(frame); initCloud(); }
+  function boot() { $('#laden').remove(); SUT.sound.set(save.sound); hubText(); go('home'); requestAnimationFrame(frame); initCloud(); }
   const ready = document.fonts && document.fonts.load ? Promise.race([Promise.all([document.fonts.load('20px "Changa One"'), document.fonts.load('16px Figtree')]), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve();
   ready.then(boot, boot);
   // Für automatische Tests

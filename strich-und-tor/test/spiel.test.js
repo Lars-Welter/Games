@@ -92,3 +92,32 @@ test('alte oder kaputte Spielstände werden repariert', () => {
   assert.strictEqual(s.players.length, 12);
   assert.ok(s.team.kit.design);
 });
+
+test('wilde Eingaben bringen das Spiel nicht durcheinander', () => {
+  for (let seed = 0; seed < 25; seed++) {
+    const r = SUT.prng(seed + 900), m = fresh(1 + (seed % 5), seed, { auto: false, cup: seed % 2 === 0, duration: 60 });
+    let t = 0;
+    while (m.phase !== 'end' && t < 900) {
+      m.step(1 / 30); t += 1 / 30; m.events.length = 0;
+      if (r() < 0.06) {
+        const goal = r() < 0.4, dev = Array.from({ length: 15 }, () => (r() - 0.5) * 10);
+        if (m.pen && m.pen.turn === 1) m.userDive((r() - 0.5) * 12, r() * 4);
+        else if (m.canDraw()) m.userKick(goal || m.pen ? { kind: 'shot', x: (r() - 0.5) * 9, y: r() * 4, z: -32, dev, power: r() } : { kind: r() < 0.5 ? 'pass' : 'cross', x: (r() - 0.5) * 40, y: 0, z: (r() - 0.5) * 62, dev, power: r() });
+        else m.userPress();
+      }
+      if (r() < 0.002) m.substitute(0, Math.floor(r() * 7), Math.floor(r() * 5));
+      assert.ok(finite(m), 'keine ungültigen Positionen');
+      assert.ok(m.players.every((p) => Math.abs(p.x) < 30 && Math.abs(p.z) < 42), 'alle bleiben am Platz');
+    }
+    assert.strictEqual(m.phase, 'end', 'Spiel endet auch bei Unsinn, Durchgang ' + seed + ' ' + m.phase + ' ' + JSON.stringify(m.pen && m.pen.state));
+  }
+});
+
+test('auch ohne eine einzige Eingabe endet ein Spiel', () => {
+  for (let seed = 0; seed < 6; seed++) {
+    const m = fresh(1 + (seed % 5), seed + 40, { auto: false, cup: seed > 2 });
+    let t = 0;
+    while (m.phase !== 'end' && t < 1200) { m.step(1 / 30); t += 1 / 30; m.events.length = 0; }
+    assert.strictEqual(m.phase, 'end', m.phase + ' ' + t);
+  }
+});

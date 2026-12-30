@@ -11,7 +11,7 @@
       this.r.shadowMap.enabled = true; this.r.shadowMap.type = T.PCFSoftShadowMap;
       this.scene = new T.Scene(); this.scene.background = new T.Color('#9fd6f5'); this.scene.fog = new T.Fog('#b9e0f2', 90, 190);
       this.cam = new T.PerspectiveCamera(45, 1, 0.3, 300);
-      this.scene.add(new T.HemisphereLight('#e4f4ff', '#5d8a4e', 1.75));
+      this.scene.add(new T.HemisphereLight('#e4f4ff', '#8f9c74', 1.75));
       const sun = (this.sun = new T.DirectionalLight('#fff0d2', 2.5)); sun.position.set(-16, 30, 14); sun.castShadow = true;
       sun.shadow.mapSize.setScalar(this.small ? 1024 : 2048); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.03;
       Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 90 });
@@ -56,6 +56,7 @@
     showroom(o) {
       this.mode = 'room'; this.match = null; this.roomO = o;
       this.clearModels();
+      SUT.detail = 1;
       const m = new SUT.PlayerModel(o.player, o.team, o.keeper ? SUT.keeperKit(o.team) : null);
       this.scene.add(m.root); this.models = [m];
       this.setBall(o.ball); this.setStadium(o.team.kit.c1, SUT.colorDist(o.team.kit.c1, o.team.kit.c2) > 60 ? o.team.kit.c2 : '#ffffff');
@@ -84,11 +85,12 @@
     thumb(hair, color, skin) {
       this.thumbs = this.thumbs || {};
       const key = hair + color + skin; if (this.thumbs[key]) return this.thumbs[key];
-      if (!this.tScene) { this.tScene = new T.Scene(); this.tScene.add(new T.HemisphereLight('#ffffff', '#b5c7b0', 2)); const l = new T.DirectionalLight('#fff3dd', 2.4); l.position.set(-2, 3, 4); this.tScene.add(l); this.tCam = new T.PerspectiveCamera(24, 1, 0.1, 10); this.tCam.position.set(0, 0.16, 1.95); this.tCam.lookAt(0, 0.045, 0); }
+      if (!this.tScene) { this.tScene = new T.Scene(); this.tScene.add(new T.HemisphereLight('#ffffff', '#b5c7b0', 2)); const l = new T.DirectionalLight('#fff3dd', 2.4); l.position.set(-2, 3, 4); this.tScene.add(l); this.tCam = new T.PerspectiveCamera(25.5, 1, 0.1, 10); this.tCam.position.set(0, 0.16, 1.95); this.tCam.lookAt(0, 0.055, 0); }
+      const q = SUT.detail; SUT.detail = 1;
       const g = new T.Group(), h = SUT.buildHead(skin, color), f = SUT.buildHair(hair, color); g.add(h, f); g.rotation.y = 0.5; this.tScene.add(g);
       const S = 168; this.r.setPixelRatio(1); this.r.setSize(S, S, false); this.r.setClearColor(0, 0); this.r.render(this.tScene, this.tCam);
       const c = SUT.cv(S, S); c.getContext('2d').drawImage(this.canvas, 0, 0);
-      this.tScene.remove(g); h.geometry.dispose(); if (f.geometry) f.geometry.dispose();
+      this.tScene.remove(g); h.dispose(); SUT.detail = q;
       this.r.setPixelRatio(Math.max(0.75, this.dpr * this.quality)); this.r.setSize(this.w, this.h, false);
       return (this.thumbs[key] = c.toDataURL());
     }
@@ -101,6 +103,7 @@
       const k0 = SUT.keeperKit(teams[0], teams[1]); teams[0].keeperC = k0.c1;
       const k1 = SUT.keeperKit(teams[1], teams[0]);
       this.kk = [k0, k1];
+      SUT.detail = 0.62;
       this.models = match.players.map((p) => this.addModel(p));
       this.draw = null; this.trail = []; this.camInit = false; this.slow = 0; this.confetti = [];
     }

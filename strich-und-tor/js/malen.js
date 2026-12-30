@@ -102,7 +102,11 @@
     g.font = '46px "Changa One", sans-serif'; g.lineWidth = 7;
     g.strokeText(number, w * 0.5 - 38, h * 0.36); g.fillText(number, w * 0.5 - 38, h * 0.36);
     SUT.drawCrest(g, team.crest, w * 0.5 + 14, h * 0.24, 54, team.short);
-    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, h - 8, w, 8);
+    // Stoff: Falten, Schatten unter den Armen, abgesetzter Saum
+    const fold = (x0, y0, x1, y1, bx, d) => { for (const [o, st] of [[0, 'rgba(0,0,0,.05)'], [3, 'rgba(255,255,255,.08)']]) { g.beginPath(); g.moveTo(x0 + o, y0 + o); g.quadraticCurveTo((x0 + x1) / 2 + bx + o, (y0 + y1) / 2 + o, x1 + o, y1 + o); g.lineWidth = d; g.lineCap = 'round'; g.strokeStyle = st; g.stroke(); } };
+    for (const s of [-1, 1]) for (const m of [0, 256, 512]) { fold(m + s * 104, 92, m + s * 62, 122, s * 8, 5); fold(m + s * 100, 214, m + s * 58, 190, 0, 5); fold(m + s * 92, 160, m + s * 66, 172, 0, 3); }
+    for (const x of [128, 384]) { const l = g.createRadialGradient(x, 70, 4, x, 90, 62); l.addColorStop(0, 'rgba(0,0,0,.24)'); l.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = l; g.fillRect(x - 64, 20, 128, 140); }
+    g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(0, h - 15, w, 2); g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, h - 13, w, 13);
     return c;
   };
   // Flache Trikotansicht für Menüs

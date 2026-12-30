@@ -24,11 +24,18 @@ Fußballspiel für Tablet, Handy und Computer: sieben gegen sieben. Die Spieler 
 | `js/daten.js` | Mannschaften, Frisuren mit Preisen, Bälle, Spielstand, Turnier |
 | `js/spiel.js` | Spiellogik ohne Grafik (Laufwege, Schüsse, Torwart, Standards, Elfmeter) |
 | `js/malen.js` | Wappen, Trikots, Bälle, Rasen |
-| `js/modell.js` | 3D-Spieler, Frisuren, Tore, Stadion |
+| `js/modell.js` | Hilfen zum Bauen, Ball, Tore, Stadion |
+| `js/figur.js` | 3D-Spieler: Gesichter, Frisuren, Kleidung, Bewegungen |
 | `js/ansicht.js` | Kamera und Fingerstrich |
 | `js/ton.js` | im Browser erzeugte Töne |
 | `js/app.js` | Menüs, Shop, Ablauf |
 
 Tests: `node --test strich-und-tor/test/*.test.js`
+
+## Auf lerex.org
+
+Das Spiel liegt dort in `spiele/strich-und-tor/`, neben den anderen Spielen der Auswahl.
+
+`node strich-und-tor/startseite/packen.js <Ziel> <Auswahl>` packt alles zum Hochladen in einen leeren Ordner. `<Auswahl>` ist der Ordner mit der jetzigen Startseite (`index.html` und `projekte.js`). Der Eintrag für das Spiel (`startseite/eintrag.js`) kommt dazu, die anderen Einträge bleiben, und die Browser laden die geänderten Dateien neu. Spielstände liegen im Browser unter `strich-und-tor`.
 
 Verwendet [three.js](https://threejs.org) (MIT) sowie die Schriften Changa One und Figtree (OFL), Lizenzen liegen bei. Alle Vereine sind erfunden.
