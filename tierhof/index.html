@@ -3,13 +3,21 @@
 <head>
 <meta charset="utf-8">
 <title>Mein Tierhof</title>
-<meta name="claude:search" content="Ein niedliches Tierpflege-Spiel für Kinder: Katze, Hund und Pferd streicheln, füttern, bürsten, baden, verkleiden und schlafen legen. Mit Minispielen wie Federangel, Ball werfen, Gassi gehen, Hufe auskratzen und Galopp auf der Weide. Bunt gezeichnete Szenen, Bedienung per Finger oder Maus. Virtuelles Haustier, Pet care game, ähnlich wie Tamagotchi.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<meta name="claude:search" content="Ein niedliches Tierpflege-Spiel für Kinder ab etwa sieben Jahren: Katze, Hund, Pferd, Hase, Huhn und Papagei streicheln, füttern, pflegen, verkleiden und schlafen legen. Mit über zwanzig Minispielen, Tierbabys, Stickeralbum, Fotos, Einrichtung, Jahreszeiten und einer Tierarztpraxis mit Untersuchung, Diagnose und Behandlung. Bunt gezeichnet, Bedienung per Finger oder Maus. Virtuelles Haustier, Pet care game, Tierarztspiel.">
+<meta name="description" content="Kümmere dich um sechs Tiere, spiele Minispiele und leite deine eigene Tierarztpraxis.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5cc4f2">
+<meta name="apple-mobile-web-app-title" content="Mein Tierhof">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<canvas id="cv" aria-label="Spielfläche"></canvas>
+<body class="home">
+<canvas id="cv" role="img" aria-label="Spielfläche"></canvas>
 
 <header id="top">
   <button class="round" id="home" aria-label="Zurück zum Hof"></button>
@@ -18,38 +26,42 @@
   <div class="pill" id="stars" aria-label="Sterne"><span id="starI"></span><b id="starN">0</b></div>
   <button class="round" id="snd" aria-label="Ton an oder aus"></button>
 </header>
+<nav id="side">
+  <button class="round" id="foto" aria-label="Foto machen"></button>
+  <button class="round" id="deko" aria-label="Einrichten"></button>
+</nav>
 
 <div id="tags"></div>
 <div id="toast" role="status"></div>
+<div id="pop" role="status"></div>
 
 <footer id="dock">
   <div id="acts"></div>
   <div id="play" hidden>
     <div id="tray"></div>
     <div id="card">
+      <button class="round" id="hear" aria-label="Vorlesen"></button>
       <div id="info"><p id="hint"></p><div id="bar"><i></i></div></div>
       <button id="done">Fertig</button>
     </div>
   </div>
 </footer>
 
-<dialog id="ward" aria-labelledby="wardT">
-  <form method="dialog"><h2 id="wardT">Verkleiden</h2><button class="round" id="wardX" aria-label="Schließen"></button></form>
-  <div class="cols">
-    <canvas id="mirror" width="520" height="560" aria-label="Vorschau"></canvas>
-    <div>
-      <label for="nm">Name</label><input id="nm" maxlength="14" autocomplete="off" spellcheck="false">
-      <h3>Fell</h3><div id="furs" class="grid"></div>
-      <h3>Kopf</h3><div id="heads" class="grid"></div>
-      <h3>Hals</h3><div id="necks" class="grid"></div>
-      <p id="wardM" role="status"></p>
-    </div>
-  </div>
+<dialog id="dlg" aria-labelledby="dlgT">
+  <form method="dialog"><h2 id="dlgT"></h2><button class="round" id="dlgX" aria-label="Schließen"></button></form>
+  <div id="dlgB"></div>
 </dialog>
+<div id="flash"></div>
 <div id="fade"></div>
 
 <script src="art.js"></script>
+<script src="tiere.js"></script>
 <script src="scenes.js"></script>
-<script src="game.js"></script>
+<script src="details.js"></script>
+<script src="kern.js"></script>
+<script src="pflege.js"></script>
+<script src="spiele.js"></script>
+<script src="praxis.js"></script>
+<script src="extras.js"></script>
 </body>
 </html>
