@@ -400,16 +400,19 @@
     hud.innerHTML = `<div class="score"><span class="tm" style="--c:${mine.kit.c1}">${crest(me(), 72)}${esc(shorts[0])}</span><span id="hs">0:0</span><span class="tm" style="--c:${opp.kit.c1}">${esc(shorts[1])}${crest(opp, 72)}</span><time id="ht">1.</time></div><span class="coins hudcoins" id="hc" hidden></span><div class="hr"><button class="icon" data-act="pause" aria-label="Pause">${I.pause}</button></div><button class="btn subbtn" data-act="wechsel" id="hsub">${I.swap}<span>Auswechseln</span><em id="hsn">5</em></button><button class="btn runbtn" data-act="laufen" id="hrun" hidden>${I.run}<span>Laufen</span></button><div class="pens" id="hp" hidden></div><div class="msg" id="hm" hidden aria-live="polite"></div><div class="hint" id="hh" hidden></div><div class="replay" id="hr" hidden><b>Wiederholung</b><span>Tippen zum Überspringen</span></div>`;
     if (duel) $('#ht').hidden = true;
     paint(hud);
+    // Turnierspiele, Spitzenspiele und der letzte Spieltag sind ausverkauft, im Finale gibt es Choreo und Gästekurve
+    const last = liga && save.league.round === 6, top = liga && save.league.round > 2 && SUT.leagueTable(save.league).slice(0, 2).some((x) => x.id === 'me'), fin = cup && save.cup.round === 3;
+    m.event = [fin ? 2 : cup || last || top ? 1 : 0, fin ? 'FINALE' : ''];
     view.level = save.club.stadion; view.startMatch(m, [mine, opp], save.ball);
     view.onStroke = () => { if (game && game.msgT > 0 && !$('#hm').hidden) { game.msgT = 0; $('#hm').hidden = true; } };
     view.onDraw = (k) => { game.drawn++; if (k === 'shot') game.scored++; };
-    SUT.sound.set(save.sound); SUT.sound.crowd(0.1);
+    SUT.sound.set(save.sound); SUT.sound.crowd(m.event[0] ? 0.16 : 0.1);
     SUT.sound.rain(wx === 'regen');
-    msg(cup ? SUT.ROUNDS[save.cup.round] : liga ? `Spieltag ${save.league.round + 1}` : duel ? 'Elfmeter' : 'Anpfiff', `${names[0]} gegen ${names[1]}${wx === 'regen' || wx === 'schnee' ? `, ${SUT.weather(wx).name}` : ''}`, duel ? 1.4 : 1.8);
+    msg(cup ? SUT.ROUNDS[save.cup.round] : liga ? `Spieltag ${save.league.round + 1}` : duel ? 'Elfmeter' : 'Anpfiff', `${names[0]} gegen ${names[1]}${wx === 'regen' || wx === 'schnee' ? `, ${SUT.weather(wx).name}` : ''}`, duel ? 1.4 : fin ? 3.4 : 1.8);
   }
   function msg(t, small, sec = 1.4, band = '') {
     const e = $('#hm'); if (!e) return;
-    e.hidden = true; void e.offsetWidth; e.classList.toggle('band', !!band); e.style.setProperty('--c', band || '#0b3a22'); e.innerHTML = esc(t) + (small ? `<small>${esc(small)}</small>` : ''); e.hidden = false; game.msgT = sec;
+    e.hidden = true; void e.offsetWidth; e.classList.toggle('band', !!band); e.classList.toggle('unten', view.show > 0); e.style.setProperty('--c', band || '#0b3a22'); e.innerHTML = esc(t) + (small ? `<small>${esc(small)}</small>` : ''); e.hidden = false; game.msgT = sec;
   }
   function events() {
     const { m, opp } = game, FX = SUT.sound;
@@ -421,7 +424,7 @@
       if (e.type === 'goal') {
         if (!e.pen) view.markGoal();
         if (e.team === 0) { count('goal'); if (e.free) count('free'); if (e.cross) count('cross'); if (e.dist > 18) count('far'); }
-        FX.play('goal'); if (view.stadium) view.stadium.cheer = e.team === 0 ? 1.4 : 0.4; view.shake = 0.5; view.scoreboard(true); if (e.team === 0) { view.fire = 2.4; if (view.stadium) view.stadium.tifo = 6; } if (view.stadium) view.stadium.goals[e.team].hit = 1;
+        FX.play('goal'); if (view.stadium) view.stadium.cheer = e.team === 0 ? 1.4 : 0.4; view.shake = 0.5; view.scoreboard(true); if (e.team === 0) { view.fire = 2.4; if (view.stadium) view.stadium.unroll(6); } if (view.stadium) view.stadium.goals[e.team].hit = 1;
         const who = e.name || (e.team ? opp.name : me().name);
         game.scorers.push({ ...e, name: (e.name || 'Eigentor') + (e.pen ? ', Elfmeter' : e.free ? ', Freistoß' : '') });
         if (e.team === 0) { save.stats.goals++; store(); view.party([me().kit.c1, me().kit.c2, '#ffd23c', '#ffffff']); }
