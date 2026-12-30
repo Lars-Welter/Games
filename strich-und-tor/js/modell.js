@@ -157,7 +157,8 @@
     ].map(merge);
   }
   function flagGeo() { const g = new T.PlaneGeometry(3, 1.9, 10, 1); g.translate(1.5, 0, 0); return g; }
-  SUT.buildStadium = function (scene, homeC, awayC, small, wx = 'abend', level = 0) {
+  SUT.buildStadium = function (scene, homeC, awayC, small, wx = 'abend', level = 0, big = 0, title = '') {
+    // big: 1 heißt ausverkauft, 2 heißt Finale mit Choreo und Gästekurve
     const { W, L } = SUT.FIELD, g = new T.Group(), M = 8, dark = (c, k) => SUT.mix(c, '#101c2c', k), strong = SUT.lum(homeC) > 0.86 ? SUT.mix(homeC, '#7fa8c9', 0.35) : homeC;
     const pt = new T.CanvasTexture(SUT.pitchCanvas(homeC, !small, wx === 'schnee')); pt.colorSpace = T.SRGBColorSpace; pt.anisotropy = 8;
     const pitch = new T.Mesh(new T.PlaneGeometry((W + M) * 2, (L + M) * 2), wx === 'regen' ? new T.MeshPhongMaterial({ map: pt, color: '#b4cbbd', specular: '#566a70', shininess: 46 }) : new T.MeshLambertMaterial({ map: pt })); pitch.rotation.x = -Math.PI / 2; pitch.receiveShadow = true; g.add(pitch);
@@ -188,7 +189,7 @@
       for (const s of [-1, 1]) {
         steps.push(part(new T.BoxGeometry(1.4, y, L * 2 + 14), c, { p: [s * (W + o), y / 2, 0] }), part(new T.BoxGeometry(0.1, 0.12, L * 2 + 14), front, { p: [s * (W + o - 0.7), y, 0] }));
         for (let z = -Math.floor((L + 6) / gap) * gap; z < L + 6; z += gap) steps.push(part(new T.BoxGeometry(1.42, 0.06, 1.1), stair, { p: [s * (W + o), y + 0.02, z] }));
-        for (let z = -L - 5; z < L + 6; z += 0.92) if (!inStair(z) && !inGate(z, i)) seats.push([s * (W + o), y, z + (i % 2) * 0.3, s < 0 ? Math.PI / 2 : -Math.PI / 2, s > 0 && z > -L + 4 && z < -L + 17]);
+        for (let z = -L - 5; z < L + 6; z += 0.92) if (!inStair(z) && !inGate(z, i)) seats.push([s * (W + o), y, z + (i % 2) * 0.3, s < 0 ? Math.PI / 2 : -Math.PI / 2, s > 0 && (big > 1 || (z > -L + 4 && z < -L + 17))]);
       }
       steps.push(part(new T.BoxGeometry(hw * 2, y, 1.4), c, { p: [0, y / 2, -L - o] }), part(new T.BoxGeometry(hw * 2, 0.12, 0.1), front, { p: [0, y, -L - o + 0.7] }));
       for (let x = -Math.floor(hw / gap) * gap; x < hw; x += gap) steps.push(part(new T.BoxGeometry(1.1, 0.06, 1.42), stair, { p: [x, y + 0.02, -L - o] }));
@@ -210,7 +211,7 @@
       S.band = [bw, bo];
     }
     g.add(mesh([...steps, ...gates, ...rails], false));
-    const ribbon = bt(['TOR!', 'STRICH UND TOR', 'ZIEH DEN STRICH']), rib = ribbon.map;
+    const ribbon = bt(big > 1 ? [title, 'STRICH UND TOR', title] : ['TOR!', 'STRICH UND TOR', 'ZIEH DEN STRICH']), rib = ribbon.map;
     for (const S of sides) { const [bw, bo] = S.band, geo = new T.PlaneGeometry(bw, 0.62), uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * bw / 26); const b = new T.Mesh(geo, ribbon); b.position.set(...S.at(0, yr(split) + 0.12, bo - 0.13)); b.rotation.y = S.ry; g.add(b); }
     // Sitzschalen
     const chair = merge([part(new T.BoxGeometry(0.72, 0.46, 0.07), '#ffffff', { p: [0, 0.36, -0.36], r: [-0.12, 0, 0] }), part(new T.BoxGeometry(0.72, 0.07, 0.4), '#d8d8d8', { p: [0, 0.16, -0.17] })]);
@@ -245,15 +246,16 @@
     // Blockfahne: rollt sich nach eigenen Toren über einem Block aus
     const tc = SUT.cv(512, 292), tt = new T.CanvasTexture(tc); tt.colorSpace = T.SRGBColorSpace; tt.anisotropy = 4;
     const tifoG = new T.PlaneGeometry(1, 1, 18, 10); tifoG.translate(0, -0.5, 0); const tifoB = tifoG.attributes.position.array.slice();
-    const tn = split - 1, tifo = new T.Mesh(tifoG, new T.MeshLambertMaterial({ map: tt, side: T.DoubleSide })), th = Math.hypot(tn * 0.85, tn * 1.35) + 0.6; tifo.position.set(0, yr(tn) + 2.15, -L - 7.5 - tn * 1.35); tifo.rotation.x = -Math.atan2(1.35, 0.85); tifo.scale.set(19, th, 1); tifo.visible = false; g.add(tifo); g.tifo = 0;
-    g.show = (o) => { const k = JSON.stringify([o.text, o.small, o.teams.map((t) => [t.crest, t.kit.c1])]); if (g.shown === k) return; g.shown = k; if (g.crest !== o.teams[0].crest + o.teams[0].kit.c1) { g.crest = o.teams[0].crest + o.teams[0].kit.c1; SUT.drawTifo(tc.getContext('2d'), o.teams[0]); tt.needsUpdate = true; } SUT.drawScreen(sc.getContext('2d'), o); st.needsUpdate = true; };
+    const tn = split - 1, tifo = new T.Mesh(tifoG, new T.MeshLambertMaterial({ map: tt, side: T.DoubleSide })), th = Math.hypot(tn * 0.85, tn * 1.35) + 0.6; tifo.position.set(0, yr(tn) + 2.15, -L - 7.5 - tn * 1.35); tifo.rotation.x = -Math.atan2(1.35, 0.85); tifo.scale.set(19, th, 1); tifo.visible = false; g.add(tifo); g.tifo = 0; let tifoT = 6;
+    g.unroll = (sec) => { g.tifo = tifoT = sec; g.choreo = big > 1 ? sec : 0; }; g.choreo = 0; g.big = big;
+    g.show = (o) => { const k = JSON.stringify([o.text, o.small, o.teams.map((t) => [t.crest, t.kit.c1])]); if (g.shown === k) return; g.shown = k; if (g.crest !== o.teams[0].crest + o.teams[0].kit.c1) { g.crest = o.teams[0].crest + o.teams[0].kit.c1; SUT.drawTifo(tc.getContext('2d'), o.teams[0], big > 1 ? title : ''); tt.needsUpdate = true; } SUT.drawScreen(sc.getContext('2d'), o); st.needsUpdate = true; };
     g.add(mesh(roof, false));
     g.add(new T.Mesh(merge(lit), new T.MeshBasicMaterial({ vertexColors: true, fog: false })));
     const gm = new T.SpriteMaterial({ map: glowTex(), blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: { nacht: 1, regen: 0.85, tag: 0.3 }[wx] || 0.75, transparent: true });
     for (const [x, y, z, k] of lamps) { const q = new T.Sprite(gm); q.position.set(x, y, z); q.scale.setScalar(k); g.add(q); }
     // Zuschauer: Jeder hüpft in seinem eigenen Takt, dazu läuft ab und zu eine Welle durchs Stadion
     const kinds = fans(), hg = fanHead(), caps = fanHair(), beat = { value: 0 }, joy = { value: 0 }, wave = { value: -9 };
-    const r = SUT.prng(11), use = seats.filter(() => r() < (small ? 0.74 + level * 0.05 : Math.min(1, 0.88 + level * 0.025))), mat = new T.MeshLambertMaterial({ vertexColors: true });
+    const r = SUT.prng(11), use = seats.filter(() => r() < (big ? 2 : 1) * (small ? 0.86 + level * 0.028 : 0.92 + level * 0.016)), mat = new T.MeshLambertMaterial({ vertexColors: true });
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, { beat, joy, wave });
       s.vertexShader = `uniform float beat, joy, wave;\n${s.vertexShader}`.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -278,6 +280,26 @@
       a.frustumCulled = b.frustumCulled = d.frustumCulled = false;
       gr.add(a, b, d); g.add(gr); g.crowd.push(gr);
     }
+    // Choreo: Jeder hält eine Farbtafel hoch, eine Welle dreht sie immer wieder auf das zweite Muster um
+    const card = { value: 0 }, flip = { value: 0 }; let cards = null;
+    if (big > 1) {
+      const cg = new T.PlaneGeometry(0.94, 0.8); cg.translate(0, 0.72, 0.3); const B = new Float32Array(seats.length * 3), cmat = new T.MeshLambertMaterial({ side: T.DoubleSide });
+      cmat.onBeforeCompile = (s) => {
+        Object.assign(s.uniforms, { card, flip });
+        s.vertexShader = `attribute vec3 colB; uniform float card, flip;\n${s.vertexShader}`.replace('#include <color_vertex>', `#include <color_vertex>
+          vec3 seat = instanceMatrix[3].xyz; float ph = fract(sin(dot(seat.xz, vec2(12.98, 78.23))) * 437.58);
+          float turn = clamp(sin(flip - atan(seat.x, 14.0 - seat.z) * 2.2 + seat.y * 0.05) * 5.0 + ph * 0.5, -1.0, 1.0); vColor.xyz = turn > 0.0 ? instanceColor : colB;`)
+          .replace('#include <begin_vertex>', `#include <begin_vertex>
+          float rise = clamp(card * 1.6 - ph * 0.6, 0.0, 1.0); transformed.x *= 0.12 + 0.88 * abs(turn); transformed.y = (transformed.y - 0.32) * rise + 0.32 - (1.0 - rise) * 0.3 + sin(flip * 2.0 + ph * 6.28) * 0.025; transformed.z += (1.0 - rise) * -0.5;`);
+      };
+      cards = new T.InstancedMesh(cg, cmat, seats.length); const home2 = SUT.colorDist(homeC, '#ffffff') > 90 ? '#ffffff' : '#1c242c', away2 = SUT.colorDist(awayC, '#ffffff') > 90 ? '#ffffff' : '#1c242c', cb = new T.Color();
+      seats.forEach((s, i) => {
+        const v = s[3] ? s[2] : s[0], row = Math.round((Math.abs(s[3] ? s[0] : s[2]) - (s[3] ? W : L) - 7.5) / 1.35), m = (a, n) => ((a % n) + n) % n, [c1, c2] = s[4] ? [awayC, away2] : [homeC, home2];
+        cm.makeRotationY(s[3]); cm.setPosition(s[0], s[1], s[2]); cards.setMatrixAt(i, cm);
+        cards.setColorAt(i, c.set(m(Math.abs(v) + row * 0.92, 7.4) < 3.7 ? c1 : c2)); cb.set(row >= split ? '#ffc21a' : m(Math.floor((v + 60) / 2.76) + Math.floor(row / 2), 2) ? c1 : c2); B.set([cb.r, cb.g, cb.b], i * 3);
+      });
+      cg.setAttribute('colB', new T.InstancedBufferAttribute(B, 3)); cards.frustumCulled = false; cards.visible = false; g.add(cards);
+    }
     // Fahnen im Wind
     const ft = (c1, c2) => { const cc = SUT.cv(96, 60), x = cc.getContext('2d'); x.fillStyle = c1; x.fillRect(0, 0, 96, 60); x.fillStyle = c2; x.beginPath(); x.moveTo(20, 60); x.lineTo(52, 0); x.lineTo(84, 0); x.lineTo(52, 60); x.fill(); const t = new T.CanvasTexture(cc); t.colorSpace = T.SRGBColorSpace; return new T.MeshLambertMaterial({ map: t, side: T.DoubleSide }); };
     const fm = [ft(homeC, SUT.colorDist(homeC, '#ffffff') > 90 ? '#ffffff' : '#ff4a1c'), ft(awayC, SUT.colorDist(awayC, '#ffffff') > 90 ? '#ffffff' : '#0b3a22')], fg = flagGeo(), base = fg.attributes.position.array.slice(), pole = new T.CylinderGeometry(0.04, 0.04, 3.4, 5), pm = new T.MeshLambertMaterial({ color: '#f2efe6' });
@@ -287,15 +309,16 @@
     for (const [z, i] of [[-22, 3], [-8, 6], [6, 2], [19, 5]]) { plant(-W - 7.5 - i * 1.35, yr(i) + 0.3, z, 0); }
     for (const [z, i] of [[-25, 3], [-19, 6]]) plant(W + 7.5 + i * 1.35, yr(i) + 0.3, z, 1); plant(W + 12, 3.4, 8, 0);
     // Jede Ausbaustufe bringt weitere Fahnen
-    for (let n = 0; n < level * 3; n++) { const i = 2 + ((n * 5) % 7), y = yr(i) + 0.3, o = 7.5 + i * 1.35; if (n % 3 === 0) plant(-29 + ((n * 17) % 58), y, -L - o, 0); else plant((n % 3 === 1 ? -1 : 1) * (W + o), y, (n % 3 === 1 ? -27 : -5) + ((n * 13) % 30), 0); }
+    for (let n = 0; n < (level + (big ? 3 : 0)) * 3; n++) { const i = 2 + ((n * 5) % 7), y = yr(i) + 0.3, o = 7.5 + i * 1.35; if (n % 3 === 0) plant(-29 + ((n * 17) % 58), y, -L - o, 0); else plant((n % 3 === 1 ? -1 : 1) * (W + o), y, (n % 3 === 1 ? -27 : -5) + ((n * 13) % 30), big > 1 && n % 3 === 2 ? 1 : 0); }
     g.cheer = 0;
     g.animate = (t, dt) => {
       g.cheer = Math.max(0, g.cheer - dt * 0.35); const e = Math.min(1, g.cheer);
       beat.value += dt * (3 + 6.5 * e); joy.value += (e - joy.value) * Math.min(1, dt * 5);
       // La Ola: alle 16 Sekunden einmal herum
       const lap = (t + 9) % 16; wave.value = lap < 4.5 ? -2.4 + (lap / 4.5) * 4.8 : -9;
+      if (cards) { g.choreo = Math.max(0, g.choreo - dt); card.value += (Math.min(1, g.choreo) - card.value) * Math.min(1, dt * 3); flip.value += dt * 1.15; cards.visible = card.value > 0.02; }
       g.tifo = Math.max(0, g.tifo - dt); tifo.visible = g.tifo > 0;
-      if (tifo.visible) { const k = Math.min(1, (6 - g.tifo) * 1.5, g.tifo * 1.8), a = tifoG.attributes.position; tifo.scale.y = Math.max(0.01, th * k * (2 - k)); for (let i = 0; i < a.count; i++) a.setZ(i, 0.18 * Math.sin(t * 5 + tifoB[i * 3] * 9 + tifoB[i * 3 + 1] * 5)); a.needsUpdate = true; }
+      if (tifo.visible) { const k = Math.min(1, (tifoT - g.tifo) * 1.5, g.tifo * 1.8), a = tifoG.attributes.position; tifo.scale.y = Math.max(0.01, th * k * (2 - k)); for (let i = 0; i < a.count; i++) a.setZ(i, 0.18 * Math.sin(t * 5 + tifoB[i * 3] * 9 + tifoB[i * 3 + 1] * 5)); a.needsUpdate = true; }
       const p = fg.attributes.position; for (let i = 0; i < p.count; i++) { const x = base[i * 3]; p.setZ(i, Math.sin(t * 6 - x * 2.4) * 0.16 * x); p.setY(i, base[i * 3 + 1] + Math.sin(t * 5 - x * 1.5) * 0.05 * x); } p.needsUpdate = true;
       g.flags.forEach((h, i) => { h.visible = !(tifo.visible && Math.abs(h.position.x) < 11 && h.position.y < yr(split)); h.rotation.z = Math.sin(t * (1.5 + e * 3) + i * 1.9) * (0.28 + e * 0.2); });
       rib.offset.x = (t * 0.03) % 1; leds.forEach((l) => { if (l !== rib) l.offset.x = (t * 0.008) % 1; });

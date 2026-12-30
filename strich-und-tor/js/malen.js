@@ -189,10 +189,18 @@
     return c;
   };
   // Blockfahne mit großem Wappen auf Streifen
-  SUT.drawTifo = function (g, team) {
+  SUT.drawTifo = function (g, team, title = '') {
     const w = g.canvas.width, h = g.canvas.height, { c1, c2 } = team.kit, d = SUT.colorDist(c1, c2) > 60 ? c2 : '#ffffff'; g.fillStyle = c1; g.fillRect(0, 0, w, h); g.fillStyle = d;
     for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * 0.35 * 1.02; g.beginPath(); g.moveTo(w / 2, h * 0.62); g.arc(w / 2, h * 0.62, w, a - 0.085, a + 0.085); g.fill(); }
-    g.fillStyle = c1; g.beginPath(); g.arc(w / 2, h / 2, h * 0.46, 0, 7); g.fill(); g.lineWidth = 9; g.strokeStyle = d; g.stroke(); g.strokeRect(5, 5, w - 10, h - 10); g.drawImage(SUT.crestCanvas(team, 256), w / 2 - h * 0.35, h * 0.15, h * 0.7, h * 0.7);
+    g.fillStyle = c1; g.beginPath(); g.arc(w / 2, h / 2, h * 0.46, 0, 7); g.fill(); g.lineWidth = 9; g.strokeStyle = d; g.stroke(); g.strokeRect(5, 5, w - 10, h - 10); const q = title ? 0.58 : 0.7; g.drawImage(SUT.crestCanvas(team, 256), w / 2 - (h * q) / 2, title ? h * 0.06 : h * 0.15, h * q, h * q);
+    if (!title) return;
+    // Zum Finale: zwei Pokale und ein Schriftband
+    for (const x of [w * 0.15, w * 0.85]) {
+      g.save(); g.translate(x, h * 0.4); g.scale(h / 300, h / 300); g.lineWidth = 7; g.strokeStyle = '#7a4b00'; g.lineJoin = 'round'; const gold = g.createLinearGradient(-45, 0, 45, 0); gold.addColorStop(0, '#ffb400'); gold.addColorStop(0.45, '#fff0a8'); gold.addColorStop(1, '#f0a000');
+      for (const m of [-1, 1]) { g.beginPath(); g.arc(m * 44, -38, 21, 0, 7); g.lineWidth = 17; g.strokeStyle = '#7a4b00'; g.stroke(); g.lineWidth = 8; g.strokeStyle = '#ffc21a'; g.stroke(); } g.lineWidth = 7; g.strokeStyle = '#7a4b00';
+      g.fillStyle = gold; g.beginPath(); g.moveTo(-47, -78); g.lineTo(47, -78); g.bezierCurveTo(47, -10, 26, 6, 9, 14); g.lineTo(9, 40); g.lineTo(34, 58); g.lineTo(-34, 58); g.lineTo(-9, 40); g.lineTo(-9, 14); g.bezierCurveTo(-26, 6, -47, -10, -47, -78); g.stroke(); g.fill(); g.restore();
+    }
+    g.fillStyle = '#ffc21a'; g.fillRect(0, h * 0.7, w, h * 0.24); g.fillStyle = '#0b3a22'; g.fillRect(0, h * 0.7, w, 5); g.fillRect(0, h * 0.94 - 5, w, 5); g.font = `${Math.round(h * 0.22)}px "Changa One", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(title, w / 2, h * 0.835, w - 40);
   };
   // Videowand: Wappen, Spielstand oder Vereinsname
   SUT.drawScreen = function (g, o) {

@@ -19,7 +19,7 @@ Fußballspiel für Tablet, Handy und Computer: sieben gegen sieben. Die Spieler 
 - **Wiederholung:** Jedes Tor läuft noch einmal in Zeitlupe. Tippen überspringt sie, im Pausenmenü lässt sie sich abschalten.
 - **Auswechseln:** fünfmal pro Spiel, frische Spieler sind schneller und schießen genauer.
 - **Münzen:** Sieg 1000, Unentschieden 600, Niederlage 300, dazu 200 je Tor, 500 ohne Gegentor, 200 je Stärke des besiegten Gegners und bis zu 1000 für Siege in Folge. Im Turnier gibt es für jede gewonnene Runde eine Prämie, für den Pokal 8000. Frisuren kosten 500 bis 100.000 Münzen.
-- **Turnier:** 16 Mannschaften, vier K.-o.-Runden, zugeloste Gegner. Bei Gleichstand gibt es Elfmeterschießen.
+- **Turnier:** 16 Mannschaften, vier K.-o.-Runden, zugeloste Gegner. Bei Gleichstand gibt es Elfmeterschießen. Turnierspiele, Spitzenspiele und der letzte Spieltag der Liga sind ausverkauft. Vor dem Finale zeigen die Fans eine Choreo mit Farbtafeln und Blockfahne, ein Tipp überspringt sie.
 - **Liga:** fünf Ligen, acht Mannschaften, sieben Spieltage. Platz 1 und 2 steigen auf, 7 und 8 ab. Für die Plätze 1 bis 3 gibt es eine Prämie.
 - **Aufgaben:** jeden Tag drei neue mit Extra-Münzen, für alle dieselben, dazu ein Geschenk mit 1000 Münzen.
 - **Upgrades für Spieler:** Tempo, Schuss, Pass, Dribbling, Abwehr und Ausdauer in acht Stufen, beim Torwart Paraden, Herauslaufen und Abspiel.
@@ -34,7 +34,7 @@ Fußballspiel für Tablet, Handy und Computer: sieben gegen sieben. Die Spieler 
 | `js/daten.js` | Mannschaften, Preise, Bälle, Wetter, Spielstand, Turnier, Liga, Tagesaufgaben |
 | `js/spiel.js` | Spiellogik ohne Grafik (Laufwege, Schüsse, Torwart, Standards, Fouls, Mauer, Elfmeter) |
 | `js/malen.js` | Wappen, Trikots, Bälle, Rasen, Himmel |
-| `js/modell.js` | Hilfen zum Bauen, Ball, Tore, Stadion mit zwei Rängen, Fans, Blockfahne, Videowand und Flutlicht, Funken, Regen und Schnee |
+| `js/modell.js` | Hilfen zum Bauen, Ball, Tore, Stadion mit zwei Rängen, Fans, Choreo, Blockfahne, Videowand und Flutlicht, Funken, Regen und Schnee |
 | `js/figur.js` | 3D-Spieler: Gesichter, Frisuren, Kleidung, Bewegungen, Torjubel |
 | `js/ansicht.js` | Kamera, Fingerstrich, Licht und Torwiederholung |
 | `js/ton.js` | im Browser erzeugte Töne |

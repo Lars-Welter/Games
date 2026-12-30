@@ -22,6 +22,11 @@ const PROJEKTE = [
 		en: "Football, seven a side. Draw passes, crosses and shots with your finger, win the cup and buy new hairstyles. In German.",
 	},
 	{
+		ordner: "spiele/tierhof/", name: "Mein Tierhof", art: "Spiel", bild: "tierhof.jpg", stand: "tierhof-save",
+		text: "Sechs Tiere pflegen, füttern und verkleiden, über 20 Minispiele, Tierbabys, Stickeralbum und eine eigene Tierarztpraxis. Ab 7 Jahren.",
+		en: "Care for six animals, play more than 20 mini games, raise baby animals, collect stickers and run your own vet practice. From age 7. In German.",
+	},
+	{
 		ordner: "spiele/friseursalon/", name: "Friseursalon", art: "Spiel", bild: "friseursalon.jpg", stand: "friseursalon",
 		text: "Immer neue Kunden mit neuen Wünschen. Waschen, schneiden, färben, locken und flechten, und auch die Bärte kommen dran.",
 		en: "New customers with new wishes all the time. Wash, cut, dye, curl and braid their hair, and trim the beards too. In German.",

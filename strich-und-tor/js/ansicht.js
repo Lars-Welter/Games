@@ -38,7 +38,7 @@
     }
     setBall(id) { if (this.ballId === id) return; this.ballId = id; if (this.ball) { this.scene.remove(this.ball); this.ball.geometry.dispose(); this.ball.material.map.dispose(); this.ball.material.dispose(); } this.ball = SUT.ballMesh(id); this.scene.add(this.ball); }
     clearModels() { this.models.forEach((m) => m && m.dispose()); this.models = []; }
-    setStadium(home, away, level = this.level || 0) { this.level = level; const wet = this.wx === 'abend' ? '' : this.wx, k = home + away + wet + level; if (this.stKey === k) return; this.stKey = k; if (this.stadium) this.stadium.dispose(); this.stadium = SUT.buildStadium(this.scene, home, away, this.small, this.wx, level); }
+    setStadium(home, away, level = this.level || 0, big = 0, title = '') { this.level = level; const wet = this.wx === 'abend' ? '' : this.wx, k = home + away + wet + level + big + title; if (this.stKey === k) return; this.stKey = k; if (this.stadium) this.stadium.dispose(); this.stadium = SUT.buildStadium(this.scene, home, away, this.small, this.wx, level, big, title); }
     // Tageszeit und Wetter: Himmel, Licht, Dunst und was vom Himmel fällt
     setWeather(id) {
       if (this.wx === id) return; this.wx = id;
@@ -123,7 +123,7 @@
     startMatch(match, teams, ball) {
       clearTimeout(this.deckT); this.mode = 'match'; this.match = match; this.teams = teams;
       this.cam.clearViewOffset(); this.setWeather(match.wx.id);
-      this.clearModels(); this.setBall(ball); this.setStadium(teams[0].kit.c1, teams[1].kit.c1); this.sparks.clear(); this.fire = 0;
+      this.clearModels(); this.setBall(ball); this.setStadium(teams[0].kit.c1, teams[1].kit.c1, this.level, ...(match.event || [0, ''])); this.show = 0; if (this.stadium.big) { this.stadium.cheer = 1.5; if (this.stadium.big > 1) { this.stadium.unroll(11); this.show = 4.2; } } this.sparks.clear(); this.fire = 0;
       const k0 = SUT.keeperKit(teams[0], teams[1]); teams[0].keeperC = k0.c1;
       const k1 = SUT.keeperKit(teams[1], teams[0]);
       this.kk = [k0, k1];
@@ -137,6 +137,7 @@
 
     // Zeitfaktor: beim Zeichnen läuft das Spiel in Zeitlupe
     timeScale() {
+      if (this.show > 0) return 0; // Choreo vor dem Finale: Der Anpfiff wartet
       if (this.draw && this.match.canDraw() && !this.match.pen) return this.draw.t < 3 + (this.match.club.zeit || 0) ? 0.13 : 0.5;
       return this.slow > 0 ? 0.32 : 1;
     }
@@ -296,6 +297,11 @@
         if (M.phase === 'goal' && M.goalBy && M.phaseT < 3) { const g = M.goalBy; px = g.x * 0.86; py = 2.7; pz = g.z + (tall ? 7.4 : 6.6); lx = g.x; ly = tall ? 1.35 : 2; lz = g.z; k = 4; }
       }
       // Zum Anpfiff schwebt die Kamera aus dem Stadionrund herein
+      if (this.show > 0) {
+        // Langsamer Schwenk über die Ränge
+        this.show -= dt; const u = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.5 : 1 - this.show / 4.2, e = u * u * (3 - 2 * u); this.pos.set(lerp(-9, 5, e) * (tall ? 0.55 : 1), lerp(9, 7.4, e), tall ? -6 : -1); this.look.set(lerp(-7, 2, e) * (tall ? 0.7 : 1), tall ? 6 : 7.4, -45); this.camInit = true;
+        this.cam.position.copy(this.pos); this.cam.lookAt(this.look); return;
+      }
       if (this.intro > 0) { if (!this.camInit) { this.pos.set(-17, 9, 27); this.look.set(4, 3, -14); this.camInit = true; } this.intro -= dt; k = M.canDraw() ? 7 : lerp(5, 1.4, Math.max(0, this.intro) / 1.7); }
       const f = this.camInit ? 1 - Math.exp(-dt * k) : 1; this.camInit = true;
       this.pos.lerp(e.set(px, py, pz), f); this.look.lerp(e.set(lx, ly, lz), f);
@@ -318,8 +324,9 @@
     }
     // Kamerablitze auf den Rängen: vereinzelt immer, viele beim Jubel
     flashes(dt) {
-      const S = this.stadium, rate = (this.wx === 'tag' || this.wx === 'schnee' ? 1.2 : 3) + S.cheer * 26; if (Math.random() > rate * dt || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const s = S.seats[Math.floor(Math.random() * S.seats.length)]; this.sparks.add({ x: s[0] + Math.sin(s[3]) * 0.4, y: s[1] + 0.95, z: s[2] + Math.cos(s[3]) * 0.4, g: 0, life: 0.16, size: 1.5, glow: 1, c: '#ffffff' });
+      const S = this.stadium, rate = (this.wx === 'tag' || this.wx === 'schnee' ? 1.2 : 3) + S.cheer * 26 + (S.choreo > 0 ? 60 : 0); if (Math.random() > rate * dt || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const s = S.seats[Math.floor(Math.random() * S.seats.length)]; if (S.choreo > 0) { this.sparks.add({ x: s[0] * 0.92, y: s[1] + 3 + Math.random() * 5, z: s[2] * 0.92, vx: Math.random() - 0.5, vy: 1.5, vz: Math.random() - 0.5, g: 1.3, drag: 0.5, life: 4.5, size: 0.3, c: ['#ffffff', '#ffd23c', this.teams[0].kit.c1][Math.floor(Math.random() * 3)] }); return; }
+      this.sparks.add({ x: s[0] + Math.sin(s[3]) * 0.4, y: s[1] + 0.95, z: s[2] + Math.cos(s[3]) * 0.4, g: 0, life: 0.16, size: 1.5, glow: 1, c: '#ffffff' });
     }
     // Feuerfontänen hinter dem Tor
     fountains(dt) {
@@ -332,6 +339,7 @@
       const c = this.ink, at = (e) => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
       c.addEventListener('pointerdown', (e) => {
         SUT.sound.unlock();
+        if (this.show > 0) { this.show = 0; return; } // Schwenk über die Ränge überspringen
         if (this.mode === 'room') { this.dragRoom = { x: e.clientX }; return; }
         if (this.replay) { this.replay.done = true; return; }
         if (!this.match || this.paused || this.draw) return;

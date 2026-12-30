@@ -9,29 +9,71 @@
   const Q = (n, min = 5) => Math.max(min, Math.round(n * SUT.detail));
   const sph = (r, w, h) => new T.SphereGeometry(r, Q(w), Q(h, 4)), tor = (r, q, a, b) => new T.TorusGeometry(r, q, Q(a, 4), Q(b, 6));
 
-  // ---------- Kopfform: schmales Kinn, volle Wangen ----------
-  function headPoint(d, k = 1) {
-    let { x, y, z } = d;
-    const cheek = 1 + 0.05 * Math.exp(-(((y + 0.28) / 0.26) ** 2));
-    let X = x * 0.97 * cheek, Y = y * 1.06, Z = z * (z < 0 ? 1.05 : 0.99);
-    if (y < 0) { X *= 1 - 0.27 * y * y; Z *= 1 - 0.13 * y * y; }
+  // ---------- Kopfform: Schädel, Brauen, Augenhöhlen, Wangenknochen, Kiefer und Kinn ----------
+  // Gesichtsformen: Kieferbreite, Kinnlänge, Kinn nach vorn, Wangen, Nase (Länge, Breite) und Maße des ganzen Kopfes
+  const SHAPES = [
+    { jaw: 1, chin: 1, fwd: 1, cheek: 1, nl: 1, nw: 1, s: [1, 1, 1] }, // oval
+    { jaw: 1.13, chin: 0.98, fwd: 1.35, cheek: 0.8, nl: 1.05, nw: 1.1, s: [1.02, 0.99, 1] }, // kantig
+    { jaw: 1.1, chin: 0.88, fwd: 0.6, cheek: 1.9, nl: 0.88, nw: 1.08, s: [1.05, 0.96, 1] }, // rund
+    { jaw: 0.98, chin: 1.16, fwd: 1.1, cheek: 0.5, nl: 1.14, nw: 0.92, s: [0.95, 1.03, 1.01] }, // lang
+    { jaw: 0.86, chin: 1.03, fwd: 0.8, cheek: 1.35, nl: 0.94, nw: 0.9, s: [1, 0.99, 0.99] }, // herzförmig
+  ];
+  const bump = (v, m, w) => Math.exp(-(((v - m) / w) ** 2));
+  function headPoint(d, k = 1, S = SHAPES[0], sink = 0) {
+    const { x, y, z } = d, ax = Math.abs(x), front = Math.max(0, z), back = Math.max(0, -z), t = Math.max(0, -y);
+    // Unten voller als eine Kugel: Der Kiefer bleibt bis zum Mund breit und läuft dann im Kinn zusammen
+    const full = t > 0 && t < 0.999 ? Math.min(1.7, Math.pow(1 - Math.pow(t, 3), 1 / 3) / Math.sqrt(1 - t * t)) : 1;
+    let X = x * full * (1 - 0.37 * Math.pow(t, 1.7)) * (1 + (S.jaw - 1) * Math.min(1, t * 2.2)), Z = z * full, Y = y > 0 ? y * 1.07 : y * (1 + 0.13 * S.chin * front * 1.1);
+    X *= 1 - 0.05 * bump(y, 0.3, 0.3) * bump(ax, 0.85, 0.35); // Schläfen
+    X += Math.sign(x) * (0.035 * bump(y, -0.14, 0.15) * bump(ax, 0.72, 0.24) - 0.035 * (1.5 - S.cheek) * bump(y, -0.46, 0.17) * bump(ax, 0.72, 0.3)) * (z > -0.3 ? 1 : 0.3); // Wangenknochen und Wangen
+    if (z > 0) {
+      Z *= 1 - 0.1 * t * t;
+      Z += 0.035 * bump(y, 0.24, 0.12) * bump(ax, 0.28, 0.32) - (0.07 + sink) * bump(y, 0.02, 0.13 + sink) * bump(ax, 0.37, 0.17) - 0.02 * bump(y, 0.62, 0.3); // Brauen, Augenhöhlen, Stirn
+      Z -= sink * 0.5 * bump(y, -0.45, 0.25) * bump(ax, 0, 0.4);
+      Z += 0.03 * bump(y, -0.42, 0.14) * bump(ax, 0, 0.3) - 0.035 * bump(y, -0.6, 0.07) * bump(ax, 0, 0.3) + 0.085 * S.fwd * bump(y, -0.8, 0.17) * bump(ax, 0, 0.36); // Mund, Kinnfalte, Kinn
+    } else {
+      const w = Math.min(1, Math.max(0, (0.32 - y) / 1.32)), u = w * w * (3 - 2 * w); Z = z * 1.12 * (1 - 0.52 * u); Y += back * t * 0.08; // Hinterkopf und Nacken
+    }
     return V(X * R * k, Y * R * k, Z * R * k);
   }
-  function headGeo() {
-    const g = new T.SphereGeometry(1, Q(30), Q(22)), p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) { const q = headPoint(V(p.getX(i), p.getY(i), p.getZ(i))); p.setXYZ(i, q.x, q.y, q.z); }
-    g.computeVertexNormals(); return g;
+  function headGeo(S) {
+    const g = new T.SphereGeometry(1, Q(38), Q(30)), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const q = headPoint(V(p.getX(i), p.getY(i), p.getZ(i)), 1, S, SUT.detail < 1 ? 0.035 : 0); p.setXYZ(i, q.x, q.y, q.z); } // im Spiel ist das Netz grob: Augen und Mund liegen frei davor
+    g.computeVertexNormals();
+    // Naht der Kugel: gleiche Normalen an beiden Kanten
+    const n = g.attributes.normal, w = Q(38) + 1;
+    for (let a = 0; a < p.count; a += w) { const b = a + w - 1, v = V(n.getX(a) + n.getX(b), n.getY(a) + n.getY(b), n.getZ(a) + n.getZ(b)).normalize(); n.setXYZ(a, v.x, v.y, v.z); n.setXYZ(b, v.x, v.y, v.z); }
+    return g;
+  }
+  // Nase: Querschnitte vom Nasenrücken bis zur Spitze, dazu Nasenflügel und Nasenlöcher
+  function noseParts(S, skin) {
+    const m = Q(9, 7), rows = [[0.1, 0.07, 0.0], [0.02, 0.08, 0.04], [-0.07, 0.095, 0.085], [-0.15, 0.115, 0.14], [-0.21, 0.135, 0.18], [-0.26, 0.145, 0.175], [-0.295, 0.125, 0.1], [-0.305, 0.08, -0.02]], P = [], I = [], red = SUT.mix(skin, '#c8452a', 0.13);
+    const y0 = (y) => 0.1 + (y - 0.1) * S.nl, base = (y) => { const e = Math.asin(y); return headPoint(V(0, Math.sin(e), Math.cos(e)), 0.985, S); };
+    rows.forEach(([y, w, h], j) => { const b = base(y0(y)); for (let i = 0; i <= m; i++) { const a = (i / m) * Math.PI; P.push(-Math.cos(a) * w * S.nw * R, b.y, b.z + (Math.pow(Math.sin(a), 1.25) * (h + 0.02) - 0.02) * R); if (i < m && j < rows.length - 1) { const q = j * (m + 1) + i; I.push(q, q + m + 1, q + 1, q + 1, q + m + 1, q + m + 2); } } });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
+    // Normalen zum Rand hin nach vorn drehen, dann geht die Nase weich in das Gesicht über
+    const soft = (q, f) => { const n = q.attributes.normal; for (let i = 0; i < n.count; i++) { const v = V(n.getX(i), n.getY(i), Math.max(0, n.getZ(i)) + f(i)).normalize(); n.setXYZ(i, v.x, v.y, v.z); } return q; };
+    soft(g, (i) => 0.25 + 1.2 * (1 - Math.sin(((i % (m + 1)) / m) * Math.PI)));
+    const b = base(y0(-0.265)), out = [part(g, (() => { const a = col(skin), c = col(red); return (x, y) => a.clone().lerp(c, Math.min(1, Math.max(0, (b.y + 0.03 - y) / 0.03))); })())];
+    for (const s of [-1, 1]) { out.push(part(soft(sph(0.0185, 10, 8), () => 0.9), red, { p: [s * 0.104 * S.nw * R, b.y + 0.005, b.z + 0.03 * R], s: [0.72, 0.78, 1.1], r: [0, s * 0.35, 0] })); if (SUT.detail === 1) out.push(part(sph(0.0058, 6, 4), SUT.mix(skin, '#3a0f08', 0.55), { p: [s * 0.06 * S.nw * R, b.y - 0.0072, b.z + 0.075 * R], s: [1.05, 0.5, 1.2] })); }
+    return out;
+  }
+  // Ohr: Muschel mit Rand, Vertiefung und Ohrläppchen, leicht nach hinten geneigt
+  function earParts(s, S, skin, sk2) {
+    const q = headPoint(V(s * 0.985, -0.06, -0.17), 1, S), out = [part(sph(0.036, 12, 10), skin, { p: [0, 0, 0], s: [0.3, 1.12, 0.74] }), part(sph(0.024, 9, 7), SUT.mix(sk2, '#7a2a10', 0.18), { p: [s * 0.0075, 0.003, 0.004], s: [0.22, 1.05, 0.68] }), part(new T.TorusGeometry(0.028, 0.0068, Q(6, 4), Q(16, 9), 4.3), skin, { p: [s * 0.0085, 0.004, 0], r: [0, Math.PI / 2, 0], s: [0.8, 1.15, 1] }), part(sph(0.0125, 7, 6), skin, { p: [s * 0.004, -0.036, 0.009], s: [0.6, 1, 0.9] })];
+    const m = new T.Matrix4().compose(q.add(V(s * 0.004, 0, 0)), new T.Quaternion().setFromEuler(new T.Euler(-0.16, s * -0.32, s * -0.1)), V(1, 1, 1)); out.forEach((o) => o.g.applyMatrix4(m)); return out;
   }
   // Das Gesicht ist eine durchsichtige Folie, die genau auf der Kopfform liegt.
-  let FACE;
-  function faceGeo() {
-    const n = 14, P = [], U = [], I = [];
+  const FILMS = new Map();
+  function faceGeo(S) {
+    if (FILMS.has(S)) return FILMS.get(S);
+    const n = 22, P = [], U = [], I = [];
     for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
-      const u = (i / n) * 2 - 1, v = (j / n) * 2 - 1, a = u * 1.0, e = v * 0.95, q = headPoint(V(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)), 1.006);
+      const u = (i / n) * 2 - 1, v = (j / n) * 2 - 1, a = u * 1.0, e = v * 0.95, q = headPoint(V(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)), 1.009, S);
       P.push(q.x, q.y, q.z); U.push((u + 1) / 2, (v + 1) / 2);
       if (i < n && j < n) { const k = j * (n + 1) + i; I.push(k, k + 1, k + n + 2, k, k + n + 2, k + n + 1); }
     }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); FILMS.set(S, g); return g;
   }
   const FACES = new Map(), EYES = ['#6b3f1d', '#3d7fb8', '#4f8a3c', '#4a2a14', '#7c8b95', '#8a5a22'];
   function faceMat(skin, hair, seed, mood) {
@@ -45,7 +87,7 @@
       if (style === 1 && !dark) { g.fillStyle = 'rgba(150,80,40,.5)'; for (const [x, y] of [[0.42, 0.2], [0.52, 0.27], [0.62, 0.19], [0.5, 0.14], [0.68, 0.28]]) { g.beginPath(); g.arc(s * x, y, 0.017, 0, 7); g.fill(); } }
     }
     for (const s of [-1, 1]) {
-      g.save(); g.translate(s * 0.37, 0.0);
+      g.save(); g.translate(s * 0.37, 0.0); g.scale(0.92, 0.9);
       if (mood === 'blink' || mood === 'happy') {
         g.beginPath(); if (mood === 'blink') { g.moveTo(-0.15, 0.03); g.quadraticCurveTo(0, 0.13, 0.15, 0.03); } else { g.moveTo(-0.16, 0.07); g.quadraticCurveTo(0, -0.17, 0.16, 0.07); }
         g.lineWidth = 0.05; g.strokeStyle = ink; g.stroke();
@@ -76,21 +118,19 @@
       g.beginPath(); g.moveTo(-0.07, 0.625); g.quadraticCurveTo(0, 0.65, 0.07, 0.625); g.lineWidth = 0.018; g.strokeStyle = dark ? 'rgba(30,8,5,.3)' : 'rgba(150,60,40,.32)'; g.stroke();
     }
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
-    const m = new T.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
+    const m = new T.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     if (FACES.size > 70) { const [k, o] = FACES.entries().next().value; FACES.delete(k); o.map.dispose(); o.dispose(); }
     FACES.set(key, m); return m;
   }
   SUT.buildHead = function (skin, hairColor, seed = 0) {
-    const sk2 = SUT.mix(skin, '#7a2a10', 0.2), a = col(skin), b = col(sk2), g = new T.Group();
+    const sk2 = SUT.mix(skin, '#7a2a10', 0.2), a = col(skin), b = col(sk2), g = new T.Group(), S = SHAPES[seed % 5]; g.shape = S;
     const m = mesh([
-      part(headGeo(), (x, y) => a.clone().lerp(b, Math.min(1, Math.max(0, (-y / R - 0.7) * 1.2)))),
-      part(new T.CylinderGeometry(0.06, 0.078, 0.14, 14, 1, true), sk2, { p: [0, -0.215, -0.012] }),
-      ...[-1, 1].flatMap((s) => [part(sph(0.043, 12, 10), skin, { p: [s * R * 0.965, -0.012, -0.012], s: [0.42, 1.08, 0.78], r: [0, s * -0.3, 0] }), part(sph(0.026, 9, 7), sk2, { p: [s * R * 1.035, -0.012, -0.002], s: [0.35, 1.05, 0.75], r: [0, s * -0.3, 0] })]),
-      part(sph(0.024, 12, 10), SUT.mix(skin, '#c8452a', 0.12), { p: [0, -0.036, R * 0.975], s: [1, 0.85, 0.95] }),
+      part(headGeo(S), (x, y) => a.clone().lerp(b, Math.min(1, Math.max(0, (-y / R - 0.88) * 2)))),
+      part(new T.CylinderGeometry(0.069, 0.08, 0.19, 16, 1, true), sk2, { p: [0, -0.21, -0.03], s: [1, 1, 0.95] }),
+      ...[-1, 1].flatMap((s) => earParts(s, S, skin, sk2)), ...noseParts(S, skin),
     ]);
     g.add(m);
-    FACE = FACE || faceGeo();
-    const f = new T.Mesh(FACE, faceMat(skin, hairColor, seed, 'normal')); f.renderOrder = 1; g.add(f);
+    const f = new T.Mesh(faceGeo(S), faceMat(skin, hairColor, seed, 'normal')); f.renderOrder = 1; g.add(f);
     g.mood = (n) => { if (g.now !== n) { g.now = n; f.material = faceMat(skin, hairColor, seed, n); } };
     g.dispose = () => m.geometry.dispose();
     return g;
@@ -233,12 +273,27 @@
     return { ...k, shorts: k.c2 === '#ffffff' ? k.c1 : k.c2, socks: k.c1 };
   };
   const BOOTS = [['#f6f7f5', '#ff4a1c'], ['#ff6a13', '#15181b'], ['#17b3b0', '#ffffff'], ['#ffe14a', '#15181b'], ['#20262b', '#8fd12b'], ['#e8478f', '#ffffff'], ['#2a62e8', '#ffc91f']];
+  const flat = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = Math.min(1, Math.max(0, (-p.getY(i) - 0.07) / 0.115)); p.setX(i, p.getX(i) * (1 - 0.36 * t)); p.setZ(i, p.getZ(i) * (1 + 0.12 * t)); } return g; };
+  // Hand in lockerer Haltung: flacher Handteller, Finger aus zwei Gliedern, die zum kleinen Finger hin stärker gekrümmt sind.
+  // s ist die Körperseite, die Handfläche zeigt nach innen, der Daumen nach vorn
   function handParts(s, skin, gl) {
-    const glove = gl && gl[0], c = glove || skin, k = glove ? 1.4 : 1, y = -0.2;
-    return [part(sph(0.034 * k, 11, 8), c, { p: [0, y - 0.018, 0.002], s: [0.62, 1.12, 1] }),
-      ...[0, 1, 2, 3].map((i) => part(cap(0.0098 * k, 0.03 * k, 2, 6), c, { p: [s * -0.005, y - 0.06 * k + Math.abs(i - 1.4) * 0.004, (i - 1.5) * 0.0165 * k], r: [0, 0, s * -0.3] })),
-      part(cap(0.0105 * k, 0.024 * k, 2, 6), c, { p: [s * -0.012, y - 0.018, 0.037 * k], r: [-0.65, 0, s * -0.25] }),
-      ...(glove ? [part(new T.CylinderGeometry(0.044, 0.04, 0.035, 12), gl[1], { p: [0, y + 0.03, 0] })] : [])];
+    const glove = gl && gl[0], c = glove || skin, k = glove ? 1.42 : 1.24, fat = glove ? 1.22 : 1, Y = -0.186, out = [];
+    const pale = glove ? gl[1] : SUT.mix(skin, '#fff1e6', 0.5), deep = glove ? c : SUT.mix(skin, '#a8482c', 0.12), up = V(0, 1, 0);
+    const bone = (a, b, r, color = c) => { const d = b.clone().sub(a), g = cap(r * k * fat, d.length(), 3, 7); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(up, d.clone().normalize())); out.push(part(g, color, { p: a.clone().add(b).multiplyScalar(0.5).toArray() })); };
+    // Handteller: am Gelenk schmal, an den Knöcheln breit
+    out.push(part(lathe([[0.001, -0.094], [0.019, -0.092], [0.031, -0.082], [0.0355, -0.064], [0.034, -0.04], [0.029, -0.016], [0.0245, 0.004], [0.0235, 0.02]], 14), c, { p: [0, Y, 0.001], s: [0.56 * k, k, 1.06 * k] }));
+    const dir = (curl, fan) => V(-s * Math.sin(curl) * Math.cos(fan), -Math.cos(curl) * Math.cos(fan), Math.sin(fan));
+    [[0.033, 0.0086], [0.0435, 0.0098], [0.047, 0.0102], [0.041, 0.01]].forEach(([l, r], i) => {
+      const t = 3 - i, fan = (i - 1.35) * 0.1, a = V(0, Y - (0.079 + [0, 0.006, 0.008, 0.004][i]) * k, (i - 1.5) * 0.0178 * k), b = a.clone().addScaledVector(dir(0.16 + t * 0.07, fan), l * 0.62 * k), e = b.clone().addScaledVector(dir(0.52 + t * 0.13, fan * 0.5), l * 0.5 * k);
+      bone(a, b, r); bone(b, e, r * 0.9);
+      if (!glove) { const n = dir(0.52 + t * 0.13 - Math.PI / 2, 0); out.push(part(sph(0.0062 * k, 6, 5), pale, { p: e.clone().addScaledVector(n, r * 0.62 * k).toArray(), s: [0.55, 1.15, 1] })); }
+    });
+    // Daumenballen und Daumen
+    out.push(part(sph(0.0185 * k * fat, 9, 7), deep, { p: [-s * 0.009 * k, Y - 0.036 * k, 0.021 * k], s: [0.8, 1.5, 0.95] }));
+    const a = V(-s * 0.009 * k, Y - 0.036 * k, 0.029 * k), b = V(-s * 0.016 * k, Y - 0.062 * k, 0.047 * k), e = V(-s * 0.022 * k, Y - 0.085 * k, 0.05 * k); bone(a, b, 0.0112); bone(b, e, 0.0102);
+    if (!glove) out.push(part(sph(0.0068 * k, 6, 5), pale, { p: [e.x + s * 0.001, e.y, e.z + 0.0066 * k], s: [1, 1.15, 0.5] }));
+    else out.push(part(new T.CylinderGeometry(0.045, 0.041, 0.042, 14), gl[1], { p: [0, Y + 0.016, 0] }), part(new T.TorusGeometry(0.0425, 0.005, 5, 14), c, { p: [0, Y - 0.004, 0], r: [Math.PI / 2, 0, 0] }), part(sph(0.02 * k, 14, 10), gl[1], { p: [s * 0.0172 * k, Y - 0.046 * k, 0], s: [0.36, 1.15, 0.95] }));
+    return out;
   }
 
   class PlayerModel {
@@ -259,8 +314,8 @@
       this.upper.add(mesh([part(tor(0.083, 0.0135, 8, 24), trim, { p: [0, 0.553, 0.002], r: [Math.PI / 2 + 0.1, 0, 0], s: [1.12, 0.84, 1] })]));
       this.body.add(mesh([part(lathe([[0.001, -0.185], [0.09, -0.18], [0.16, -0.15], [0.186, -0.09], [0.172, -0.03], [0.15, 0.02]], 24), kit.shorts, { s: [1.08, 1, 0.72] })]));
       // Kopf
-      this.head = new T.Group(); this.head.position.y = 0.785; this.head.scale.setScalar(1.12); this.upper.add(this.head);
-      this.face = SUT.buildHead(skin, data.hairColor, data.number * 7 + data.name.length); this.head.add(this.face);
+      this.head = new T.Group(); this.head.position.y = 0.805; this.upper.add(this.head);
+      this.face = SUT.buildHead(skin, data.hairColor, data.number * 7 + data.name.length); this.head.add(this.face); const hs = this.face.shape.s; this.head.scale.set(0.97 * hs[0], 1.1 * hs[1], 1.09 * hs[2]);
       this.setHair(data.hair, data.hairColor);
       // Arme
       const long = !!keeperKit;
@@ -272,7 +327,8 @@
           ...(long ? [] : [part(tor(0.0718, 0.0085, 6, 20), trim, { p: [0, -0.158, 0], r: [Math.PI / 2, 0, 0] }), part(lathe([[0.043, -0.24], [0.047, -0.19], [0.05, -0.13], [0.045, -0.06]], 14), skin)]),
           part(sph(0.043, 12, 9), long ? sleeve : skin, { p: [0, -0.225, 0] }),
         ]));
-        fore.add(mesh([part(lathe([[0.026, -0.195], [0.03, -0.17], [0.041, -0.08], [0.044, -0.03], [0.042, 0]], 14), long ? sleeve : skin), ...handParts(s, skin, long ? data.gloves || ['#f4f7f5', '#15181b'] : null)]));
+        // Unterarm: rund am Ellbogen, zum Handgelenk hin flach
+        fore.add(mesh([part(flat(lathe([[0.001, -0.2], [0.0265, -0.197], [0.0285, -0.17], [0.034, -0.125], [0.041, -0.075], [0.044, -0.03], [0.042, 0]], 14)), long ? sleeve : skin), ...handParts(s, skin, long ? data.gloves || ['#f4f7f5', '#15181b'] : null)]));
         g.add(fore); this.upper.add(g); return { g, fore };
       });
       // Beine
@@ -307,7 +363,7 @@
       this.hair = SUT.buildHair(id, color); this.head.add(this.hair);
     }
     // Gemeinsam genutzte Formen (Trikotkörper, Gesicht, Frisuren) bleiben erhalten
-    dispose() { this.head.remove(this.hair); this.root.traverse((o) => { if (o.geometry && o.geometry !== TORSO && o.geometry !== FACE) o.geometry.dispose(); }); this.shirt.dispose(); this.tex.dispose(); if (this.root.parent) this.root.parent.remove(this.root); }
+    dispose() { this.head.remove(this.hair); this.root.traverse((o) => { if (o.geometry && o.geometry !== TORSO && ![...FILMS.values()].includes(o.geometry)) o.geometry.dispose(); }); this.shirt.dispose(); this.tex.dispose(); if (this.root.parent) this.root.parent.remove(this.root); }
 
     // Bewegung aus Geschwindigkeit und aktueller Aktion
     pose(dt, v, act, t) {
