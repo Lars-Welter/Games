@@ -165,7 +165,7 @@ function dock(){
     else if(p.xp>=80)l.splice(l.length-1,0,actBtn(p.baby?(kind==='hen'||kind==='parrot'?'nest':'bottle'):kind==='hen'?'egg':'heart',p.baby?p.baby.name:'Überraschung',()=>start(p.baby?'baby':'birth'),{id:'baby',wish:!p.baby||p.baby.day!==today()}))}
   $('acts').className='n'+l.length;$('acts').replaceChildren(...l);
 }
-const NEED={cat:[400,300],dog:[400,300],horse:[455,410],rabbit:[445,290],hen:[330,280],parrot:[405,230]};
+const NEED={cat:[355,300],dog:[300,330],horse:[440,425],rabbit:[340,260],hen:[325,300],parrot:[385,230]};
 let dockCare=0;
 function layout(){
   const w=innerWidth,h=innerHeight;DPR=min(2,devicePixelRatio||1);cv.width=w*DPR;cv.height=h*DPR;
@@ -176,12 +176,12 @@ function layout(){
   else{G=V.h-dockCare-34;if(kind)place(kind)}
   m?.resize?.();tags();
 }
-function place(k){const[nh,nw]=NEED[k],horse=k==='horse',hen=k==='hen';A.s=min(1.24,(G-topH-26)/nh,(V.w-24)/nw);A.x=V.w/2-(horse?18*A.s:hen?0:0);A.y=G}
+function place(k){const[nh,nw]=NEED[k],horse=k==='horse',hen=k==='hen';A.s=min({dog:1.46,rabbit:1.4,cat:1.34}[k]||1.28,(G-topH-26)/nh,(V.w-24)/nw);A.x=V.w/2+({horse:-24,dog:-12,cat:22,rabbit:8}[k]||0)*A.s;A.y=G}
 /* Plätze der Tiere auf dem Hof: x, y, Größe, Blickrichtung */
 function SPOT(){
-  if(V.w>760){const g=G;return{horse:[V.w*.755,g-34,min(.8,V.w/1500),-1],cat:[V.w*.1,g-6,.62,1],dog:[V.w*.265,g+8,.64,1],parrot:[V.w*.41,g-26,.58,1],rabbit:[V.w*.535,g+8,.56,1],hen:[V.w*.915,g+8,.62,-1]}}
+  if(V.w>760){const g=G;return{horse:[V.w*.755,g-34,min(.8,V.w/1500),-1],cat:[V.w*.105,g-6,.7,1],dog:[V.w*.262,g+8,.78,1],parrot:[V.w*.42,g-26,.6,1],rabbit:[V.w*.54,g+8,.66,1],hen:[V.w*.915,g+8,.66,-1]}}
   const H=G-topY,y=f=>topY+H*f,s=min(1,H/690);
-  return{horse:[V.w*.6,y(.45),.6*s,1],parrot:[V.w*.16,y(.45),.5*s,1],cat:[V.w*.2,y(.74),.42*s,1],dog:[V.w*.52,y(.77),.43*s,1],rabbit:[V.w*.83,y(.74),.4*s,1],hen:[V.w*.38,y(1),.42*s,1]};
+  return{horse:[V.w*.6,y(.43),.58*s,1],parrot:[V.w*.16,y(.43),.5*s,1],cat:[V.w*.2,y(.75),.42*s,1],dog:[V.w*.52,y(.77),.47*s,1],rabbit:[V.w*.83,y(.75),.42*s,1],hen:[V.w*.37,y(1),.4*s,-1]};
 }
 function tags(){if(scene!=='home'){$('tags').replaceChildren();return}const s=SPOT();$('tags').replaceChildren(...KINDS.map(k=>{const b=el('button',open_(k)?'':'zu',open_(k)?S.pets[k].name:`noch ${UNLOCK[k]-(S.stat.pflege||0)}-mal`);b.style.left=clamp(s[k][0]*SC,62,innerWidth-62)+'px';b.style.top=(s[k][1]+(V.w>760?12:6))*SC+'px';b.onclick=()=>visit(k);return b}))}
 function visit(k){audio();if(open_(k))return go(k);snd.no();toast(`${KN[k]==='Hase'||KN[k]==='Papagei'?'Der':'Das'} ${KN[k]} zieht ein, wenn du noch ${UNLOCK[k]-(S.stat.pflege||0)}-mal Tiere gepflegt hast.`,2600)}
@@ -189,7 +189,7 @@ const swap=fn=>{if(busy)return;busy=true;$('fade').classList.add('on');setTimeou
 function go(to){
   if(busy)return;audio();snd.pop();
   swap(()=>{mode?.leave?.();mode=null;menu=null;night=0;parts=[];ptr.down=false;wishN=Math.floor(Math.random()*4);scene=to;kind=KINDS.includes(to)?to:null;document.body.className=to==='home'?'home':to==='praxis'?'praxis':'';for(const n in RING)RING[n][2]=-1;topBar();dock();layout();save();
-    if(kind){hearts(A.x,A.y-300*A.s,3);snd[kind]()}if(to==='praxis')enterPraxis()});
+    if(kind){hearts(...toW(...HEADPOS[kind]),3);snd[kind]()}if(to==='praxis')enterPraxis()});
 }
 function start(id,arg){
   const M=MODES[id];mode=Object.assign(Object.create(M),{id,w:kind?wish(kind):{},n:0,over:false}); /* erbt von MODES, damit Getter lebendig bleiben */

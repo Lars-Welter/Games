@@ -1,12 +1,11 @@
 'use strict';
 /* Pflege: streicheln, füttern, putzen, schlafen, dazu die Läufe (Gassi, Weide, Turnier, Hoppel-Lauf) */
 const toW=(x,y)=>[A.x+x*A.s,A.y+y*A.s];
-const HEADPOS={cat:[0,-246],dog:[0,-246],horse:[150,-338],rabbit:[0,-238],hen:[74,-226],parrot:[0,-306]};
-const MOUTH={cat:[0,-206],dog:[0,-200],horse:[156,-262],rabbit:[0,-196],hen:[78,-212],parrot:[0,-288]};
-const inBody={cat:(x,y)=>abs(x)<95&&y>-200&&y<10,horse:(x,y)=>Math.hypot(x/145,(y+190)/90)<1||Math.hypot(x-110,y+260)<70,hen:(x,y)=>Math.hypot((x+6)/130,(y+120)/92)<1,parrot:(x,y)=>Math.hypot(x/92,(y+190)/105)<1};
+const HEADPOS={},MOUTH={};for(const k of KINDS){const[x,y,s]=KOPF[POSEOF(k)][k],m={cat:[4,40],dog:[8,44],horse:[8,104],rabbit:[4,42],hen:[62,12],parrot:[0,24]}[k];HEADPOS[k]=[x,y];MOUTH[k]=[x+m[0]*s,y+m[1]*s]}
+const inBody={cat:(x,y)=>x>-104&&x<84&&y>-215&&y<10&&x-y*-.35>-150,rabbit:(x,y)=>x>-112&&x<90&&y>-158&&y<10,dog:(x,y)=>Math.hypot(x/118,(y+118)/66)<1||x>40&&x<130&&y>-200&&y<-90,horse:(x,y)=>Math.hypot(x/150,(y+194)/90)<1||Math.hypot(x-120,y+270)<74,hen:(x,y)=>Math.hypot(x/128,(y+122)/90)<1||Math.hypot(x-84,y+200)<50,parrot:(x,y)=>Math.hypot(x/92,(y+190)/105)<1};
 function onPet(){
   const x=(ptr.x-A.x)/A.s,y=(ptr.y-A.y)/A.s,[hx,hy]=HEADPOS[kind];
-  return Math.hypot(x-hx,y-hy)<(kind==='hen'||kind==='parrot'?84:112)||(inBody[kind]||inBody.cat)(x,y);
+  return Math.hypot(x-hx,y-hy)<(kind==='hen'?58:80)||(inBody[kind]||inBody.cat)(x,y);
 }
 function faceOf(o={}){
   const n=kind&&me().needs,low=n&&min(...Object.values(n))<25;
@@ -22,12 +21,12 @@ function stroke(){ /* Streicheln */
 
 /* Punkte zum Bürsten, Einseifen, Abspülen */
 const SPOTS={
-  cat:[[-46,-60],[46,-64],[0,-128],[-40,-112],[42,-114],[0,-62],[-64,-292],[64,-290],[0,-316],[-92,-240],[92,-238]],
-  dog:[[-46,-104],[46,-104],[0,-146],[0,-100],[-74,-226],[74,-226],[-36,-318],[36,-318],[0,-338],[-62,-282],[62,-282],[0,-280]],
-  horse:[[-104,-206],[-66,-160],[-58,-236],[-10,-186],[-6,-246],[44,-152],[50,-214],[96,-262],[112,-300],[92,-186],[-108,-160],[62,-90],[-92,-90]],
-  rabbit:[[-46,-60],[46,-64],[0,-128],[-40,-112],[42,-114],[0,-62],[-60,-280],[60,-280],[0,-296],[-36,-370],[38,-370]],
-  hen:[[-96,-150],[-62,-104],[-20,-158],[0,-74],[44,-104],[62,-164],[84,-84],[-52,-66],[84,-264],[16,-120],[-104,-200]],
-  parrot:[[0,-124],[-34,-164],[34,-164],[0,-212],[-66,-200],[66,-200],[-62,-140],[62,-140],[-42,-338],[42,-338],[0,-346]]
+  cat:[[-62,-62],[-20,-36],[-68,-112],[-34,-152],[2,-104],[16,-176],[52,-120],[60,-60],[2,-318],[74,-318],[38,-302]],
+  dog:[[-72,-142],[-36,-152],[4,-130],[44,-152],[-60,-96],[-10,-104],[42,-104],[88,-132],[62,-56],[-70,-52],[78,-166],[46,-222],[100,-256]],
+  horse:[[-108,-206],[-66,-160],[-62,-236],[-10,-186],[-6,-226],[44,-160],[50,-216],[96,-250],[122,-296],[98,-186],[-112,-164],[88,-96],[-104,-84]],
+  rabbit:[[-82,-60],[-38,-40],[-66,-112],[-22,-134],[8,-88],[44,-62],[62,-112],[4,-178],[88,-178],[46,-240],[24,-288],[74,-288]],
+  hen:[[-92,-132],[-62,-98],[-20,-144],[0,-74],[44,-92],[62,-150],[90,-116],[-50,-70],[84,-200],[14,-112],[-112,-192]],
+  parrot:[[0,-124],[-34,-164],[34,-164],[0,-212],[-66,-200],[66,-200],[-62,-140],[62,-140],[-36,-326],[36,-326],[0,-340]]
 };
 function rubMode(phases,after){return{
   enter(){this.ph=0;this.set()},
@@ -176,7 +175,7 @@ const MODES={
       const b=this.b;if(this.aim)this.trail.push([ptr.x,ptr.y,T]);
       if(this.st==='fly'||this.st==='roll'){b.vy+=1500*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.y>-26){b.y=-26;if(b.vy>120){tone(180,.08,{v:.1});dots(b.x-this.cam,G,'#83d46c',3)}b.vy*=-.55;b.vx*=.72;if(abs(b.vy)<60){b.vy=0;b.vx*=1-2.5*dt}}
         this.wait-=dt;if(this.wait<0){this.dir=1;const go=b.x-this.dx-84;if(go>14)this.run(min(560,240+go*2.4),dt);else if(go<-14){this.dir=-1;this.run(260,dt)}else if(b.y>-90){this.st='back';this.dir=-1;snd.pop()}}}
-      else if(this.st==='back'){this.run(290,dt);b.y=-134;b.x=this.dx+this.dir*(kopfX()+22);if(this.dx<=150){this.dx=150;bump('baelle');this.dir=1;this.n++;face.happy=1.4;hearts(this.dx+60-this.cam,G-230,5);snd.star();if(this.n>=4&&!this.over){this.b.x=290;this.b.y=-26;this.st='end';win('Toll apportiert!',{spass:45,wach:-10,satt:-6},4)}else this.reset()}}
+      else if(this.st==='back'){this.run(290,dt);b.y=-160;b.x=this.dx+this.dir*(kopfX()+22);if(this.dx<=150){this.dx=150;bump('baelle');this.dir=1;this.n++;face.happy=1.4;hearts(this.dx+60-this.cam,G-230,5);snd.star();if(this.n>=4&&!this.over){this.b.x=290;this.b.y=-26;this.st='end';win('Toll apportiert!',{spass:45,wach:-10,satt:-6},4)}else this.reset()}}
       schreite(this,'dog',this.v||0,.92,dt).forEach(()=>hiss(.03,500,.06));if((this.v||0)>400&&Math.random()<.25)dots(this.dx-this.cam-this.dir*50,G,'#83d46c',1,{v:120});this.v=0;
       const f=this.st==='wait'||this.st==='end'?0:max(0,(this.st==='back'?this.dx:max(this.dx,min(b.x,this.dx+V.w*.45)))-V.w*.42);this.cam+=(f-this.cam)*min(1,dt*5);
       if(!this.over)hint(this.st==='wait'?'Wisch über den Ball, um ihn zu werfen!':this.st==='back'?`${me().name} bringt den Ball zurück!`:`Lauf, ${me().name}, lauf!`,this.n/4);
@@ -223,7 +222,7 @@ function runner(m){
   else{for(let i=0,x=1300;x<11600;i++,x+=1050+seed(i)*260){add('bar',x,{k:i%3});for(const d of[-130,0,130])add('snack',x+d,{h:d?205:255});for(const d of[430,530,630])add('snack',x+d,{h:60})}}
 }
 /* wo der Hundekopf beim Laufen sitzt, damit der Ball im Maul bleibt */
-const kopfX=()=>92*.92;
+const kopfX=()=>128;
 const RX=()=>V.w<700?V.w*(kind==='dog'?.52:kind==='rabbit'?.36:.41):V.w*.42;
 const runKey=m=>{const p=m.o.find(o=>o.t==='poo'&&o.on&&!o.hit);if(p){ptr.x=p.x-m.pos+RX()-96;ptr.y=G-10}m.down()};
 function jumpOrTap(m){
@@ -272,7 +271,7 @@ function drawRun(m){
     graze:m.wob>0?.3:m.sniff>0?.8+sin(T*9)*.12:m.over&&!dog&&m.y>=0?min(1,(m.gz=(m.gz||0)+.03)):0});
   if(m.squat)f.eye='sleep';
   if(dog){const kx=x-(V.w<700?166:190),s=.9;kid(kx,G-6+m.ky,m.walk,clamp(m.spd),.95);
-    curve(kx+58,G-109+m.ky,(kx+x)/2+30,G-60+m.y*.4,x+66*s,G+m.y-122*s,'#d92d68',5);if(m.bag){at(kx+58,G-84+m.ky,()=>{D('M-12,4 Q-15,30 0,30 Q15,30 12,4 Q0,-6 -12,4Z','#59bd6b')})}
+    curve(kx+58,G-109+m.ky,(kx+x)/2+30,G-60+m.y*.4,x+84*s,G+m.y-158*s,'#d92d68',5);if(m.bag){at(kx+58,G-84+m.ky,()=>{D('M-12,4 Q-15,30 0,30 Q15,30 12,4 Q0,-6 -12,4Z','#59bd6b')})}
     pet('dog','side',me(),f,x,G+m.y,s)}
   else if(m.kindOf==='rabbit')pet('rabbit','side',me(),f,x,G+m.y,.86);
   else{pet('horse','side',me(),{...f,halter:true},x,G+m.y,m.scl||.8);if(m.medal)at(x+20,G-330,()=>{at(0,0,I.rosette,2);E(0,-16,40,40,{gold:'#ffc933',silber:'#cfd9e4',bronze:'#d98f52'}[m.medal]);at(0,-16,I.star,.7)},.8)}

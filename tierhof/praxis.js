@@ -3,12 +3,12 @@
 const GN=['Lotte','Karlchen','Momo','Pauli','Nele','Fridolin','Rosi','Emil','Tilda','Oskar','Luna','Benno','Greta','Muckel','Flora','Willi'];
 /* Stellen am Körper, in den Maßen der Haltung aus POSEOF */
 const VP={
-  cat:{heart:[0,-122],belly:[0,-66],paw:[24,-16],leg:[24,-58],ear:[62,-318],nose:[0,-218],hip:[56,-90]},
-  dog:{heart:[0,-122],belly:[0,-66],paw:[24,-16],leg:[24,-58],ear:[84,-240],nose:[0,-222],hip:[56,-90]},
-  rabbit:{heart:[0,-122],belly:[0,-66],paw:[24,-16],leg:[24,-58],ear:[44,-360],nose:[0,-210],hip:[56,-90]},
-  horse:{heart:[74,-168],belly:[-6,-146],paw:[88,-34],leg:[88,-74],ear:[186,-432],nose:[150,-284],hip:[-60,-210]},
-  hen:{heart:[44,-118],belly:[-8,-72],paw:[22,-14],leg:[22,-36],ear:[104,-232],nose:[74,-218],hip:[-60,-120]},
-  parrot:{heart:[0,-206],belly:[0,-146],paw:[24,-102],leg:[74,-180],ear:[52,-312],nose:[0,-290],hip:[-50,-170]}
+  cat:{heart:[30,-150],belly:[-6,-96],paw:[26,-14],leg:[23,-52],ear:[72,-316],nose:[38,-246],hip:[-46,-62]},
+  dog:{heart:[78,-122],belly:[-2,-104],paw:[64,-14],leg:[61,-56],ear:[146,-210],nose:[104,-198],hip:[-62,-122]},
+  rabbit:{heart:[30,-108],belly:[-8,-80],paw:[26,-13],leg:[23,-42],ear:[76,-290],nose:[46,-184],hip:[-42,-52]},
+  horse:{heart:[86,-184],belly:[-6,-160],paw:[92,-30],leg:[91,-76],ear:[194,-410],nose:[172,-306],hip:[-76,-208]},
+  hen:{heart:[72,-126],belly:[-4,-76],paw:[20,-12],leg:[17,-32],ear:[76,-250],nose:[136,-250],hip:[-40,-112]},
+  parrot:{heart:[0,-206],belly:[0,-146],paw:[24,-102],leg:[74,-180],ear:[44,-306],nose:[0,-288],hip:[-50,-170]}
 };
 const legWord=k=>k==='horse'?'Bein':k==='parrot'?'Flügel':k==='hen'?'Bein':'Bein', pawWord=k=>k==='horse'?'Bein':k==='hen'||k==='parrot'?'Fuß':'Pfote';
 const CASES={
@@ -53,17 +53,18 @@ const around=(n,k,r)=>[...Array(k).keys()].map(i=>({x:VP[kind][n][0]+cos(i/k*TAU
 /* Verband, Pflaster und Decke bleiben am Tier */
 function drawCare(m){
   const g=m.g;at(A.x,A.y,()=>{
-    if(g.band){const[x,y]=VP[kind][g.band.at],k=RIBBON[g.band.col]||'#fff',w=kind==='horse'?25:kind==='hen'?12:kind==='parrot'?26:21,u=g.band.v;for(let i=0;i<5;i++)if(u>i/5){const yy=y+(i-2)*11;D(`M${x-w},${yy-7} Q${x},${yy-1} ${x+w},${yy-9} L${x+w},${yy+4} Q${x},${yy+12} ${x-w},${yy+6}Z`,i%2?'#fffdf6':'#f3e9da');curve(x-w,yy+5,x,yy+11,x+w,yy+3,'#d9c9b2',1.6)}if(g.band.col!=null){for(let i=0;i<5;i+=2){const yy=y+(i-2)*11;D(`M${x-w},${yy-7} Q${x},${yy-1} ${x+w},${yy-9} L${x+w},${yy+4} Q${x},${yy+12} ${x-w},${yy+6}Z`,k)}at(x,y+2,()=>D(HEART,'#fff'),.3)}}
+    if(g.band){const[x,y]=VP[kind][g.band.at],k=RIBBON[g.band.col]||'#fff',w={horse:19,hen:8,parrot:26,dog:15}[kind]||14,u=g.band.v;for(let i=0;i<5;i++)if(u>i/5){const yy=y+(i-2)*11;D(`M${x-w},${yy-7} Q${x},${yy-1} ${x+w},${yy-9} L${x+w},${yy+4} Q${x},${yy+12} ${x-w},${yy+6}Z`,i%2?'#fffdf6':'#f3e9da');curve(x-w,yy+5,x,yy+11,x+w,yy+3,'#d9c9b2',1.6)}if(g.band.col!=null){for(let i=0;i<5;i+=2){const yy=y+(i-2)*11;D(`M${x-w},${yy-7} Q${x},${yy-1} ${x+w},${yy-9} L${x+w},${yy+4} Q${x},${yy+12} ${x-w},${yy+6}Z`,k)}at(x,y+2,()=>D(HEART,'#fff'),.3)}}
     if(g.pl){const[x,y]=VP[kind].hip;at(x,y,()=>at(0,0,()=>{R(-34,-13,68,26,13,RIBBON[g.pl-1]);R(-13,-13,26,26,3,'#ffffff90');at(0,1,()=>D(HEART,RIBBON[g.pl-1]),.22)},1,1,-.5))}
   },A.s);
 }
 function bones(k,broke){
   const B=(a,b,c0,d,w=9)=>{const n='#e6f3ff';line([[a,b],[c0,d]],n,w);for(const[x,y]of[[a,b],[c0,d]])for(const o of[-1,1]){const l=Math.hypot(c0-a,d-b)||1;E(x+(d-b)/l*o*w*.55,y-(c0-a)/l*o*w*.55,w*.68,w*.68,n)}},skull=(x,y,r)=>{E(x,y,r,r*.92,'#e6f3ff');for(const o of[-1,1])E(x+o*r*.42,y,r*.24,r*.3,'#23386b');E(x,y+r*.42,r*.1,r*.12,'#23386b');for(let i=-2;i<3;i++)line([[x+i*r*.16,y+r*.62],[x+i*r*.16,y+r*.8]],'#23386b',2)},rib=(x,y,w,n,g)=>{for(let i=0;i<n;i++)both(()=>0),curve(x,y+i*g,x-w,y+i*g+3,x-w*.7,y+i*g+18,'#cfe6ff',5),curve(x,y+i*g,x+w,y+i*g+3,x+w*.7,y+i*g+18,'#cfe6ff',5)},spine=l=>{for(let i=0;i<l.length-1;i++){const n=5;for(let j=0;j<n;j++)E(lerp(l[i][0],l[i+1][0],j/n),lerp(l[i][1],l[i+1][1],j/n),7,6,'#e6f3ff')}};
   const crack=(x,y)=>{if(broke){D(`M${x-15},${y-3} l7,-7 l6,9 l7,-8 l8,8`,null,'#23386b',7);c.beginPath();c.arc(x,y,25,0,TAU);c.strokeStyle='#ff5c8d';c.lineWidth=4;c.stroke()}};
-  if(k==='horse'){spine([[-110,-236],[-20,-240],[70,-226],[140,-330]]);for(let i=0;i<7;i++)curve(-56+i*18,-236,-72+i*18,-190,-50+i*18,-150,'#cfe6ff',5);for(const x of[-102,-92,78,88]){B(x,-150,x,-84,11);B(x,-68,x,-18,10)}skull(150,-326,60);crack(88,-74)}
-  else if(k==='hen'){spine([[-90,-150],[0,-160],[60,-170],[72,-210]]);for(let i=0;i<5;i++)curve(-20+i*15,-158,-30+i*15,-120,-6+i*15,-92,'#cfe6ff',4);for(const x of[-22,22]){B(x,-90,x,-48,8);B(x,-38,x,-8,6)}skull(74,-226,44);crack(22,-36)}
-  else if(k==='parrot'){spine([[0,-110],[0,-250]]);rib(0,-226,36,4,16);for(const o of[-1,1]){B(o*44,-228,o*70,-190,8);B(o*72,-176,o*62,-130,7)}for(const x of[-22,22])B(x,-120,x,-104,6);skull(0,-306,48);crack(74,-182)}
-  else{spine([[0,-40],[0,-190]]);rib(0,-168,44,5,15);for(const o of[-1,1]){B(o*24,-100,o*24,-62,9);B(o*24,-50,o*24,-16,9);B(o*46,-46,o*74,-22,9)}skull(0,-240,70);if(k==='rabbit')for(const o of[-1,1])line([[o*34,-300],[o*46,-380]],'#cfe6ff66',16);else if(k==='cat')for(const o of[-1,1])D(`M${o*30},-300 L${o*62},-326 L${o*66},-282Z`,'#cfe6ff66');crack(24,-57)}
+  if(k==='horse'){spine([[-116,-236],[-20,-236],[76,-232],[156,-330]]);for(let i=0;i<7;i++)curve(-56+i*18,-236,-72+i*18,-190,-50+i*18,-150,'#cfe6ff',5);for(const x of[-104,-76,54,91]){B(x,-150,x,-84,11);B(x,-68,x,-18,10)}skull(168,-340,46);crack(91,-76)}
+  else if(k==='dog'){spine([[-90,-150],[-40,-158],[40,-158],[74,-156],[98,-196]]);for(let i=0;i<7;i++)curve(-22+i*13,-156,-34+i*13,-124,-16+i*13,-96,'#cfe6ff',4.4);for(const x of[-74,-52,34,61]){B(x+(x<0?8:0),-104,x,-66,8);B(x,-52,x,-16,7)}skull(100,-210,44);crack(61,-56)}
+  else if(k==='hen'){spine([[-92,-136],[0,-150],[64,-168],[94,-226]]);for(let i=0;i<5;i++)curve(-20+i*15,-158,-30+i*15,-120,-6+i*15,-92,'#cfe6ff',4);for(const x of[-17,17]){B(x,-90,x,-48,8);B(x,-38,x,-8,6)}skull(96,-250,32);crack(17,-32)}
+  else if(k==='parrot'){spine([[0,-110],[0,-250]]);rib(0,-226,36,4,16);for(const o of[-1,1]){B(o*44,-228,o*70,-190,8);B(o*72,-176,o*62,-130,7)}for(const x of[-22,22])B(x,-120,x,-104,6);skull(0,-300,40);crack(74,-182)}
+  else{const y=k==='rabbit'?.72:1,[hx,hy,hs]=KOPF.sit[k];spine([[-80,-22],[-88,-80*y],[-52,-156*y],[hx-28,-204*y],[hx-4,hy+20]]);for(let i=0;i<6;i++)curve(-62+i*13,(-120-i*14)*y,-34+i*13,(-104-i*12)*y,-8+i*8,(-80-i*13)*y,'#cfe6ff',4.6);for(const x of[59,23]){B(x-3,-126*y,x,-70*y,8);B(x,-56*y,x,-16,7)}B(-66,-40*y,-14,-66*y,9);B(-10,-52*y,-44,-12,7);skull(hx,hy,hs*78);if(k==='rabbit')for(const o of[-1,1])line([[hx+o*24,hy-46],[hx+o*32,hy-92]],'#cfe6ff66',13);else for(const o of[-1,1])D(`M${hx+o*18},${hy-42} L${hx+o*40},${hy-62} L${hx+o*44},${hy-28}Z`,'#cfe6ff66');crack(23,-52*y)}
 }
 
 /* ---------- Die einzelnen Schritte ---------- */
@@ -75,7 +76,7 @@ const STEP={
       trayBtns([[kg(1),m.u+' kg',()=>add(1)],[kg(2),2*m.u+' kg',()=>add(2)],[kg(5),5*m.u+' kg',()=>add(5)],['back','Weg',()=>{if(!m.ok){m.w.pop();snd.pop()}}]])},
     update(m,dt){const s=m.w.reduce((a,b)=>a+b,0),d=clamp((s-m.kg)/6,-1,1);m.tilt+=(d*.24-m.tilt)*min(1,dt*4);if(s===m.kg&&!m.ok){m.ok=.01;snd.star();$('tray').replaceChildren()}if(m.ok&&(m.ok+=dt)>1.7)m.next();hint(m.ok?`${m.g.p.name} wiegt ${m.kg*m.u} Kilo!`:s>m.kg?'Zu schwer! Nimm ein Gewicht weg.':'Lege Gewichte auf, bis die Waage gerade steht!')},
     draw(m){dim();panel(420,330,()=>{R(-80,122,160,20,10,'#4b8fd0');R(-8,-90,16,216,6,'#8fc7f0');const a=m.tilt,L=136,pan=(o,f)=>{const x=o*cos(a)*L,y=-90+o*sin(a)*L;line([[x,y],[x-52,y+96]],'#8fa3b8',4);line([[x,y],[x+52,y+96]],'#8fa3b8',4);D(`M${x-62},${y+94} L${x+62},${y+94} Q${x+50},${y+120} ${x},${y+120} Q${x-50},${y+120} ${x-62},${y+94}Z`,ball(x,y+100,62,20,'#ffd36b','#d99a24'));at(x,y+95,f)};
-      pan(-1,()=>pet(kind,'sit',me(),faceOf({nostand:true}),0,kind==='parrot'?24:0,kind==='hen'?.32:.27));pan(1,()=>m.w.forEach((v,i)=>{const r=Math.floor(i/3);at(-32+(i%3)*32,-4-r*30,()=>{D('M-12,-24 L12,-24 L16,0 L-16,0Z',{1:'#f0b83c',2:'#4bb8ee',5:'#a374e6'}[v]);txt(String(v*m.u),0,-6,m.u>1?12:17,'#fff')})}));
+      pan(-1,()=>pet(kind,POSEOF(kind),me(),faceOf({nostand:true}),0,kind==='parrot'?24:0,kind==='hen'?.32:.27));pan(1,()=>m.w.forEach((v,i)=>{const r=Math.floor(i/3);at(-32+(i%3)*32,-4-r*30,()=>{D('M-12,-24 L12,-24 L16,0 L-16,0Z',{1:'#f0b83c',2:'#4bb8ee',5:'#a374e6'}[v]);txt(String(v*m.u),0,-6,m.u>1?12:17,'#fff')})}));
       line([[-cos(a)*L,-90-sin(a)*L],[cos(a)*L,-90+sin(a)*L]],'#4b8fd0',13);EB(0,-90,16,16,'#ffd36b','#d99a24');txt(m.w.length>1?m.w.map(v=>v*m.u).join(' + ')+' = '+m.w.reduce((x,y)=>x+y,0)*m.u+' kg':(m.w[0]||0)*m.u+' kg',0,-124,m.w.length>5&&m.u>1?17:22)})}},
   herz:{ic:'stetho',
     enter(m){m.found=0;m.b=0;m.hits=0;m.bt=0},
@@ -131,7 +132,7 @@ const STEP={
   fangen:{ic:'flea',
     enter(m){m.fl=[...Array(7).keys()].map(i=>({x:rnd(-80,80),y:rnd(-300,-60),t:rnd(.2,1.2),j:0}));m.got=0},
     down(m){for(const f of m.fl){const[x,y]=toW(f.x,f.y-sin(f.j*3.14)*40);if(near(x,y,56)){m.fl=m.fl.filter(a=>a!==f);m.got++;bump('floehe_n');snd.pop();puff(x,y,'star',2,{s:.25});break}}},
-    update(m,dt){const v=EASY(),hb=kind==='hen'?-240:-320;for(const f of m.fl){if(f.j>0){f.j-=dt*2.4;f.x+=(f.tx-f.x)*dt*4;f.y+=(f.ty-f.y)*dt*4}else if((f.t-=dt*v)<0){f.t=rnd(.7,1.6);f.j=1;f.tx=clamp(f.x+rnd(-90,90),-80,90);f.ty=clamp(f.y+rnd(-110,110),hb,-50)}}hint(`Fang die Flöhe! Tippe sie an. (${m.got} von 7)`,m.got/7);if(!m.fl.length){snd.star();m.next()}},
+    update(m,dt){const v=EASY(),hb={hen:-190,dog:-230,rabbit:-230}[kind]||-290;for(const f of m.fl){if(f.j>0){f.j-=dt*2.4;f.x+=(f.tx-f.x)*dt*4;f.y+=(f.ty-f.y)*dt*4}else if((f.t-=dt*v)<0){f.t=rnd(.7,1.6);f.j=1;f.tx=clamp(f.x+rnd(-90,90),-80,90);f.ty=clamp(f.y+rnd(-110,110),hb,-50)}}hint(`Fang die Flöhe! Tippe sie an. (${m.got} von 7)`,m.got/7);if(!m.fl.length){snd.star();m.next()}},
     draw(m){for(const f of m.fl){const[x,y]=toW(f.x,f.y-sin(max(0,f.j)*3.14)*40);at(x,y,I.flea,.95,undefined,sin(T*8+f.x)*.15)}at(V.w*(V.w>760?.75:.86),G-10,()=>{R(-34,-78,68,80,14,'#d9f1fbb0');R(-30,-90,60,16,6,'#ff5c8d');for(let i=0;i<m.got;i++)at(-16+(i%3)*16,-12-Math.floor(i/3)*20+sin(T*7+i)*3,I.flea,.4)})}},
   puzzle:{ic:'xray',
     enter(m){m.pc=[0,1,2].sort(()=>Math.random()-.5).map((i,j)=>({i,x:-150+j*150,y:112,ok:0}));m.dr=null;m.fin=0},
@@ -199,7 +200,7 @@ MODES.vet={
     if(this.th)at(V.w/2,G,()=>{E(0,26,170,16,'#4b2a3d22');R(-16,-50,32,70,6,'#8fa3b8');R(-70,12,140,14,7,'#7d8fa3');R(-176,-68,352,26,13,'#ffffff');R(-176,-52,352,10,5,'#c3d3df');R(-160,-76,320,14,7,'#7fc9f2')});
     const st=this.cur,sick=!this.over&&this.i<this.steps.length-1&&this.c!=='vorsorge';
     drawPet({sad:sick,mouth:st==='mund'&&this.open?.95:st==='saft'&&this.go>.6?.3+abs(sin(T*9))*.2:0,tongue:kind==='dog'&&!sick,...(this.over?{eye:'happy'}:{})});
-    if(this.g.blanket>0){const b=this.g.blanket;at(A.x,A.y,()=>{const y0=kind==='horse'?-262:kind==='hen'?-176:kind==='parrot'?-236:-172,h=(kind==='horse'?150:kind==='parrot'?130:160)*b,w=kind==='horse'?120:kind==='parrot'?84:kind==='hen'?112:104,x=kind==='horse'?-20:0;D(`M${x-w*.72},${y0} Q${x},${y0+22} ${x+w*.72},${y0} L${x+w},${(y0+h).toFixed(0)} Q${x+w*.5},${(y0+h+14).toFixed(0)} ${x},${(y0+h+4).toFixed(0)} Q${x-w*.5},${(y0+h+14).toFixed(0)} ${x-w},${(y0+h).toFixed(0)}Z`,ball(x,y0+40,w,120,'#ff9fc0','#d95c93'));for(let i=0;i<5;i++)if(h>30+i*26)for(let j=-2;j<3;j++)at(x+j*36+(i%2)*14-6,y0+34+i*26,()=>D(HEART,'#ffffff90'),.16)},A.s)}
+    if(this.g.blanket>0){const b=this.g.blanket;at(A.x,A.y,()=>{const[x,y0,w,hh]={horse:[-16,-262,122,150],hen:[-14,-172,108,130],parrot:[0,-236,84,130],dog:[-8,-178,98,104],rabbit:[-18,-150,96,118],cat:[-14,-186,92,150]}[kind],h=hh*b;D(`M${x-w*.72},${y0} Q${x},${y0+22} ${x+w*.72},${y0} L${x+w},${(y0+h).toFixed(0)} Q${x+w*.5},${(y0+h+14).toFixed(0)} ${x},${(y0+h+4).toFixed(0)} Q${x-w*.5},${(y0+h+14).toFixed(0)} ${x-w},${(y0+h).toFixed(0)}Z`,ball(x,y0+40,w,120,'#ff9fc0','#d95c93'));for(let i=0;i<5;i++)if(h>30+i*26)for(let j=-2;j<3;j++)at(x+j*36+(i%2)*14-6,y0+34+i*26,()=>D(HEART,'#ffffff90'),.16)},A.s)}
     drawCare(this);if(st)STEP[st].draw(this);
     /* Behandlungskarte: alle Schritte als kleine Bilder */
     const L=this.steps,g=min(56,(V.w-20)/L.length),y=topH+30;R(V.w/2-L.length*g/2-8,y-28,L.length*g+16,56,28,'#ffffffe8');

@@ -79,7 +79,7 @@ Object.assign(MODES,{
     up(){
       if(this.do||this.over||!this.path.length)return;const p=this.path,a=p[0],b=p[p.length-1],dx=b[0]-a[0],dy=b[1]-a[1];let turn=0,len=0;
       for(let i=1;i<p.length;i++){len+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(i>1){const u=Math.atan2(p[i][1]-p[i-1][1],p[i][0]-p[i-1][0]),v=Math.atan2(p[i-1][1]-p[i-2][1],p[i-1][0]-p[i-2][0]);let d=u-v;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;turn+=d}}
-      let g='';const[nx,ny]=toW(0,-224),[fx,fy]=toW(24,-20);
+      let g='';const[nx,ny]=toW(46,-240),[fx,fy]=toW(30,-20);
       if(abs(turn)>4&&len>150)g='rolle';else if(dy>70&&dy>abs(dx))g='sitz';else if(dy<-70&&-dy>abs(dx))g='hopp';else if(len<40)g=near(nx,ny,75*A.s)?'laut':near(fx,fy,100*A.s)?'pfote':'';
       this.path=[];if(g===this.w){this.do=g;this.t=0;this.n++;bump('tricks_n');snd.star();if(g==='laut')snd.dog();hearts(A.x,A.y-330*A.s,4)}else{snd.no();toast('Fast! Schau noch einmal auf die Hand.',1000)}
     },
@@ -90,12 +90,12 @@ Object.assign(MODES,{
       const d=this.do,u=clamp(this.t/1.2),f=faceOf({eye:d&&d!=='laut'||this.over?'happy':'open',mouth:d==='laut'?abs(sin(this.t*11))*.9:0,look:[0,0]});
       if(d==='rolle'&&u<1)at(A.x,A.y-60*A.s,()=>at(0,60,()=>POSE.lie('dog',me(),f)),A.s*.95,undefined,u*TAU);
       else if(d==='hopp'){const y=sin(u*3.14)*150*A.s;alpha(.6,()=>E(A.x,G+3,90*A.s*(1-y/400),10,'#4b2a3d40'));pet('dog','side',me(),{...f,prof:1,air:u<1,jp:u*2-1,rot:(u-.5)*.4},A.x-20,A.y-y,A.s*.95)}
-      else if(d==='pfote'||d==='sitz'||d==='laut'||this.over||this.w==='pfote'||this.w==='laut'){pet('dog','sit',me(),f,A.x,A.y,A.s);if(d==='pfote'&&u<1)at(A.x,A.y,()=>{const q=furOf('dog',me()),a=sin(u*3.14);line([[26,-92],[62*a+24,-92-44*a+(1-a)*70]],q[1],34);EB(66*a+24,-96-48*a+(1-a)*80,24,20,q[3],q[2]);for(const[x,y]of[[-9,-7],[0,-11],[9,-7]])E(66*a+24+x,-96-48*a+(1-a)*80+y,3.6,4.4,'#c98a7a');E(66*a+24,-92-48*a+(1-a)*80,7,5.4,'#c98a7a')},A.s)}
+      else if(d==='pfote'||d==='sitz'||d==='laut'||this.over||this.w==='pfote'||this.w==='laut'){pet('dog','sit',me(),{...f,heb:d==='pfote'&&u<1},A.x,A.y,A.s);if(d==='pfote'&&u<1)at(A.x,A.y,()=>{const q=furOf('dog',me()),a=sin(u*3.14);strang([[20,-128,46],[22+16*a,-92,34],[62*a+24,-92-44*a+(1-a)*70,24]]);c.fillStyle=grad(-150,-60,q[1]+'00',q[1],mix(q[1],q[2],.2));c.fill();EB(66*a+24,-96-48*a+(1-a)*80,22,19,q[3],q[2]);for(const[x,y]of[[-9,-7],[0,-11],[9,-7]])E(66*a+24+x,-96-48*a+(1-a)*80+y,3.6,4.4,'#c98a7a');E(66*a+24,-92-48*a+(1-a)*80,7,5.4,'#c98a7a')},A.s)}
       else pet('dog','side',me(),f,A.x-20,A.y,A.s*.95);
       if(this.path?.length>1)line(this.path,'#ffffffc0',12);
       if(!d&&!ptr.down&&!this.over){const v=(T*.75)%1,x0=V.w>760?A.x+230*A.s:A.x+130*A.s,y0=A.y-190*A.s;let x=x0,y=y0;
         if(this.w==='sitz')y=y0-60+v*150;if(this.w==='hopp')y=y0+80-v*150;if(this.w==='rolle'){x+=cos(v*TAU)*54;y+=sin(v*TAU)*54;c.beginPath();c.arc(x0,y0,54,0,TAU*v);c.strokeStyle='#ffffffb0';c.lineWidth=8;c.stroke()}
-        if(this.w==='pfote')[x,y]=toW(40,10+sin(T*6)*8);if(this.w==='laut')[x,y]=toW(20,-196+sin(T*6)*8);
+        if(this.w==='pfote')[x,y]=toW(38,10+sin(T*6)*8);if(this.w==='laut')[x,y]=toW(62,-222+sin(T*6)*8);
         if(this.w==='sitz'||this.w==='hopp')line([[x0-4,y0+(this.w==='sitz'?-60:80)],[x0-4,y-20]],'#ffffffb0',9);handAt(x,y,1)}
     }
   },
