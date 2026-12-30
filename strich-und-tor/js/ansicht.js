@@ -9,15 +9,19 @@
       this.small = Math.min(screen.width, screen.height) < 500 || (navigator.hardwareConcurrency || 4) < 4;
       this.r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
       this.r.shadowMap.enabled = true; this.r.shadowMap.type = T.PCFSoftShadowMap;
-      this.scene = new T.Scene(); this.scene.background = new T.Color('#9fd6f5'); this.scene.fog = new T.Fog('#b9e0f2', 90, 190);
+      this.scene = new T.Scene(); this.scene.fog = new T.Fog('#f2cfa6', 55, 230); SUT.buildSky(this.scene);
       this.cam = new T.PerspectiveCamera(45, 1, 0.3, 300);
-      this.scene.add(new T.HemisphereLight('#e4f4ff', '#8f9c74', 1.75));
-      const sun = (this.sun = new T.DirectionalLight('#fff0d2', 2.5)); sun.position.set(-16, 30, 14); sun.castShadow = true;
+      this.scene.add(new T.HemisphereLight('#dcebff', '#a08a68', 1.7));
+      const sun = (this.sun = new T.DirectionalLight('#ffe0ac', 2.9)); sun.position.set(-16, 30, 14); sun.castShadow = true;
       sun.shadow.mapSize.setScalar(this.small ? 1024 : 2048); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.03;
-      Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 90 });
+      Object.assign(sun.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28, near: 1, far: 100 });
       this.scene.add(sun, sun.target);
       this.ray = new T.Raycaster(); this.v = new T.Vector3();
       this.look = new T.Vector3(); this.pos = new T.Vector3(0, 14, 20);
+      // Weicher Schatten direkt unter Spielern und Ball
+      const bc = SUT.cv(64, 64), bg = bc.getContext('2d'), bl = bg.createRadialGradient(32, 32, 4, 32, 32, 32); bl.addColorStop(0, 'rgba(4,34,20,.62)'); bl.addColorStop(1, 'rgba(4,34,20,0)'); bg.fillStyle = bl; bg.fillRect(0, 0, 64, 64);
+      const bgeo = new T.PlaneGeometry(1.25, 1.25); bgeo.rotateX(-Math.PI / 2);
+      this.blobs = new T.InstancedMesh(bgeo, new T.MeshBasicMaterial({ map: new T.CanvasTexture(bc), transparent: true, depthWrite: false }), 16); this.blobs.frustumCulled = false; this.blobs.renderOrder = 1; this.scene.add(this.blobs); this.bm = new T.Matrix4(); this.tail = [];
       this.models = []; this.time = 0; this.quality = 1; this.slow = 0; this.shake = 0;
       this.makeMarkers();
       this.resize();
@@ -59,9 +63,12 @@
       SUT.detail = 1;
       const m = new SUT.PlayerModel(o.player, o.team, o.keeper ? SUT.keeperKit(o.team) : null);
       this.scene.add(m.root); this.models = [m];
-      this.setBall(o.ball); this.setStadium(o.team.kit.c1, SUT.colorDist(o.team.kit.c1, o.team.kit.c2) > 60 ? o.team.kit.c2 : '#ffffff');
+      this.setBall(o.ball);
+      // Beim Ausprobieren von Farben zieht das Stadion erst nach, wenn man kurz innehält
+      const deck = () => this.setStadium(o.team.kit.c1, SUT.colorDist(o.team.kit.c1, o.team.kit.c2) > 60 ? o.team.kit.c2 : '#ffffff');
+      clearTimeout(this.deckT); if (this.stadium) this.deckT = setTimeout(deck, 350); else deck();
       [this.mCarrier, this.mTarget, this.arrow, this.mHint, ...this.mTeam, ...this.mRings].forEach((x) => (x.visible = false));
-      this.roomAct = { type: 'wave', t: 0, dur: 1.8 };
+      this.roomAct = { type: 'wave', t: 0, dur: 1.8 }; this.tail = [];
       if (this.spin === undefined) this.spin = 0.35;
     }
     frameRoom(dt) {
@@ -69,16 +76,19 @@
       if (this.roomAct) { this.roomAct.t += dt; if (this.roomAct.t > this.roomAct.dur) this.roomAct = null; }
       if (!this.dragRoom) this.spin += (o.head ? 0.45 : 0.12) * dt * (o.head ? 1 : Math.cos(this.time * 0.4));
       m.root.position.set(0, 0, 14); m.root.rotation.y = this.spin;
-      m.pose(dt, 0, this.roomAct, this.time);
-      this.ball.position.set(0.62, 0.24, 14.3); this.ball.rotation.set(0.3, this.time * 0.5, 0);
+      m.hold = !o.showBall; m.pose(dt, 0, this.roomAct, this.time);
+      m.root.updateMatrixWorld(true);
+      if (o.showBall) { this.ball.position.set(0.62, 0.24, 14.3); this.ball.rotation.set(0.3, this.time * 0.9, 0); } else { m.upper.localToWorld(this.ball.position.set(0.405, 0.05, 0.03)); this.ball.rotation.set(0.3, this.spin + 0.6, 0); }
+      this.mCarrier.visible = true; this.mCarrier.position.set(0, 0.03, 14); this.mCarrier.scale.setScalar(1.15);
+      this.blob(0, 0, 14, 0); for (let i = 1; i < 16; i++) this.blob(i, 0, 0, 9); if (o.showBall) this.blob(15, 0.62, 14.3, 0, 0.6);
       // Kamera so verschieben, dass die Figur in der Mitte der freien Fläche steht
       const s = o.stage(), H = o.head ? 0.95 : 2.75, cy = o.head ? 1.88 : 1.1;
       const fov = 32; this.cam.fov = fov;
       const d = (H / 2 / Math.tan((fov * Math.PI) / 360)) * (this.h / Math.max(60, s.height)), wNeed = (o.head ? 0.95 : 1.75) / 2 / Math.tan((fov * Math.PI) / 360) * (this.h / Math.max(60, s.width));
       const D = Math.max(d, wNeed);
-      this.cam.position.set(0, cy + D * 0.1, 14 + D); this.cam.lookAt(0, cy, 14);
+      this.cam.position.set(0, cy + D * (o.head ? 0.04 : 0.055), 14 + D); this.cam.lookAt(0, cy, 14);
       this.cam.setViewOffset(this.w, this.h, this.w / 2 - (s.left + s.width / 2), this.h / 2 - (s.top + s.height / 2), this.w, this.h);
-      this.sun.target.position.set(0, 0, 14); this.sun.position.set(-9, 22, 34);
+      this.sun.target.position.set(0, 0, 14); this.sun.position.set(-15, 17, 32);
     }
 
     // Kleines Kopfbild für Listen und Frisurenauswahl
@@ -97,7 +107,7 @@
 
     // ---------- Spiel ----------
     startMatch(match, teams, ball) {
-      this.mode = 'match'; this.match = match; this.teams = teams;
+      clearTimeout(this.deckT); this.mode = 'match'; this.match = match; this.teams = teams;
       this.cam.clearViewOffset();
       this.clearModels(); this.setBall(ball); this.setStadium(teams[0].kit.c1, teams[1].kit.c1);
       const k0 = SUT.keeperKit(teams[0], teams[1]); teams[0].keeperC = k0.c1;
@@ -105,7 +115,7 @@
       this.kk = [k0, k1];
       SUT.detail = 0.62;
       this.models = match.players.map((p) => this.addModel(p));
-      this.draw = null; this.trail = []; this.camInit = false; this.slow = 0; this.confetti = [];
+      this.draw = null; this.trail = []; this.tail = []; this.camInit = false; this.slow = 0; this.intro = 1.7; this.confetti = [];
     }
     addModel(p) { const m = new SUT.PlayerModel(p.data, this.teams[p.team], p.i === 0 ? this.kk[p.team] : null); this.scene.add(m.root); return m; }
     replaceModel(p) { const i = this.match.players.indexOf(p); this.models[i].dispose(); this.models[i] = this.addModel(p); }
@@ -115,6 +125,7 @@
       if (this.draw && this.match.canDraw() && !this.match.pen) return this.draw.t < 3 ? 0.13 : 0.5;
       return this.slow > 0 ? 0.32 : 1;
     }
+    blob(i, x, z, y, k = 1) { const s = Math.max(0.001, k * (1 - y / 3)); this.bm.makeScale(s, 1, s).setPosition(x, 0.02, z); this.blobs.setMatrixAt(i, this.bm); this.blobs.instanceMatrix.needsUpdate = true; }
     frameMatch(dt, gdt) {
       const M = this.match, b = M.ball, P = M.pen;
       this.slow = Math.max(0, this.slow - dt);
@@ -124,10 +135,16 @@
         if (p.act) p.act.flip = p.team ? 1 : -1;
         m.pose(gdt, Math.hypot(p.vx, p.vz), p.act, this.time);
         m.root.visible = !P || p === P.shooter || p === P.keeper || Math.abs(p.z) < 3;
+        this.blob(i, p.x, p.z, m.root.visible ? p.y : 9);
       });
       const B = this.ball, dx = b.x - B.position.x, dz = b.z - B.position.z;
       B.position.set(b.x, b.y + 0.04, b.z);
+      this.blob(14, b.x, b.z, Math.min(2.4, b.y), 0.5); this.blob(15, 0, 0, 9);
       const dist = Math.hypot(dx, dz);
+      // Lichtschweif hinter schnellen Bällen
+      if (dist > 3) this.tail = []; else if (gdt > 0.0005 && !b.owner && dist / gdt > 10) this.tail.push([b.x, b.y + 0.04, b.z]); else this.tail.shift();
+      if (this.tail.length > 16) this.tail.shift();
+      this.tailC = b.path && b.path.kind === 'shot' ? '255,122,48' : '255,255,255';
       if (dist > 0.001 && dist < 3) B.rotateOnWorldAxis(this.v.set(dz / dist, 0, -dx / dist), dist / 0.24);
       // Markierungen
       const own = b.owner && b.owner.team === 0 ? b.owner : null, can = M.canDraw();
@@ -163,12 +180,14 @@
         lx = cx * lerp(1, 0.55, near); lz = bz - (tall ? 5 : 5.2) - near * (tall ? 4 : 3); ly = 0;
         if (M.phase === 'goal' && M.goalBy && M.phaseT < 3) { const g = M.goalBy; px = g.x * 0.72; py = 3.4; pz = g.z + 8.5; lx = g.x; ly = 1.4; lz = g.z; k = 3; }
       }
+      // Zum Anpfiff schwebt die Kamera aus dem Stadionrund herein
+      if (this.intro > 0) { if (!this.camInit) { this.pos.set(-17, 9, 27); this.look.set(4, 3, -14); this.camInit = true; } this.intro -= dt; k = M.canDraw() ? 7 : lerp(5, 1.4, Math.max(0, this.intro) / 1.7); }
       const f = this.camInit ? 1 - Math.exp(-dt * k) : 1; this.camInit = true;
       this.pos.lerp(e.set(px, py, pz), f); this.look.lerp(e.set(lx, ly, lz), f);
       this.shake = Math.max(0, this.shake - dt * 1.6);
       this.cam.position.copy(this.pos); if (this.shake) { this.cam.position.x += Math.sin(this.time * 70) * this.shake * 0.25; this.cam.position.y += Math.cos(this.time * 61) * this.shake * 0.2; }
       this.cam.lookAt(this.look);
-      this.sun.target.position.set(this.look.x, 0, this.look.z + 3); this.sun.position.set(this.look.x - 16, 30, this.look.z + 17);
+      this.sun.target.position.set(this.look.x, 0, this.look.z + 3); this.sun.position.set(this.look.x - 21, 24, this.look.z + 17);
     }
 
     // ---------- Fingerstrich ----------
@@ -257,6 +276,7 @@
     }
     drawInk(dt, can) {
       const g = this.g, d = this.draw, b = this.match.ball; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.clearRect(0, 0, this.w, this.h);
+      for (let i = 1; i < this.tail.length; i++) { const p = this.project(...this.tail[i - 1]), q = this.project(...this.tail[i]), k = i / this.tail.length, r = Math.abs(this.project(this.tail[i][0] + 0.2, this.tail[i][1], this.tail[i][2]).x - q.x); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.lineCap = 'round'; g.lineWidth = Math.max(1, r * 2 * k); g.strokeStyle = `rgba(${this.tailC},${(k * 0.5).toFixed(2)})`; g.stroke(); }
       this.trail = this.trail.filter((t) => (t.a -= dt * 2.2) > 0); this.trail.forEach((t) => this.chalk(t.pts, t.c, t.a, 6));
       if (d && (can || (this.match.pen && this.match.pen.turn === 1))) {
         const P = this.match.pen, s = d.spec;

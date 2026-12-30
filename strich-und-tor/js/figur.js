@@ -268,8 +268,8 @@
         const g = new T.Group(); g.position.set(s * 0.212, 0.452, 0);
         const fore = new T.Group(); fore.position.y = -0.225;
         g.add(mesh([
-          ...open(long ? [[0.001, 0.058], [0.04, 0.05], [0.066, 0.02], [0.07, -0.03], [0.06, -0.12], [0.054, -0.235]] : [[0.001, 0.058], [0.04, 0.05], [0.068, 0.02], [0.077, -0.04], [0.081, -0.1], [0.083, -0.162]], sleeve, 18),
-          ...(long ? [] : [part(tor(0.0815, 0.0085, 6, 20), trim, { p: [0, -0.158, 0], r: [Math.PI / 2, 0, 0] }), part(lathe([[0.043, -0.24], [0.047, -0.19], [0.05, -0.13], [0.045, -0.06]], 14), skin)]),
+          ...open(long ? [[0.001, 0.058], [0.04, 0.05], [0.066, 0.02], [0.07, -0.03], [0.06, -0.12], [0.054, -0.235]] : [[0.001, 0.058], [0.04, 0.05], [0.068, 0.02], [0.075, -0.04], [0.0755, -0.1], [0.073, -0.162]], sleeve, 18),
+          ...(long ? [] : [part(tor(0.0718, 0.0085, 6, 20), trim, { p: [0, -0.158, 0], r: [Math.PI / 2, 0, 0] }), part(lathe([[0.043, -0.24], [0.047, -0.19], [0.05, -0.13], [0.045, -0.06]], 14), skin)]),
           part(sph(0.043, 12, 9), long ? sleeve : skin, { p: [0, -0.225, 0] }),
         ]));
         fore.add(mesh([part(lathe([[0.026, -0.195], [0.03, -0.17], [0.041, -0.08], [0.044, -0.03], [0.042, 0]], 14), long ? sleeve : skin), ...handParts(s, skin, long ? '#f4f7f5' : null)]));
@@ -323,6 +323,7 @@
       leg(lL, s, -1); leg(lR, -s, 1);
       const arm = (a, q, d) => { a.g.rotation.set(q * 0.95 * run - 0.04 * still, 0, d * (0.17 + 0.08 * run + br * 0.015 * still)); a.fore.rotation.set(-0.3 - 1.15 * run, 0, 0); };
       arm(aL, s, -1); arm(aR, -s, 1);
+      if (this.hold) { aR.g.rotation.set(0.05, 0, 1.0); aR.fore.rotation.set(-0.12, 0, -0.3); aL.g.rotation.set(0.28, 0, -0.72); aL.fore.rotation.set(-0.15, 0, 1.5); lL.g.rotation.z = -0.1; lR.g.rotation.set(-0.16, 0.25, 0.12); lR.shin.rotation.x = 0.2; U.rotation.z += 0.025; }
       if (!act) return;
       const u = Math.min(1, act.t / act.dur);
       if (act.type === 'kick') {
@@ -344,7 +345,7 @@
         aL.g.rotation.set(-0.35, 0, -2.75 * e); aR.g.rotation.set(-0.35, 0, 2.75 * e); aL.fore.rotation.x = aR.fore.rotation.x = -0.1;
         lL.shin.rotation.x = 0.6 * e; lR.shin.rotation.x = 0.25 * e; lL.g.rotation.x = -0.3 * e;
       } else if (act.type === 'wave') {
-        const k = Math.min(1, u * 6, (1 - u) * 6); aR.g.rotation.set(0, 0, 0.17 + 2.35 * k); aR.fore.rotation.set(-0.3 * (1 - k), 0, (0.35 + Math.sin(t * 9) * 0.35) * k); this.head.rotation.z = -0.08 * k; if (k > 0.8) this.face.mood('happy');
+        const k = Math.min(1, u * 6, (1 - u) * 6); aL.g.rotation.set(0, 0, -0.72 - 1.75 * k); aL.fore.rotation.set(-0.3 * (1 - k), 0, 1.5 * (1 - k) - (0.35 + Math.sin(t * 9) * 0.35) * k); this.head.rotation.z = 0.08 * k; if (k > 0.8) this.face.mood('happy');
       }
     }
   }

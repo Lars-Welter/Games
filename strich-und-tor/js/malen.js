@@ -167,26 +167,52 @@
   };
 
   // ---------- Rasen mit Linien ----------
-  SUT.pitchCanvas = function () {
-    const { W, L } = SUT.FIELD, mx = 8, mz = 8, s = 20, w = (W + mx) * 2 * s, h = (L + mz) * 2 * s, c = cv(w, h), g = c.getContext('2d');
-    g.fillStyle = '#2c8f3c'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 20; i++) { g.fillStyle = i % 2 ? '#37a146' : '#2d913d'; g.fillRect(0, (i * h) / 20, w, h / 20 + 1); }
-    const r = SUT.prng(4);
-    for (let i = 0; i < 26000; i++) { g.fillStyle = r() < 0.5 ? 'rgba(10,60,20,.10)' : 'rgba(210,255,150,.08)'; g.fillRect(r() * w, r() * h, 2, 5); }
-    const X = (x) => (x + W + mx) * s, Z = (z) => (z + L + mz) * s;
-    g.strokeStyle = '#f6fbf2'; g.lineWidth = 3.2; g.lineJoin = 'round';
+  // Der Rasen wird einmal gemalt, danach kommt nur noch der Rand in Vereinsfarbe dazu
+  const LAWN = {};
+  SUT.pitchCanvas = function (color, big) {
+    const { W, L } = SUT.FIELD, s = big ? 30 : 22, base = (LAWN[s] = LAWN[s] || lawn(s)), c = cv(base.width, base.height), g = c.getContext('2d');
+    g.drawImage(base, 0, 0); g.strokeStyle = color || '#ff4a1c'; g.globalAlpha = 0.8; g.lineWidth = 0.34 * s; g.strokeRect(5.9 * s, 5.9 * s, (W + 2.1) * 2 * s, (L + 2.1) * 2 * s);
+    return c;
+  };
+  function lawn(s) {
+    const { W, L } = SUT.FIELD, mx = 8, mz = 8, w = (W + mx) * 2 * s, h = (L + mz) * 2 * s, c = cv(w, h), g = c.getContext('2d');
+    const X = (x) => (x + W + mx) * s, Z = (z) => (z + L + mz) * s, r = SUT.prng(4);
+    g.fillStyle = '#1f7a35'; g.fillRect(0, 0, w, h);
+    // Mähmuster: Bahnen quer und längs ergeben ein Karo
+    const nz = 16, nx = 10, x0 = X(-W - 1.6), y0 = Z(-L - 1.6), pw = (W + 1.6) * 2 * s, ph = (L + 1.6) * 2 * s;
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { g.fillStyle = [['#2f9a40', '#37a548'], ['#3eae4c', '#48b955']][j % 2][i % 2]; g.fillRect(x0 + (i * pw) / nx, y0 + (j * ph) / nz, pw / nx + 1, ph / nz + 1); }
+    // Halme und hellere, dunklere Flecken
+    for (let i = 0; i < 90; i++) { const x = r() * w, y = r() * h, q = (2 + r() * 5) * s, l = g.createRadialGradient(x, y, 0, x, y, q); l.addColorStop(0, r() < 0.5 ? 'rgba(214,240,110,.10)' : 'rgba(4,60,40,.10)'); l.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = l; g.fillRect(x - q, y - q, q * 2, q * 2); }
+    for (let i = 0; i < 42000; i++) { g.fillStyle = r() < 0.5 ? 'rgba(6,62,24,.13)' : 'rgba(222,255,150,.10)'; g.fillRect(r() * w, r() * h, 1.6, 3 + r() * 5); }
+    // zu den Banden hin dunkler
+    const e = 5 * s; for (const [gx0, gy0, gx1, gy1, a0, a1, a2, a3] of [[0, 0, e, 0, 0, 0, e, h], [w, 0, w - e, 0, w - e, 0, e, h], [0, 0, 0, e, 0, 0, w, e], [0, h, 0, h - e, 0, h - e, w, e]]) { const l = g.createLinearGradient(gx0, gy0, gx1, gy1); l.addColorStop(0, 'rgba(3,38,30,.62)'); l.addColorStop(1, 'rgba(3,38,30,0)'); g.fillStyle = l; g.fillRect(a0, a1, a2, a3); }
+    g.strokeStyle = g.fillStyle = '#fbfff4'; g.lineWidth = 0.15 * s; g.lineJoin = 'round';
     g.strokeRect(X(-W), Z(-L), W * 2 * s, L * 2 * s);
     g.beginPath(); g.moveTo(X(-W), Z(0)); g.lineTo(X(W), Z(0)); g.stroke();
     g.beginPath(); g.arc(X(0), Z(0), 6.5 * s, 0, 7); g.stroke();
-    g.fillStyle = '#f6fbf2'; g.beginPath(); g.arc(X(0), Z(0), 5, 0, 7); g.fill();
+    g.beginPath(); g.arc(X(0), Z(0), 0.24 * s, 0, 7); g.fill();
     for (const d of [-1, 1]) {
       const y = Z(d * L);
       g.strokeRect(X(-11), d < 0 ? y : y - 12 * s, 22 * s, 12 * s);
       g.strokeRect(X(-6.5), d < 0 ? y : y - 4.5 * s, 13 * s, 4.5 * s);
-      g.beginPath(); g.arc(X(0), Z(d * (L - 11)), 5, 0, 7); g.fill();
+      g.beginPath(); g.arc(X(0), Z(d * (L - 11)), 0.24 * s, 0, 7); g.fill();
       g.beginPath(); g.arc(X(0), Z(d * (L - 11)), 5.2 * s, d < 0 ? 0.2 : Math.PI + 0.2, d < 0 ? Math.PI - 0.2 : Math.PI * 2 - 0.2); g.stroke();
       for (const e of [-1, 1]) { g.beginPath(); const a0 = d < 0 ? (e < 0 ? 0 : Math.PI / 2) : e < 0 ? -Math.PI / 2 : Math.PI; g.arc(X(e * W), y, 1.1 * s, a0, a0 + Math.PI / 2); g.stroke(); }
     }
+    return c;
+  }
+  // Abendhimmel als Rundbild: Verlauf, Wolken mit warmem Rand, Hügel am Horizont
+  SUT.skyCanvas = function () {
+    const w = 2048, h = 512, c = cv(w, h), g = c.getContext('2d'), r = SUT.prng(21), l = g.createLinearGradient(0, 0, 0, h);
+    for (const [p, q] of [[0, '#1f62b8'], [0.36, '#4d9fdd'], [0.62, '#a5d3e6'], [0.8, '#ffe0ae'], [0.93, '#ffbe82'], [1, '#ff9f6b']]) l.addColorStop(p, q);
+    g.fillStyle = l; g.fillRect(0, 0, w, h);
+    const cloud = (x, y, k, a) => {
+      const puffs = Array.from({ length: 9 }, (_, i) => [x + (i - 4) * 23 * k + (r() - 0.5) * 12 * k, y - Math.sin(((i + 0.6) / 9.2) * Math.PI) * 26 * k * (0.7 + r() * 0.6), (13 + Math.sin(((i + 0.5) / 9) * Math.PI) * 19) * k]);
+      for (const [dy, col, m] of [[7, '#f0a98c', 1], [0, '#ffe9d2', 1], [-5, '#fffaf0', 0.8]]) { g.globalAlpha = a; g.fillStyle = col; g.save(); g.beginPath(); g.rect(x - 200 * k, y - 120 * k, 400 * k, 126 * k); g.clip(); g.beginPath(); for (const [px, py, pr] of puffs) { g.moveTo(px + pr * m, py + dy * k); g.arc(px, py + dy * k, pr * m, 0, 7); } g.fill(); g.restore(); }
+      g.globalAlpha = 1;
+    };
+    for (let i = 0; i < 15; i++) { const k = 0.35 + r() * 0.75; for (const o of [-w, 0, w]) { const q = r; cloud((i / 15) * w + o + (i % 3) * 30, 190 + ((i * 97) % 150), k * (1 + (i % 2) * 0.35), 0.92); r.x = q; } }
+    for (const [col, y, a, f] of [['#e79a78', 452, 20, 3], ['#8d8f86', 470, 15, 5], ['#3f7a5a', 488, 10, 9]]) { g.fillStyle = col; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w; x += 8) { const t = (x / w) * Math.PI * 2; g.lineTo(x, y - a * Math.sin(t * f) - a * 0.6 * Math.sin(t * (f * 2 + 1) + 1) - (f === 9 ? Math.abs(Math.sin(t * 60)) * 5 : 0)); } g.lineTo(w, h); g.fill(); }
     return c;
   };
   SUT.boardCanvas = function (texts, cols) {

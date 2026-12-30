@@ -23,8 +23,8 @@ Fußballspiel für Tablet, Handy und Computer: sieben gegen sieben. Die Spieler 
 |---|---|
 | `js/daten.js` | Mannschaften, Frisuren mit Preisen, Bälle, Spielstand, Turnier |
 | `js/spiel.js` | Spiellogik ohne Grafik (Laufwege, Schüsse, Torwart, Standards, Elfmeter) |
-| `js/malen.js` | Wappen, Trikots, Bälle, Rasen |
-| `js/modell.js` | Hilfen zum Bauen, Ball, Tore, Stadion |
+| `js/malen.js` | Wappen, Trikots, Bälle, Rasen, Abendhimmel |
+| `js/modell.js` | Hilfen zum Bauen, Ball, Tore, Stadion mit Fans, Fahnen und Flutlicht |
 | `js/figur.js` | 3D-Spieler: Gesichter, Frisuren, Kleidung, Bewegungen |
 | `js/ansicht.js` | Kamera und Fingerstrich |
 | `js/ton.js` | im Browser erzeugte Töne |

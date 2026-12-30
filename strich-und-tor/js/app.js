@@ -75,19 +75,21 @@
   const data = (o) => esc(JSON.stringify(o));
   const top = (title) => `<div class="top"><button class="icon" data-go="home" aria-label="Zurück">${I.back}</button><h2>${title}</h2>${coins()}</div>`;
   const stageRect = () => { const s = $('.stage', ui); return s ? s.getBoundingClientRect() : { left: 0, top: 0, width: view.w, height: view.h }; };
-  function room(head) {
+  function room(head, showBall) {
     const i = sel.player;
-    view.showroom({ player: SUT.mySquad(save)[i], team: me(), keeper: i === 0 || i === 7, ball: save.ball, head, stage: stageRect });
+    view.showroom({ player: SUT.mySquad(save)[i], team: me(), keeper: i === 0 || i === 7, ball: save.ball, head, showBall, stage: stageRect });
   }
 
   // ---------- Bildschirme ----------
   const S = {
     home() {
+      const star = save.players[6];
       ui.innerHTML = `<div class="home"><header><span class="club">${crest(me())}<span>${esc(me().name)}</span></span><button class="icon" data-act="sound" aria-label="Ton ein oder aus">${save.sound ? I.on : I.off}</button>${coins()}</header>
-        <div class="logo"><h1>Strich<br>und Tor</h1><svg viewBox="0 0 400 46" fill="none" aria-hidden="true"><path d="M4 34C90 6 214 2 372 20" stroke="#0b3a22" stroke-width="13" stroke-linecap="round" opacity=".55"/><path d="M4 32C90 4 214 0 372 18" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M362 2l32 19-36 13z" fill="#ff4a1c"/></svg></div>
+        <div class="logo"><h1 aria-label="Strich und Tor"><span>Strich</span><span>und T<canvas class="o" width="160" height="160" data-ball="${save.ball}"></canvas>r</span></h1><svg viewBox="0 0 400 46" fill="none" aria-hidden="true"><path d="M4 34C90 6 214 2 372 20" stroke="#0b3a22" stroke-width="15" stroke-linecap="round" opacity=".5"/><path class="zug" pathLength="1" d="M4 32C90 4 214 0 372 18" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path class="spitze" d="M358-2l40 21-46 17z" fill="#ff4a1c" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></div>
         <div class="stage"></div>
-        <nav class="menu"><button class="btn hot big" data-go="freund">Freundschafts&shy;spiel</button><button class="btn hot big" data-go="turnier">Turnier</button>
-        <button class="btn" data-go="spieler">Frisuren</button><button class="btn" data-go="verein">Wappen & Trikot</button><button class="btn" data-go="baelle">Fußbälle</button>${hubLink()}</nav></div>`;
+        <nav class="menu"><button class="karte spiel" data-go="freund"><span class="bild">${crest(me(), 150)}${crest(SUT.teamById(sel.opp), 150)}</span><b>Freundschafts&shy;spiel</b><small>Gegner selbst wählen</small></button>
+        <button class="karte pokal" data-go="turnier"><span class="bild">${trophy()}</span><b>Turnier</b><small>${save.cup && save.cup.state === 'running' ? `${SUT.ROUNDS[save.cup.round]} wartet` : '16 Mannschaften'}</small></button>
+        <button class="kachel" data-go="spieler"><img alt="" src="${view.thumb(star.hair, star.hairColor, star.skin)}">Frisuren</button><button class="kachel" data-go="verein"><canvas class="pic" width="124" height="124" data-kit="${data(me().kit)}"></canvas>Wappen & Trikot</button><button class="kachel" data-go="baelle"><canvas class="pic" width="124" height="124" data-ball="${save.ball}"></canvas>Fußbälle</button>${hubLink()}</nav></div>`;
       sel.player = 6; room(false);
     },
     verein() {
@@ -115,7 +117,7 @@
       const old = $('.scrolly', ui), y = old && screenName === 'spieler' ? old.scrollTop : 0, sx = $('.squad', ui) && screenName === 'spieler' ? $('.squad', ui).scrollLeft : 0;
       const btn = on ? '<button class="btn" disabled>Wird getragen</button>' : owned ? '<button class="btn hot" data-act="tragen">Frisur tragen</button>' : save.coins >= h.price ? `<button class="btn hot" data-act="kaufen">Kaufen für ${COIN}${num(h.price)}</button>` : `<button class="btn" disabled>Dir fehlen ${num(h.price - save.coins)} Münzen</button>`;
       ui.innerHTML = `<div class="screen">${top('Frisuren')}<div class="stage"></div><div class="panel"><div class="squad">${save.players.map((q, i) => `<button class="pick ${i === sel.player ? 'on' : ''}" data-player="${i}" aria-pressed="${i === sel.player}"><img alt="" src="${view.thumb(q.hair, q.hairColor, q.skin)}">${esc(q.name)}</button>`).join('')}</div>
-        <div class="scrolly"><h3>Frisur für ${esc(p.name)}</h3><div class="grid hairs">${SUT.HAIR.map((x) => { const o = save.owned.includes(x.id); return `<button class="pick ${x.id === try_ ? 'on' : ''} ${!o && save.coins < x.price ? 'poor' : ''}" data-hair="${x.id}" aria-pressed="${x.id === try_}"><img alt="" src="${view.thumb(x.id, p.hairColor, p.skin)}">${x.name}<span class="price ${o ? 'own' : ''}">${o ? 'Gehört dir' : COIN + num(x.price)}</span></button>`; }).join('')}</div>
+        <div class="scrolly"><h3>Frisur für ${esc(p.name)}</h3><div class="grid hairs">${SUT.HAIR.map((x) => { const o = save.owned.includes(x.id); return `<button class="pick rang${x.price >= 40000 ? 3 : x.price >= 10000 ? 2 : x.price >= 2000 ? 1 : 0} ${x.id === try_ ? 'on' : ''} ${!o && save.coins < x.price ? 'poor' : ''}" data-hair="${x.id}" aria-pressed="${x.id === try_}"><img alt="" src="${view.thumb(x.id, p.hairColor, p.skin)}">${x.name}<span class="price ${o ? 'own' : ''}">${o ? 'Gehört dir' : COIN + num(x.price)}</span></button>`; }).join('')}</div>
         <h3>Haarfarbe</h3><div class="sw">${SUT.HAIR_COLORS.map((x) => `<button data-hc="${x}" class="${x === p.hairColor ? 'on' : ''}" style="--c:${x}" aria-label="Haarfarbe ${x}"></button>`).join('')}</div><h3>Hautfarbe</h3><div class="sw">${SUT.SKINS.map((x) => `<button data-skin="${x}" class="${x === p.skin ? 'on' : ''}" style="--c:${x}" aria-label="Hautfarbe ${x}"></button>`).join('')}</div>
         <h3>Name</h3><input type="text" id="pname" aria-label="Name des Spielers" maxlength="12" value="${esc(p.name)}" autocomplete="off"><p class="sub" style="margin-top:8px">${SUT.ROLES[sel.player]}, Nummer ${SUT.NUMBERS[sel.player]}${sel.player > 6 ? ', sitzt auf der Bank' : ''}. Gekaufte Frisuren kannst du allen Spielern geben.</p></div><div class="foot">${btn}</div></div></div>`;
       $('.scrolly', ui).scrollTop = y; $('.squad', ui).scrollLeft = sx;
@@ -125,11 +127,11 @@
     },
     baelle() {
       ui.innerHTML = `<div class="screen">${top('Fußbälle')}<div class="stage"></div><div class="panel"><div class="scrolly">${balls()}</div><div class="foot"><button class="btn hot" data-go="home">Fertig</button></div></div></div>`;
-      sel.player = 6; room(false);
+      sel.player = 6; room(false, true);
     },
     freund() {
       const old = $('.scrolly', ui), y = old && screenName === 'freund' ? old.scrollTop : 0;
-      ui.innerHTML = `<div class="screen wide">${top('Freundschafts&shy;spiel')}<div class="panel"><div class="scrolly"><h3>Wähle deinen Gegner</h3><div class="teams">${SUT.TEAMS.map((t) => `<button class="team ${t.id === sel.opp ? 'on' : ''}" data-opp="${t.id}" aria-pressed="${t.id === sel.opp}">${crest(t, 100)}<span>${esc(t.name)}${stars(t.strength)}</span><canvas class="pic j" width="84" height="84" data-kit="${data(t.kit)}"></canvas></button>`).join('')}</div><h3>Wähle den Ball</h3>${balls()}</div><div class="foot"><button class="btn hot" data-act="anpfiff">Anpfiff gegen ${esc(SUT.teamById(sel.opp).name)}</button></div></div></div>`;
+      ui.innerHTML = `<div class="screen wide">${top('Freundschafts&shy;spiel')}<div class="panel"><div class="scrolly"><h3>Wähle deinen Gegner</h3><div class="teams">${SUT.TEAMS.map((t) => `<button class="team ${t.id === sel.opp ? 'on' : ''}" style="--c:${t.kit.c1}" data-opp="${t.id}" aria-pressed="${t.id === sel.opp}">${crest(t, 100)}<span>${esc(t.name)}${stars(t.strength)}</span><canvas class="pic j" width="84" height="84" data-kit="${data(t.kit)}"></canvas></button>`).join('')}</div><h3>Wähle den Ball</h3>${balls()}</div><div class="foot"><button class="btn hot" data-act="anpfiff">Anpfiff gegen ${esc(SUT.teamById(sel.opp).name)}</button></div></div></div>`;
       $('.scrolly', ui).scrollTop = y;
       sel.player = 6; room(false);
     },
@@ -141,7 +143,7 @@
         foot = '<button class="btn hot" data-act="neucup">Turnier starten</button>';
       } else if (c.state === 'running') {
         const o = SUT.teamById(SUT.cupOpponent(c));
-        head = `<h3>${SUT.ROUNDS[c.round]}</h3><div class="vs"><div>${crest(me(), 200)}${esc(me().name)}</div><b>gegen</b><div>${crest(o, 200)}${esc(o.name)}${stars(o.strength)}</div></div>`;
+        head = `<h3>${SUT.ROUNDS[c.round]}</h3><div class="vs" style="${vsCol(me(), o)}"><div>${crest(me(), 200)}${esc(me().name)}</div><b>gegen</b><div>${crest(o, 200)}${esc(o.name)}${stars(o.strength)}</div></div>`;
         foot = `<button class="btn hot" data-act="cupspiel">${SUT.ROUNDS[c.round]} spielen</button>`;
       } else {
         const won = c.state === 'won';
@@ -152,6 +154,7 @@
       sel.player = 6; room(false);
     },
   };
+  const vsCol = (a, b) => [a, b].map((t, i) => { const c = SUT.lum(t.kit.c1) > 0.82 && SUT.lum(t.kit.c2) < 0.82 ? t.kit.c2 : t.kit.c1; return `--c${i + 1}:${SUT.mix(c, '#082418', 0.06 + Math.max(0, SUT.lum(c) - 0.25) * 0.75)}`; }).join(';');
   const balls = () => `<div class="grid">${SUT.BALLS.map((b) => `<button class="pick ${b.id === save.ball ? 'on' : ''}" data-ballpick="${b.id}" aria-pressed="${b.id === save.ball}"><canvas class="pic" width="124" height="124" data-ball="${b.id}"></canvas>${b.name}</button>`).join('')}</div>`;
   const trophy = () => `<svg class="cupsvg" viewBox="0 0 120 130" aria-hidden="true"><path d="M28 22H8c0 26 10 40 30 42M92 22h20c0 26-10 40-30 42" fill="none" stroke="#c98a00" stroke-width="8" stroke-linecap="round"/><path d="M26 10h68c0 44-8 68-34 72C34 78 26 54 26 10z" fill="#ffc21a"/><path d="M26 10h20c0 40 2 62 14 72C34 78 26 54 26 10z" fill="#ffe07a"/><path d="M53 80h14l4 22H49z" fill="#c98a00"/><rect x="34" y="100" width="52" height="20" rx="4" fill="#0b3a22"/><path d="M60 26l5.5 11.5 12.500 1.700-9.100 8.800 2.200 12.500L60 54.500l-11.100 6 2.200-12.500-9.100-8.800 12.500-1.700z" fill="#fff"/></svg>`;
   function bracket(c) {
@@ -235,7 +238,7 @@
     const m = new SUT.Match({ squads: [SUT.mySquad(save), SUT.opponentSquad(opp)], strength: [3, opp.strength], cup });
     game = { m, opp, cup, scorers: [], msgT: 0, hintKey: '', drawn: 0, scored: 0 };
     ui.hidden = true; ui.innerHTML = ''; dlg.hidden = true; hud.hidden = false; view.paused = false;
-    hud.innerHTML = `<div class="score">${crest(me(), 72)}<span id="hs">0:0</span>${crest(opp, 72)}<time id="ht">1.</time></div><span class="coins hudcoins" id="hc" hidden></span><div class="hr"><button class="icon" data-act="pause" aria-label="Pause">${I.pause}</button></div><button class="btn subbtn" data-act="wechsel" id="hsub">Auswechseln <em id="hsn">5</em></button><div class="pens" id="hp" hidden></div><div class="msg" id="hm" hidden aria-live="polite"></div><div class="hint" id="hh" hidden></div>`;
+    hud.innerHTML = `<div class="score"><span class="tm" style="--c:${mine.kit.c1}">${crest(me(), 72)}${esc(me().short)}</span><span id="hs">0:0</span><span class="tm" style="--c:${opp.kit.c1}">${esc(opp.short)}${crest(opp, 72)}</span><time id="ht">1.</time></div><span class="coins hudcoins" id="hc" hidden></span><div class="hr"><button class="icon" data-act="pause" aria-label="Pause">${I.pause}</button></div><button class="btn subbtn" data-act="wechsel" id="hsub">${I.swap}<span>Auswechseln</span><em id="hsn">5</em></button><div class="pens" id="hp" hidden></div><div class="msg" id="hm" hidden aria-live="polite"></div><div class="hint" id="hh" hidden></div>`;
     paint(hud);
     view.startMatch(m, [mine, opp], save.ball);
     view.onStroke = () => { if (game && game.msgT > 0 && !$('#hm').hidden) { game.msgT = 0; $('#hm').hidden = true; } };
@@ -243,9 +246,9 @@
     SUT.sound.set(save.sound); SUT.sound.crowd(0.1);
     msg(cup ? SUT.ROUNDS[save.cup.round] : 'Anpfiff', `${mine.name} gegen ${opp.name}`, 1.8);
   }
-  function msg(t, small, sec = 1.4) {
+  function msg(t, small, sec = 1.4, band = '') {
     const e = $('#hm'); if (!e) return;
-    e.hidden = true; void e.offsetWidth; e.innerHTML = esc(t) + (small ? `<small>${esc(small)}</small>` : ''); e.hidden = false; game.msgT = sec;
+    e.hidden = true; void e.offsetWidth; e.classList.toggle('band', !!band); e.style.setProperty('--c', band || '#0b3a22'); e.innerHTML = esc(t) + (small ? `<small>${esc(small)}</small>` : ''); e.hidden = false; game.msgT = sec;
   }
   function events() {
     const { m, opp } = game, FX = SUT.sound;
@@ -255,12 +258,12 @@
       if (e.type === 'chance') view.slow = 0.75;
       if (e.type === 'ring') { save.coins += e.value; save.stats.targets++; store(); game.ring = e; FX.play('coin'); }
       if (e.type === 'goal') {
-        FX.play('goal'); if (view.stadium) view.stadium.cheer = e.team === 0 ? 1.4 : 0.4; view.shake = 0.5;
+        FX.play('goal'); if (view.stadium) view.stadium.cheer = e.team === 0 ? 1.4 : 0.4; view.shake = 0.5; if (view.stadium) view.stadium.goals[e.team].hit = 1;
         const who = e.name || (e.team ? opp.name : me().name);
         game.scorers.push({ ...e, name: e.name || 'Eigentor' });
         if (e.team === 0) { save.stats.goals++; store(); view.party([me().kit.c1, me().kit.c2, '#ffd23c', '#ffffff']); }
         const r = e.team === 0 && game.ring; game.ring = null;
-        msg('Tor!', r ? `${who} trifft das Ziel: +${r.value} Münzen` : `${who}, ${e.minute}. Minute`, 2.8);
+        msg('Tor!', r ? `${who} trifft das Ziel: +${r.value} Münzen` : `${who}, ${e.minute}. Minute`, 2.8, SUT.mix((e.team ? opp : me()).kit.c1, '#082418', 0.18 + SUT.lum((e.team ? opp : me()).kit.c1) * 0.45));
       }
       if (e.type === 'save') { FX.play('save'); msg('Gehalten!', '', 0.9); }
       if (e.type === 'post') { FX.play('post'); view.shake = 0.35; msg('Pfosten!', '', 1); }
@@ -346,7 +349,7 @@
     const g0 = game;
     setTimeout(() => {
       if (game !== g0) return;
-      box(title, `${extra}<div class="vs"><div>${crest(me(), 160)}${esc(me().name)}</div><div class="final">${m.score.join(':')}</div><div>${crest(opp, 160)}${esc(opp.name)}</div></div>${pens ? `<p style="text-align:center">${pens.join(':')} im Elfmeterschießen</p>` : ''}${goals ? `<p class="sub" style="text-align:center">${goals}</p>` : ''}<div class="sum"><div><span>Sieg</span><b>${COIN}${num(win)}</b></div><div><span>${m.targetsHit} ${m.targetsHit === 1 ? 'Ziel' : 'Ziele'} im Tor getroffen</span><b>${COIN}${num(m.coins)}</b></div><div class="tot"><span>Deine Münzen</span><b>${COIN}${num(save.coins)}</b></div></div>`, cup ? '<button class="btn hot" data-act="ende">Weiter zum Turnier</button>' : '<button class="btn" data-act="ende">Zum Menü</button><button class="btn hot" data-act="nochmal">Noch ein Spiel</button>');
+      box(title, `${extra}<div class="vs" style="${vsCol(me(), opp)}"><div>${crest(me(), 160)}${esc(me().name)}</div><div class="final">${m.score.join(':')}</div><div>${crest(opp, 160)}${esc(opp.name)}</div></div>${pens ? `<p style="text-align:center">${pens.join(':')} im Elfmeterschießen</p>` : ''}${goals ? `<p class="sub" style="text-align:center">${goals}</p>` : ''}<div class="sum"><div><span>Sieg</span><b>${COIN}${num(win)}</b></div><div><span>${m.targetsHit} ${m.targetsHit === 1 ? 'Ziel' : 'Ziele'} im Tor getroffen</span><b>${COIN}${num(m.coins)}</b></div><div class="tot"><span>Deine Münzen</span><b>${COIN}${num(save.coins)}</b></div></div>`, cup ? '<button class="btn hot" data-act="ende">Weiter zum Turnier</button>' : '<button class="btn" data-act="ende">Zum Menü</button><button class="btn hot" data-act="nochmal">Noch ein Spiel</button>');
     }, 1300);
   }
 
