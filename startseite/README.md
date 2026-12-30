@@ -4,8 +4,8 @@ Eine schlichte Liste, getrennt nach Spielen und Programmen. Eine Rubrik ohne Ein
 
 ```
 index.html, projekte.js, bilder/, icon.png             die Auswahl
-spiele/blue-world/                                     Blue World
-spiele/strich-und-tor/                                 Strich und Tor, liegt im Repository Games
+spiele/blue-world/                                     Blue World, hier im Repository unter blue-world/
+spiele/strich-und-tor/                                 Strich und Tor, hier im Repository unter strich-und-tor/
 spiele/<name>/                                         weitere Spiele
 programme/<name>/                                      Programme
 ```
