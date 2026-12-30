@@ -233,12 +233,27 @@
     return { ...k, shorts: k.c2 === '#ffffff' ? k.c1 : k.c2, socks: k.c1 };
   };
   const BOOTS = [['#f6f7f5', '#ff4a1c'], ['#ff6a13', '#15181b'], ['#17b3b0', '#ffffff'], ['#ffe14a', '#15181b'], ['#20262b', '#8fd12b'], ['#e8478f', '#ffffff'], ['#2a62e8', '#ffc91f']];
+  const flat = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = Math.min(1, Math.max(0, (-p.getY(i) - 0.07) / 0.115)); p.setX(i, p.getX(i) * (1 - 0.36 * t)); p.setZ(i, p.getZ(i) * (1 + 0.12 * t)); } return g; };
+  // Hand in lockerer Haltung: flacher Handteller, Finger aus zwei Gliedern, die zum kleinen Finger hin stärker gekrümmt sind.
+  // s ist die Körperseite, die Handfläche zeigt nach innen, der Daumen nach vorn
   function handParts(s, skin, gl) {
-    const glove = gl && gl[0], c = glove || skin, k = glove ? 1.4 : 1, y = -0.2;
-    return [part(sph(0.034 * k, 11, 8), c, { p: [0, y - 0.018, 0.002], s: [0.62, 1.12, 1] }),
-      ...[0, 1, 2, 3].map((i) => part(cap(0.0098 * k, 0.03 * k, 2, 6), c, { p: [s * -0.005, y - 0.06 * k + Math.abs(i - 1.4) * 0.004, (i - 1.5) * 0.0165 * k], r: [0, 0, s * -0.3] })),
-      part(cap(0.0105 * k, 0.024 * k, 2, 6), c, { p: [s * -0.012, y - 0.018, 0.037 * k], r: [-0.65, 0, s * -0.25] }),
-      ...(glove ? [part(new T.CylinderGeometry(0.044, 0.04, 0.035, 12), gl[1], { p: [0, y + 0.03, 0] })] : [])];
+    const glove = gl && gl[0], c = glove || skin, k = glove ? 1.42 : 1.24, fat = glove ? 1.22 : 1, Y = -0.186, out = [];
+    const pale = glove ? gl[1] : SUT.mix(skin, '#fff1e6', 0.5), deep = glove ? c : SUT.mix(skin, '#a8482c', 0.12), up = V(0, 1, 0);
+    const bone = (a, b, r, color = c) => { const d = b.clone().sub(a), g = cap(r * k * fat, d.length(), 3, 7); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(up, d.clone().normalize())); out.push(part(g, color, { p: a.clone().add(b).multiplyScalar(0.5).toArray() })); };
+    // Handteller: am Gelenk schmal, an den Knöcheln breit
+    out.push(part(lathe([[0.001, -0.094], [0.019, -0.092], [0.031, -0.082], [0.0355, -0.064], [0.034, -0.04], [0.029, -0.016], [0.0245, 0.004], [0.0235, 0.02]], 14), c, { p: [0, Y, 0.001], s: [0.56 * k, k, 1.06 * k] }));
+    const dir = (curl, fan) => V(-s * Math.sin(curl) * Math.cos(fan), -Math.cos(curl) * Math.cos(fan), Math.sin(fan));
+    [[0.033, 0.0086], [0.0435, 0.0098], [0.047, 0.0102], [0.041, 0.01]].forEach(([l, r], i) => {
+      const t = 3 - i, fan = (i - 1.35) * 0.1, a = V(0, Y - (0.079 + [0, 0.006, 0.008, 0.004][i]) * k, (i - 1.5) * 0.0178 * k), b = a.clone().addScaledVector(dir(0.16 + t * 0.07, fan), l * 0.62 * k), e = b.clone().addScaledVector(dir(0.52 + t * 0.13, fan * 0.5), l * 0.5 * k);
+      bone(a, b, r); bone(b, e, r * 0.9);
+      if (!glove) { const n = dir(0.52 + t * 0.13 - Math.PI / 2, 0); out.push(part(sph(0.0062 * k, 6, 5), pale, { p: e.clone().addScaledVector(n, r * 0.62 * k).toArray(), s: [0.55, 1.15, 1] })); }
+    });
+    // Daumenballen und Daumen
+    out.push(part(sph(0.0185 * k * fat, 9, 7), deep, { p: [-s * 0.009 * k, Y - 0.036 * k, 0.021 * k], s: [0.8, 1.5, 0.95] }));
+    const a = V(-s * 0.009 * k, Y - 0.036 * k, 0.029 * k), b = V(-s * 0.016 * k, Y - 0.062 * k, 0.047 * k), e = V(-s * 0.022 * k, Y - 0.085 * k, 0.05 * k); bone(a, b, 0.0112); bone(b, e, 0.0102);
+    if (!glove) out.push(part(sph(0.0068 * k, 6, 5), pale, { p: [e.x + s * 0.001, e.y, e.z + 0.0066 * k], s: [1, 1.15, 0.5] }));
+    else out.push(part(new T.CylinderGeometry(0.045, 0.041, 0.042, 14), gl[1], { p: [0, Y + 0.016, 0] }), part(new T.TorusGeometry(0.0425, 0.005, 5, 14), c, { p: [0, Y - 0.004, 0], r: [Math.PI / 2, 0, 0] }), part(sph(0.02 * k, 14, 10), gl[1], { p: [s * 0.0172 * k, Y - 0.046 * k, 0], s: [0.36, 1.15, 0.95] }));
+    return out;
   }
 
   class PlayerModel {
@@ -272,7 +287,8 @@
           ...(long ? [] : [part(tor(0.0718, 0.0085, 6, 20), trim, { p: [0, -0.158, 0], r: [Math.PI / 2, 0, 0] }), part(lathe([[0.043, -0.24], [0.047, -0.19], [0.05, -0.13], [0.045, -0.06]], 14), skin)]),
           part(sph(0.043, 12, 9), long ? sleeve : skin, { p: [0, -0.225, 0] }),
         ]));
-        fore.add(mesh([part(lathe([[0.026, -0.195], [0.03, -0.17], [0.041, -0.08], [0.044, -0.03], [0.042, 0]], 14), long ? sleeve : skin), ...handParts(s, skin, long ? data.gloves || ['#f4f7f5', '#15181b'] : null)]));
+        // Unterarm: rund am Ellbogen, zum Handgelenk hin flach
+        fore.add(mesh([part(flat(lathe([[0.001, -0.2], [0.0265, -0.197], [0.0285, -0.17], [0.034, -0.125], [0.041, -0.075], [0.044, -0.03], [0.042, 0]], 14)), long ? sleeve : skin), ...handParts(s, skin, long ? data.gloves || ['#f4f7f5', '#15181b'] : null)]));
         g.add(fore); this.upper.add(g); return { g, fore };
       });
       // Beine
