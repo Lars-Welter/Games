@@ -158,6 +158,25 @@
       this.camera(dt);
       this.drawInk(dt, can);
     }
+    // Ecke: Kamera so drehen und zurücksetzen, dass Ball, Tor und Strafraum zusammen ins freie Bild passen
+    cornerCam(x, z, vf) {
+      const key = [Math.sign(x), Math.sign(z), this.w, this.h].join(); if (this.cc && this.cc.key === key) return this.cc;
+      const tall = this.w / this.h < 0.85, sx = Math.sign(x), sz = Math.sign(z), cam = new T.PerspectiveCamera(vf, this.w / this.h, 0.1, 300), v = new T.Vector3();
+      const pts = [[x + sx * 0.9, 0, z], [x, 1.9, z], [-GW, 0, sz * L], [GW, 0, sz * L], [-GW, GH, sz * L], [GW, GH, sz * L], [-6.5, 0, sz * (L - 6)], [6.5, 0, sz * (L - 6)], [-6.5, 0, sz * (L - 12)], [6.5, 0, sz * (L - 12)]];
+      const yaw = !tall ? 1.2 : sz > 0 ? 0.62 : 0.4, pitch = tall ? 0.7 : 0.5, dir = [-sx * Math.cos(yaw) * Math.cos(pitch), -Math.sin(pitch), -Math.sin(yaw) * Math.cos(pitch)];
+      // Freie Fläche ohne Spielstand oben und Knopf unten
+      const m = Math.min(28, this.w * 0.06), x0 = m, x1 = this.w - m, y0 = 74, y1 = this.h - (tall ? 92 : sz > 0 ? 84 : 24);
+      const look = new T.Vector3(x * 0.4, 0, z - sz * 5); let D = 24;
+      for (let i = 0; i < 24; i++) {
+        cam.position.set(look.x - dir[0] * D, look.y - dir[1] * D, look.z - dir[2] * D); cam.lookAt(look); cam.updateMatrixWorld();
+        let a = 1e9, b = -1e9, c = 1e9, d = -1e9;
+        for (const p of pts) { v.set(...p).project(cam); const X = ((v.x + 1) / 2) * this.w, Y = ((1 - v.y) / 2) * this.h; a = Math.min(a, X); b = Math.max(b, X); c = Math.min(c, Y); d = Math.max(d, Y); }
+        const mpp = (2 * D * Math.tan((vf * Math.PI) / 360)) / this.h, ex = ((a + b) / 2 - (x0 + x1) / 2) * mpp, ey = ((c + d) / 2 - (y0 + y1) / 2) * mpp;
+        look.addScaledVector(v.setFromMatrixColumn(cam.matrixWorld, 0), ex).addScaledVector(v.setFromMatrixColumn(cam.matrixWorld, 1), -ey);
+        D = clamp(D * lerp(1, Math.max((b - a) / (x1 - x0), (d - c) / (y1 - y0)), 0.7), 9, 60);
+      }
+      return (this.cc = { key, p: [look.x - dir[0] * D, look.y - dir[1] * D, look.z - dir[2] * D], l: [look.x, look.y, look.z] });
+    }
     camera(dt) {
       const M = this.match, b = M.ball, P = M.pen, tall = this.w / this.h < 0.85;
       // Beim Zeichnen steht die Kamera still, sonst verrutscht der Strich gegenüber dem Feld
@@ -173,11 +192,26 @@
         k = 5;
       } else {
         const near = clamp((b.z + 6) / -20, 0, 1), own = clamp((b.z - 8) / 22, 0, 1); // Nähe zum gegnerischen / eigenen Tor
-        const back = tall ? lerp(17, 14.5, near) : lerp(16, 13, near), up = tall ? lerp(23, 14, near) : lerp(12.5, 8.5, near);
+        const far = 1 + near * clamp((Math.abs(b.x) - 9) / 12, 0, 1) * (tall ? 0.55 : 0.35); // außen weiter weg, damit Ball und Tor zu sehen sind
+        const back = (tall ? lerp(17, 14.5, near) : lerp(16, 13, near)) * far, up = (tall ? lerp(23, 14, near) : lerp(12.5, 8.5, near)) * far;
         const cx = b.x * lerp(0.8, 0.62, near);
         const bz = Math.min(b.z, L - 5);
         px = cx; pz = bz + back; py = up + own * 2;
         lx = cx * lerp(1, 0.55, near); lz = bz - (tall ? 5 : 5.2) - near * (tall ? 4 : 3); ly = 0;
+        // Der Ball bleibt immer im Bild: Kamera nur so weit zu ihm schieben wie nötig
+        const off = (t) => { const X = lerp(px, b.x, t), fx = lerp(lx, b.x, t) - X, fz = lz - pz, fy = ly - py, h = Math.hypot(fx, fz), n = Math.hypot(h, fy), ox = b.x - X, oz = b.z - pz; return Math.abs((ox * -fz + oz * fx) / h) / (((ox * fx - py * fy + oz * fz) / n) * Math.tan((vf * Math.PI) / 360) * (this.w / this.h)); };
+        if (off(0) > 0.78) { let a = 0, c = 1; for (let i = 0; i < 9; i++) { const t = (a + c) / 2; if (off(t) > 0.78) a = t; else c = t; } px = lerp(px, b.x, c); lx = lerp(lx, b.x, c); }
+        // Querformat: außen liegt der Ball sonst hinter dem Hinweis oder dem Knopf zum Auswechseln
+        if (!tall) {
+          const lim = lerp(1, clamp(1 - 200 / this.h, 0.38, 0.8), clamp((Math.abs(b.x) - 10) / 9, 0, 1)), low = (t) => { const fx = lx - px, fy = ly - py, fz = lerp(lz, b.z, t) - pz, h = Math.hypot(fx, fz), n = Math.hypot(h, fy), ox = b.x - px, oz = b.z - pz; return ((-(ox * fx + oz * fz) * fy) / h - py * h) / ((ox * fx - py * fy + oz * fz) * Math.tan((vf * Math.PI) / 360)); };
+          if (low(0) < -lim) { let a = 0, c = 1; for (let i = 0; i < 9; i++) { const t = (a + c) / 2; if (low(t) < -lim) a = t; else c = t; } lz = lerp(lz, b.z, c); }
+        }
+        if (M.phase === 'restart' || M.setPiece) k = 4.5; // bei Einwurf und Abstoß schneller da sein
+        // von der Ecke bis zum Ende der Flanke
+        const q = M.phase === 'restart' && M.pending && M.pending.kind === 'corner' ? M.pending : M.setPiece && Math.abs(b.z) > L - 1 && Math.abs(b.x) > W - 1 ? b : null;
+        if (q) { this.corner = { x: Math.sign(q.x) * (W - 0.4), z: Math.sign(q.z) * (L - 0.4), path: null }; }
+        else if (this.corner) { if (!this.corner.path) this.corner.path = b.path; if (!b.path || b.path !== this.corner.path || M.phase !== 'play') this.corner = null; }
+        if (this.corner) { const c = this.cornerCam(this.corner.x, this.corner.z, vf); [px, py, pz] = c.p; [lx, ly, lz] = c.l; k = 5; }
         if (M.phase === 'goal' && M.goalBy && M.phaseT < 3) { const g = M.goalBy; px = g.x * 0.72; py = 3.4; pz = g.z + 8.5; lx = g.x; ly = 1.4; lz = g.z; k = 3; }
       }
       // Zum Anpfiff schwebt die Kamera aus dem Stadionrund herein
