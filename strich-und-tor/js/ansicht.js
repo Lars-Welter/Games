@@ -9,7 +9,7 @@
       this.small = Math.min(screen.width, screen.height) < 500 || (navigator.hardwareConcurrency || 4) < 4;
       this.r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
       this.r.shadowMap.enabled = true; this.r.shadowMap.type = T.PCFSoftShadowMap;
-      this.scene = new T.Scene(); this.scene.fog = new T.Fog('#f2cfa6', 55, 230); this.sky = SUT.buildSky(this.scene); this.fall = SUT.buildFall(this.scene, this.small); this.wx = 'abend';
+      this.scene = new T.Scene(); this.scene.fog = new T.Fog('#f2cfa6', 55, 230); this.sky = SUT.buildSky(this.scene); this.fall = SUT.buildFall(this.scene, this.small); this.sparks = SUT.buildSparks(this.scene); this.fire = 0; this.confetti = []; this.wx = 'abend';
       this.cam = new T.PerspectiveCamera(45, 1, 0.3, 300);
       this.scene.add((this.hemi = new T.HemisphereLight('#dcebff', '#a08a68', 1.7)));
       const sun = (this.sun = new T.DirectionalLight('#ffe0ac', 2.9)); sun.position.set(-16, 30, 14); sun.castShadow = true;
@@ -38,7 +38,7 @@
     }
     setBall(id) { if (this.ballId === id) return; this.ballId = id; if (this.ball) { this.scene.remove(this.ball); this.ball.geometry.dispose(); this.ball.material.map.dispose(); this.ball.material.dispose(); } this.ball = SUT.ballMesh(id); this.scene.add(this.ball); }
     clearModels() { this.models.forEach((m) => m && m.dispose()); this.models = []; }
-    setStadium(home, away) { const wet = this.wx === 'abend' ? '' : this.wx, k = home + away + wet; if (this.stKey === k) return; this.stKey = k; if (this.stadium) this.stadium.dispose(); this.stadium = SUT.buildStadium(this.scene, home, away, this.small, this.wx); }
+    setStadium(home, away, level = this.level || 0) { this.level = level; const wet = this.wx === 'abend' ? '' : this.wx, k = home + away + wet + level; if (this.stKey === k) return; this.stKey = k; if (this.stadium) this.stadium.dispose(); this.stadium = SUT.buildStadium(this.scene, home, away, this.small, this.wx, level); }
     // Tageszeit und Wetter: Himmel, Licht, Dunst und was vom Himmel fällt
     setWeather(id) {
       if (this.wx === id) return; this.wx = id;
@@ -51,15 +51,18 @@
     }
 
     makeMarkers() {
+      // Ring unter dem Ballführenden: vier Bögen, die sich drehen
+      const rc = SUT.cv(256, 256), rg = rc.getContext('2d'); rg.translate(128, 128); rg.strokeStyle = 'rgba(255,255,255,.35)'; rg.lineWidth = 30; rg.beginPath(); rg.arc(0, 0, 96, 0, 7); rg.stroke(); rg.strokeStyle = '#fff'; rg.lineWidth = 17; rg.lineCap = 'round'; for (let i = 0; i < 4; i++) { rg.beginPath(); rg.arc(0, 0, 104, i * 1.571 + 0.14, i * 1.571 + 1.43); rg.stroke(); }
+      const disc = new T.PlaneGeometry(1.98, 1.98); disc.rotateX(-Math.PI / 2);
       const ring = (a, b, c, o) => { const m = new T.Mesh(new T.RingGeometry(a, b, 36), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, side: T.DoubleSide })); m.rotation.x = -Math.PI / 2; m.visible = false; this.scene.add(m); return m; };
-      this.mCarrier = ring(0.62, 0.8, '#ffffff', 0.95); this.mTarget = ring(0.7, 0.95, '#ffd23c', 1);
+      this.mCarrier = new T.Mesh(disc, new T.MeshBasicMaterial({ map: new T.CanvasTexture(rc), transparent: true, depthWrite: false })); this.mCarrier.visible = false; this.scene.add(this.mCarrier); this.mTarget = ring(0.7, 0.95, '#ffd23c', 1);
       this.mTeam = Array.from({ length: 7 }, () => ring(0.5, 0.6, '#ffffff', 0.35));
       const arrow = new T.Mesh(new T.ConeGeometry(0.28, 0.5, 4), new T.MeshBasicMaterial({ color: '#ff4a1c' })); arrow.rotation.x = Math.PI; arrow.visible = false; this.scene.add(arrow); this.arrow = arrow;
-      const tex = {}, cols = { gold: ['#ffd23c', '#8a5a00', '500'], silber: ['#eef3f5', '#46555c', '250'], bronze: ['#e2935a', '#5b2a0c', '100'] };
+      const tex = {}, cols = { gold: ['#ffd23c', '#8a5a00', '1000'], silber: ['#eef3f5', '#46555c', '500'], bronze: ['#e2935a', '#5b2a0c', '200'] };
       for (const k in cols) {
         const c = SUT.cv(128, 128), g = c.getContext('2d'), [a, b, t] = cols[k];
         g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fillStyle = a; g.fill(); g.beginPath(); g.arc(64, 64, 48, 0, 7); g.fillStyle = b; g.fill(); g.beginPath(); g.arc(64, 64, 42, 0, 7); g.fillStyle = a; g.fill();
-        g.fillStyle = b; g.font = '46px "Changa One", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 64, 68);
+        g.fillStyle = b; g.font = `${t.length > 3 ? 37 : 46}px "Changa One", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, 64, 68);
         tex[k] = new T.CanvasTexture(c); tex[k].colorSpace = T.SRGBColorSpace;
       }
       this.mRings = ['gold', 'silber', 'bronze'].map((k) => { const m = new T.Mesh(new T.CircleGeometry(1, 32), new T.MeshBasicMaterial({ map: tex[k], transparent: true, opacity: 0.93, side: T.DoubleSide })); m.visible = false; this.scene.add(m); return m; });
@@ -75,8 +78,8 @@
       this.scene.add(m.root); this.models = [m];
       this.setBall(o.ball);
       // Beim Ausprobieren von Farben zieht das Stadion erst nach, wenn man kurz innehält
-      const deck = () => this.setStadium(o.team.kit.c1, SUT.colorDist(o.team.kit.c1, o.team.kit.c2) > 60 ? o.team.kit.c2 : '#ffffff');
-      const wx = this.wx; this.setWeather('abend'); this.replay = null;
+      const deck = () => { this.setStadium(o.team.kit.c1, SUT.colorDist(o.team.kit.c1, o.team.kit.c2) > 60 ? o.team.kit.c2 : '#ffffff', o.level); this.stadium.show({ teams: [o.team], text: o.team.name }); };
+      const wx = this.wx; this.setWeather('abend'); this.replay = null; this.sparks.clear(); this.fire = 0;
       clearTimeout(this.deckT); if (this.stadium && wx === 'abend') this.deckT = setTimeout(deck, 350); else deck();
       [this.mCarrier, this.mTarget, this.arrow, this.mHint, ...this.mTeam, ...this.mRings].forEach((x) => (x.visible = false));
       this.roomAct = o.cheer ? { type: 'cheer', style: o.cheer, t: 0, dur: o.cheer === 'salto' ? 1.5 : o.cheer === 'sprung' ? 1 : 2.8 } : { type: 'wave', t: 0, dur: 1.8 }; this.tail = [];
@@ -120,21 +123,21 @@
     startMatch(match, teams, ball) {
       clearTimeout(this.deckT); this.mode = 'match'; this.match = match; this.teams = teams;
       this.cam.clearViewOffset(); this.setWeather(match.wx.id);
-      this.clearModels(); this.setBall(ball); this.setStadium(teams[0].kit.c1, teams[1].kit.c1);
+      this.clearModels(); this.setBall(ball); this.setStadium(teams[0].kit.c1, teams[1].kit.c1); this.sparks.clear(); this.fire = 0;
       const k0 = SUT.keeperKit(teams[0], teams[1]); teams[0].keeperC = k0.c1;
       const k1 = SUT.keeperKit(teams[1], teams[0]);
       this.kk = [k0, k1];
       SUT.detail = 0.62;
       this.models = match.players.map((p) => this.addModel(p));
       this.draw = null; this.trail = []; this.tail = []; this.camInit = false; this.slow = 0; this.intro = match.duel ? 0.8 : 1.7; this.confetti = []; this.fkick = null;
-      this.tape = []; this.tapeT = 0; this.goalAt = null; this.replay = null;
+      this.tape = []; this.tapeT = 0; this.goalAt = null; this.replay = null; this.speeds = [];
     }
     addModel(p) { const m = new SUT.PlayerModel(p.data, this.teams[p.team], p.i === 0 ? this.kk[p.team] : null); this.scene.add(m.root); return m; }
     replaceModel(p) { const i = this.match.players.indexOf(p); this.models[i].dispose(); this.models[i] = this.addModel(p); }
 
     // Zeitfaktor: beim Zeichnen läuft das Spiel in Zeitlupe
     timeScale() {
-      if (this.draw && this.match.canDraw() && !this.match.pen) return this.draw.t < 3 ? 0.13 : 0.5;
+      if (this.draw && this.match.canDraw() && !this.match.pen) return this.draw.t < 3 + (this.match.club.zeit || 0) ? 0.13 : 0.5;
       return this.slow > 0 ? 0.32 : 1;
     }
     blob(i, x, z, y, k = 1) { const s = Math.max(0.001, k * (1 - y / 3)); this.bm.makeScale(s, 1, s).setPosition(x, 0.02, z); this.blobs.setMatrixAt(i, this.bm); this.blobs.instanceMatrix.needsUpdate = true; }
@@ -183,14 +186,15 @@
 
     frameMatch(dt, gdt) {
       if (this.replay) return this.frameReplay(dt);
-      const M = this.match, b = M.ball, P = M.pen;
+      const M = this.match, b = M.ball, P = M.pen, wait = M.waiting(); // beim Warten stehen alle locker da
       if (!P) this.record(gdt);
+      this.scoreboard();
       this.slow = Math.max(0, this.slow - dt);
       if (this.draw) this.draw.t += dt;
       M.players.forEach((p, i) => {
         const m = this.models[i]; m.root.position.set(p.x, p.y, p.z); m.root.rotation.y = p.heading;
         if (p.act) p.act.flip = p.team || M.duel ? 1 : -1;
-        m.pose(gdt, Math.hypot(p.vx, p.vz), p.act, this.time);
+        this.speeds[i] = lerp(this.speeds[i] || 0, wait ? 0 : Math.hypot(p.vx, p.vz), wait ? Math.min(1, dt * 9) : 1); m.pose(wait ? dt : gdt, this.speeds[i], p.act, this.time);
         m.root.visible = !P || p === P.shooter || p === P.keeper || Math.abs(p.z) < 3;
         this.blob(i, p.x, p.z, m.root.visible ? p.y : 9);
       });
@@ -205,9 +209,11 @@
       if (dist > 0.001 && dist < 3) B.rotateOnWorldAxis(this.v.set(dz / dist, 0, -dx / dist), dist / 0.24);
       // Markierungen
       const own = b.owner && b.owner.team === 0 ? b.owner : null, can = M.canDraw();
-      this.mCarrier.visible = !!own && !P; if (own) { this.mCarrier.position.set(own.x, 0.03, own.z); this.mCarrier.scale.setScalar(1 + Math.sin(this.time * 6) * 0.06); }
+      this.mCarrier.visible = !!own && !P; if (own) { this.mCarrier.position.set(own.x, 0.03, own.z); this.mCarrier.scale.setScalar((wait ? 1.12 : 1) + Math.sin(this.time * 6) * (wait ? 0.1 : 0.05)); this.mCarrier.rotation.y = this.time * 1.4; this.mCarrier.material.color.set(wait ? '#ffe27a' : '#ffffff'); }
       this.arrow.visible = !!own && !P && !this.draw; if (own) this.arrow.position.set(own.x, 2.85 + Math.sin(this.time * 6) * 0.1 + own.y, own.z);
-      const c = this.teams[0].kit.c1; this.mTeam.forEach((r, i) => { const p = M.players[i]; r.visible = !P && p !== own; r.position.set(p.x, 0.025, p.z); r.material.color.set(c); r.material.opacity = 0.75; });
+      const c = this.teams[0].kit.c1; this.mTeam.forEach((r, i) => { const p = M.players[i]; r.visible = !P && p !== own; r.position.set(p.x, 0.025, p.z); r.material.color.set(c); r.material.opacity = 0.75; r.scale.setScalar(1); });
+      // Einfacher Modus: Wer frei steht, leuchtet
+      if (wait && own) M.team(0).forEach((p, i) => { if (!i || p === own || M.lane(b, p, 1) < 1.5) return; const r = this.mTeam[i]; r.material.color.set('#ffe23c'); r.material.opacity = 1; r.scale.setScalar(1.45 + Math.sin(this.time * 5 + i) * 0.12); });
       const rec = this.draw && this.draw.receiver; this.mTarget.visible = !!rec; if (rec) this.mTarget.position.set(rec.x, 0.04, rec.z);
       M.rings.forEach((q, i) => { const m = this.mRings[i], pul = 1 + Math.sin(this.time * 3 + i * 2) * 0.04; m.visible = !P; m.position.set(q.x, q.y, -L + 0.02); m.scale.setScalar(q.r * pul); });
       this.mHint.visible = !!(P && P.turn === 1 && P.hint && P.state === 'run' && P.t < 0.75);
@@ -297,6 +303,28 @@
       this.cam.position.copy(this.pos); if (this.shake) { this.cam.position.x += Math.sin(this.time * 70) * this.shake * 0.25; this.cam.position.y += Math.cos(this.time * 61) * this.shake * 0.2; }
       this.cam.lookAt(this.look);
       this.sun.target.position.set(this.look.x, 0, this.look.z + 3); this.sun.position.set(this.look.x - 21, 24, this.look.z + 17);
+    }
+
+    // Spielstand auf der Videowand
+    scoreboard(goal) {
+      const M = this.match, P = M.pen, k = M.duel || (P && !P.single);
+      if (goal) this.goalT = this.time + 3.4;
+      if (this.stadium) this.stadium.show({ teams: this.teams, big: this.goalT > this.time, text: this.goalT > this.time ? 'TOR!' : k ? P.kicks.map((q) => q.filter(Boolean).length).join(':') : M.score.join(':'), small: this.goalT > this.time ? '' : P ? 'Elfmeter' : `${M.half}. Halbzeit` });
+    }
+    // Was beim Schießen und Grätschen vom Boden aufspritzt: Halme, Wasser oder Schnee
+    dirt(x, z, n, up = 2.2) {
+      const [cols, size] = { regen: [['#dcebf5', '#b9d3e2', '#7fae88'], 0.07], schnee: [['#ffffff', '#eef5fb', '#ffffff'], 0.13] }[this.wx] || [['#2c8a35', '#4fb04a', '#1f6d2b', '#7a5a34'], 0.075];
+      for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = 0.6 + Math.random() * 1.9; this.sparks.add({ x: x + Math.cos(a) * 0.15, y: 0.08, z: z + Math.sin(a) * 0.15, vx: Math.cos(a) * v, vy: up * (0.5 + Math.random() * 0.8), vz: Math.sin(a) * v, life: 0.45 + Math.random() * 0.4, size: size * (0.7 + Math.random() * 0.7), c: cols[i % cols.length] }); }
+    }
+    // Kamerablitze auf den Rängen: vereinzelt immer, viele beim Jubel
+    flashes(dt) {
+      const S = this.stadium, rate = (this.wx === 'tag' || this.wx === 'schnee' ? 1.2 : 3) + S.cheer * 26; if (Math.random() > rate * dt || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const s = S.seats[Math.floor(Math.random() * S.seats.length)]; this.sparks.add({ x: s[0] + Math.sin(s[3]) * 0.4, y: s[1] + 0.95, z: s[2] + Math.cos(s[3]) * 0.4, g: 0, life: 0.16, size: 1.5, glow: 1, c: '#ffffff' });
+    }
+    // Feuerfontänen hinter dem Tor
+    fountains(dt) {
+      this.fire -= dt; this.fireN = (this.fireN || 0) + dt * 330; if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      for (; this.fireN > 1; this.fireN--) { const k = Math.floor(Math.random() * 4); this.sparks.add({ x: [-9.5, -6.2, 6.2, 9.5][k] + (Math.random() - 0.5) * 0.2, y: 0.2 + Math.random() * 0.4, z: -L - 2.6, vx: (Math.random() - 0.5) * 1.3, vy: 5 + Math.random() * 6, vz: (Math.random() - 0.5) * 1.3, life: 0.5 + Math.random() * 0.6, size: 0.38 + Math.random() * 0.45, glow: 1, g: 8, drag: 0.4, c: ['#ffd76a', '#ffb23c', '#ffe08a'][Math.floor(Math.random() * 3)] }); }
     }
 
     // ---------- Fingerstrich ----------
@@ -403,6 +431,10 @@
           }
         }
       }
+      this.snips(dt);
+    }
+    snips(dt) {
+      const g = this.g;
       if (this.confetti.length) {
         this.confetti = this.confetti.filter((c) => c.y < this.h + 20);
         for (const c of this.confetti) { c.vy += 420 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.r += c.w * dt; g.save(); g.translate(c.x, c.y); g.rotate(c.r); g.scale(1, Math.abs(Math.cos(c.r * 1.7)) + 0.15); g.fillStyle = c.c; g.fillRect(-5, -3, 10, 7); g.restore(); }
@@ -416,8 +448,9 @@
     render(dt, gdt) {
       this.time += dt;
       if (this.stadium) this.stadium.animate(this.time, dt);
-      this.fall.tick(this.time, this.look);
-      if (this.mode === 'match') this.frameMatch(dt, gdt); else { this.g.clearRect(0, 0, this.ink.width, this.ink.height); this.frameRoom(dt); }
+      this.fall.tick(this.time, this.look); this.sky.tick(this.time);
+      if (this.fire > 0 && dt > 0.001) this.fountains(dt); if (this.stadium && dt > 0.001) this.flashes(dt); this.sparks.tick(this.mode === 'match' && !this.replay ? gdt : dt, this.r.domElement.height);
+      if (this.mode === 'match') this.frameMatch(dt, gdt); else { this.g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); this.g.clearRect(0, 0, this.w, this.h); this.frameRoom(dt); this.snips(dt); }
       this.cam.updateProjectionMatrix();
       this.r.render(this.scene, this.cam);
       // Auflösung senken, wenn das Gerät nicht mitkommt

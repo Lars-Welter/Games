@@ -5,7 +5,7 @@
   const num = (n) => Number(n).toLocaleString('de-DE');
   const COIN = '<i class="coin" aria-hidden="true"></i>';
   const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-  const I = { back: svg('<path d="M15 5l-7 7 7 7"/>'), pause: svg('<path d="M8 5v14M16 5v14"/>'), swap: svg('<path d="M4 8h14l-4-4M20 16H6l4 4"/>'), on: svg('<path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 010 6M19.5 6.5a8 8 0 010 11"/>'), off: svg('<path d="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"/>') };
+  const I = { back: svg('<path d="M15 5l-7 7 7 7"/>'), pause: svg('<path d="M8 5v14M16 5v14"/>'), swap: svg('<path d="M4 8h14l-4-4M20 16H6l4 4"/>'), on: svg('<path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 010 6M19.5 6.5a8 8 0 010 11"/>'), off: svg('<path d="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"/>'), run: svg('<path d="M5 6l7 6-7 6M13 6l7 6-7 6"/>') };
 
   // ---------- Spielstand ----------
   let save = SUT.newSave(), cloudDoc = null, cloudTimer = 0, cloudBusy = false;
@@ -97,7 +97,7 @@
   function daily() { const d = SUT.today(); if (!save.daily || save.daily.day !== d) { save.daily = SUT.dailyFor(d); store(); } return save.daily; }
   const taskOf = (id) => SUT.TASKS.find((t) => t.id === id);
   const tasksDone = () => daily().ids.filter((id, i) => save.daily.n[i] >= taskOf(id).n).length;
-  const ALL_BONUS = 1000;
+  const ALL_BONUS = 2000, giftReady = () => save.gift !== SUT.today();
   function count(key, k = 1) {
     const done = SUT.dailyCount(daily(), key, k); if (!done.length) return;
     for (const t of done) { save.coins += t.coins; game.tasks.push(t); if (!game.done) toast(t.text, t.coins); } // nach dem Abpfiff stehen sie in der Abrechnung
@@ -110,10 +110,12 @@
     toasts = toasts.then(() => new Promise((r) => { const e = document.createElement('div'); e.className = 'toast'; e.setAttribute('role', 'status'); e.innerHTML = `<small>Aufgabe erfüllt</small><b>${esc(text)}</b><span>${COIN}+${num(c)}</span>`; $('#app').append(e); setTimeout(() => { e.remove(); r(); }, 2600); }));
   }
 
+  // Einfach oder normal: gilt für Freundschaftsspiel, Liga und Turnier
+  const modePick = () => `<h3>Spielweise</h3><div class="modus">${[[true, 'Einfach', 'Das Spiel wartet, wenn du den Ball hast'], [false, 'Normal', 'Das Spiel läuft immer weiter']].map(([v, n, t]) => `<button class="pick ${save.easy === v ? 'on' : ''}" data-easy="${v}" aria-pressed="${save.easy === v}"><b>${n}</b>${t}</button>`).join('')}</div>`;
   const stageRect = () => { const s = $('.stage', ui); return s ? s.getBoundingClientRect() : { left: 0, top: 0, width: view.w, height: view.h }; };
   function room(head, showBall, cheer, focus) {
     const i = sel.player;
-    view.showroom({ player: SUT.mySquad(save)[i], team: me(), keeper: i === 0 || i === 7, ball: save.ball, head, showBall, cheer, focus, stage: stageRect });
+    view.showroom({ player: SUT.mySquad(save)[i], team: me(), keeper: i === 0 || i === 7, ball: save.ball, head, showBall, cheer, focus, stage: stageRect, level: save.club.stadion });
   }
 
   // ---------- Bildschirme ----------
@@ -127,8 +129,8 @@
  <button class="karte liga" data-go="liga"><span class="bild">${tableIcon}</span><b>Liga</b><small>${save.league ? (save.league.state === 'done' ? 'Saison beendet' : `${SUT.LEAGUES[save.league.level]}, Spieltag ${save.league.round + 1}`) : 'Aufsteigen bis ganz oben'}</small></button>
         <button class="karte pokal" data-go="turnier"><span class="bild">${trophy()}</span><b>Turnier</b><small>${save.cup && save.cup.state === 'running' ? `${SUT.ROUNDS[save.cup.round]} wartet` : '16 Mannschaften'}</small></button>
         <button class="karte zweit" data-go="duell"><span class="bild">${duelIcon}</span><b>Elfmeter zu zweit</b><small>An einem Gerät</small></button>
-        <button class="kachel tag" data-go="aufgaben"><span class="dots">${daily().ids.map((id, i) => `<i class="${save.daily.n[i] >= taskOf(id).n ? 'y' : ''}"></i>`).join('')}</span><span>Aufgaben<em> ${tasksDone() === 3 ? 'für heute geschafft' : `für heute: ${tasksDone()} von 3`}</em></span></button>
-        <button class="kachel" data-go="spieler"><img alt="" src="${view.thumb(star.hair, star.hairColor, star.skin)}">Shop</button><button class="kachel" data-go="verein"><canvas class="pic" width="124" height="124" data-kit="${data(me().kit)}"></canvas>Wappen & Trikot</button><button class="kachel" data-go="training"><span class="kicon">${trainIcon}</span>Training</button>${hubLink()}</nav></div>`;
+        <button class="kachel tag ${giftReady() ? 'neu' : ''}" data-go="aufgaben">${giftReady() ? giftIcon : ''}<span class="dots">${daily().ids.map((id, i) => `<i class="${save.daily.n[i] >= taskOf(id).n ? 'y' : ''}"></i>`).join('')}</span><span>Aufgaben<em> ${giftReady() ? 'und dein Geschenk' : tasksDone() === 3 ? 'für heute geschafft' : `für heute: ${tasksDone()} von 3`}</em></span></button>
+        <button class="kachel" data-go="spieler"><img alt="" src="${view.thumb(star.hair, star.hairColor, star.skin)}">Shop</button><button class="kachel" data-go="verein"><canvas class="pic" width="124" height="124" data-kit="${data(me().kit)}"></canvas>Wappen & Trikot</button><button class="kachel" data-go="training"><span class="kicon">${trainIcon}</span>Upgrades</button>${hubLink()}</nav></div>`;
       sel.player = 6; room(false);
     },
     verein() {
@@ -171,19 +173,31 @@
     jubel() { gearShop('cheer', 'jubel', 'Dein Torjubel', 'So jubelt deine ganze Mannschaft nach einem Tor.', (x) => CHEER[x.id]); },
     schuhe() { gearShop('boots', 'schuhe', 'Fußballschuhe', 'Die Schuhe trägt deine ganze Mannschaft.', (x) => (x.c ? bootIcon(x.c) : mixIcon)); },
     handschuhe() { gearShop('gloves', 'handschuhe', 'Torwarthandschuhe', 'Für deine beiden Torhüter.', (x) => gloveIcon(x.c)); },
+    ausbau() {
+      const rows = SUT.CLUB.map((c) => {
+        const lv = save.club[c.id], price = SUT.CLUB_PRICE[lv];
+        return `<div class="wert bau"><span class="kicon">${CLUB_ICON[c.id]}</span><div><b>${c.name}</b><small>${c.text}</small>${steps(lv, SUT.CLUB_PRICE.length)}</div>${price === undefined ? '<button class="btn" disabled>Voll</button>' : `<button class="btn ${save.coins >= price ? 'hot' : ''}" data-bau="${c.id}" ${save.coins >= price ? '' : 'disabled'} aria-label="${c.name} ausbauen für ${num(price)} Münzen">${COIN}${num(price)}</button>`}</div>`;
+      }).join('');
+      const old = $('.scrolly', ui), y = old && screenName === 'ausbau' ? old.scrollTop : 0;
+      ui.innerHTML = `<div class="screen mehr">${top('Upgrades')}<div class="stage"></div><div class="panel">${upTabs('ausbau')}<div class="scrolly"><h3>Dein Verein</h3>${rows}</div><div class="foot"><button class="btn hot" data-go="home">Fertig</button></div></div></div>`;
+      $('.scrolly', ui).scrollTop = y;
+      sel.player = 6; room(false);
+    },
     training() {
       const i = sel.player, p = save.players[i], sq = SUT.mySquad(save)[i], old = $('.squad', ui), sx = old && screenName === 'training' ? old.scrollLeft : 0;
       const rows = SUT.trainable(i).map(([k, name]) => {
         const lv = p.up[k], price = SUT.TRAIN_PRICE[lv];
-        return `<div class="wert"><div><b>${name}</b><span class="stufen" role="img" aria-label="Stufe ${lv} von 5">${[0, 1, 2, 3, 4].map((n) => `<i class="${n < lv ? 'f' : ''}"></i>`).join('')}</span></div><strong>${sq[k]}</strong>${price === undefined ? '<button class="btn" disabled>Voll</button>' : `<button class="btn ${save.coins >= price ? 'hot' : ''}" data-train="${k}" ${save.coins >= price ? '' : 'disabled'} aria-label="${name} verbessern für ${num(price)} Münzen">${COIN}${num(price)}</button>`}</div>`;
+        return `<div class="wert"><div><b>${name}</b>${steps(lv, SUT.TRAIN_PRICE.length)}</div><strong>${sq[k]}</strong>${price === undefined ? '<button class="btn" disabled>Voll</button>' : `<button class="btn ${save.coins >= price ? 'hot' : ''}" data-train="${k}" ${save.coins >= price ? '' : 'disabled'} aria-label="${name} verbessern für ${num(price)} Münzen">${COIN}${num(price)}</button>`}</div>`;
       }).join('');
-      ui.innerHTML = `<div class="screen">${top('Training')}<div class="stage"></div><div class="panel"><div class="squad">${save.players.map((q, n) => `<button class="pick ${n === i ? 'on' : ''}" data-trainee="${n}" aria-pressed="${n === i}"><img alt="" src="${view.thumb(q.hair, q.hairColor, q.skin)}">${esc(q.name)}</button>`).join('')}</div><div class="scrolly"><h3>${esc(p.name)} <span class="sub">${SUT.ROLES[i]}${i > 6 ? ', Bank' : ''}</span></h3>${rows}<p class="sub" style="margin-top:10px">Jede Stufe bringt 3 Punkte. ${i === 0 || i === 7 ? 'Bessere Paraden heißt: Der Torwart hält mehr.' : 'Tempo macht schneller, Schuss macht härter und genauer, Abwehr hilft beim Ballklau, Ausdauer hält länger frisch.'}</p></div><div class="foot"><button class="btn hot" data-go="home">Fertig</button></div></div></div>`;
-      $('.squad', ui).scrollLeft = sx;
+      const all = allPrice(p, i), oy = $('.scrolly', ui), y = oy && screenName === 'training' ? oy.scrollTop : 0;
+      ui.innerHTML = `<div class="screen mehr">${top('Upgrades')}<div class="stage"></div><div class="panel">${upTabs('training')}<div class="squad">${save.players.map((q, n) => `<button class="pick ${n === i ? 'on' : ''}" data-trainee="${n}" aria-pressed="${n === i}"><img alt="" src="${view.thumb(q.hair, q.hairColor, q.skin)}">${esc(q.name)}</button>`).join('')}</div><div class="scrolly"><h3>${esc(p.name)} <span class="sub">${SUT.ROLES[i]}${i > 6 ? ', Bank' : ''}</span></h3>${rows}<p class="sub" style="margin-top:10px">Jede Stufe bringt 3 Punkte. ${i === 0 || i === 7 ? 'Mit besseren Paraden hält der Torwart mehr, beim Herauslaufen ist er schneller am Ball, und sein Abspiel wird seltener abgefangen.' : 'Schuss macht härter und genauer, Pässe werden seltener abgefangen, mit Dribbling verlierst du den Ball seltener, Abwehr hilft beim Ballklau, Ausdauer hält länger frisch.'}</p></div><div class="foot"><button class="btn" data-go="home">Fertig</button>${all ? `<button class="btn ${save.coins >= all ? 'hot' : ''}" data-act="allestufe" ${save.coins >= all ? '' : 'disabled'} aria-label="Alle Werte eine Stufe besser für ${num(all)} Münzen"><span>Alles +1</span>${COIN}${num(all)}</button>` : ''}</div></div></div>`;
+      $('.squad', ui).scrollLeft = sx; $('.scrolly', ui).scrollTop = y;
       room(false);
     },
     aufgaben() {
       const d = daily(), all = tasksDone() === 3;
-      ui.innerHTML = `<div class="screen wide">${top('Aufgaben für heute')}<div class="panel"><div class="scrolly">${d.ids.map((id, i) => { const t = taskOf(id), n = d.n[i], ok = n >= t.n; return `<div class="aufgabe ${ok ? 'ok' : ''}"><span class="haken">${ok ? svg('<path d="M5 13l5 5L19 7"/>') : ''}</span><div><b>${t.text}</b>${t.n > 1 ? `<div class="bar" role="img" aria-label="${n} von ${t.n}"><i style="width:${Math.round((n / t.n) * 100)}%"></i></div><small>${n} von ${t.n}</small>` : ''}</div><span class="preis">${COIN}${num(t.coins)}</span></div>`; }).join('')}<div class="aufgabe extra ${all ? 'ok' : ''}"><span class="haken">${all ? svg('<path d="M5 13l5 5L19 7"/>') : ''}</span><div><b>Alle drei geschafft</b></div><span class="preis">${COIN}${num(ALL_BONUS)}</span></div><p class="sub" style="margin-top:12px">Jeden Tag gibt es drei neue Aufgaben. Sie zählen in Freundschaftsspielen, in der Liga und im Turnier.</p></div><div class="foot"><button class="btn hot" data-go="freund">Freundschafts&shy;spiel aussuchen</button></div></div></div>`;
+      const gift = `<div class="aufgabe geschenk">${giftIcon}<div><b>Geschenk des Tages</b><small>${giftReady() ? 'Jeden Tag wartet ein neues' : 'Schon abgeholt, morgen gibt es ein neues'}</small></div>${giftReady() ? `<button class="btn hot" data-act="geschenk" aria-label="Geschenk abholen: ${num(SUT.GIFT)} Münzen">${COIN}${num(SUT.GIFT)}</button>` : `<span class="preis">${COIN}${num(SUT.GIFT)}</span>`}</div>`;
+      ui.innerHTML = `<div class="screen wide">${top('Aufgaben für heute')}<div class="panel"><div class="scrolly">${gift}${d.ids.map((id, i) => { const t = taskOf(id), n = d.n[i], ok = n >= t.n; return `<div class="aufgabe ${ok ? 'ok' : ''}"><span class="haken">${ok ? svg('<path d="M5 13l5 5L19 7"/>') : ''}</span><div><b>${t.text}</b>${t.n > 1 ? `<div class="bar" role="img" aria-label="${n} von ${t.n}"><i style="width:${Math.round((n / t.n) * 100)}%"></i></div><small>${n} von ${t.n}</small>` : ''}</div><span class="preis">${COIN}${num(t.coins)}</span></div>`; }).join('')}<div class="aufgabe extra ${all ? 'ok' : ''}"><span class="haken">${all ? svg('<path d="M5 13l5 5L19 7"/>') : ''}</span><div><b>Alle drei geschafft</b></div><span class="preis">${COIN}${num(ALL_BONUS)}</span></div><p class="sub" style="margin-top:12px">Jeden Tag gibt es drei neue Aufgaben. Sie zählen in Freundschaftsspielen, in der Liga und im Turnier.</p></div><div class="foot"><button class="btn hot" data-go="freund">Freundschafts&shy;spiel aussuchen</button></div></div></div>`;
       sel.player = 6; room(false);
     },
     liga() {
@@ -203,7 +217,7 @@
       }
       const table = lg ? `<h3>Tabelle</h3><table class="tabelle"><thead><tr><th>Platz</th><th>Mannschaft</th><th><abbr title="Spiele">Sp</abbr></th><th>Tore</th><th><abbr title="Punkte">Pkt</abbr></th></tr></thead><tbody>${SUT.leagueTable(lg).map((r, i) => `<tr class="${r.id === 'me' ? 'me' : ''} ${i < 2 ? 'auf' : i > 5 ? 'ab' : ''}"><td>${i + 1}</td><td><span>${crest(teamOf(r.id), 56)}${esc(teamOf(r.id).name)}</span></td><td>${r.played}</td><td>${r.plus}:${r.minus}</td><td><b>${r.points}</b></td></tr>`).join('')}</tbody></table><p class="sub legende"><i class="auf"></i>steigt auf<i class="ab"></i>steigt ab</p>` : '';
       const last = lg && lg.results.length ? `<h3>${lg.state === 'done' ? 'Letzter Spieltag' : `Ergebnisse vom ${lg.results.length}. Spieltag`}</h3><div class="spiele">${lg.results[lg.results.length - 1].map((m) => `<div class="${m.a === 'me' ? 'me' : ''}">${crest(teamOf(m.a), 48)}<span>${esc(teamOf(m.a).short)}</span><b>${m.sa}:${m.sb}</b><span>${esc(teamOf(m.b).short)}</span>${crest(teamOf(m.b), 48)}</div>`).join('')}</div>` : '';
-      ui.innerHTML = `<div class="screen wide">${top('Liga')}<div class="panel"><div class="scrolly">${head}${table}${last}${!lg || lg.state === 'running' ? `<h3>Wähle den Ball</h3>${balls()}` : ''}</div><div class="foot">${foot}</div></div></div>`;
+      ui.innerHTML = `<div class="screen wide">${top('Liga')}<div class="panel"><div class="scrolly">${head}${table}${last}${!lg || lg.state === 'running' ? `${modePick()}<h3>Wähle den Ball</h3>${balls()}` : ''}</div><div class="foot">${foot}</div></div></div>`;
       sel.player = 6; room(false);
     },
     duell() {
@@ -217,7 +231,7 @@
     },
     freund() {
       const old = $('.scrolly', ui), y = old && screenName === 'freund' ? old.scrollTop : 0;
-      ui.innerHTML = `<div class="screen wide">${top('Freundschafts&shy;spiel')}<div class="panel"><div class="scrolly"><h3>Wähle deinen Gegner</h3><div class="teams">${SUT.TEAMS.map((t) => `<button class="team ${t.id === sel.opp ? 'on' : ''}" style="--c:${t.kit.c1}" data-opp="${t.id}" aria-pressed="${t.id === sel.opp}">${crest(t, 100)}<span>${esc(t.name)}${stars(t.strength)}</span><canvas class="pic j" width="84" height="84" data-kit="${data(t.kit)}"></canvas></button>`).join('')}</div>${weatherPick()}<h3>Wähle den Ball</h3>${balls()}</div><div class="foot"><button class="btn hot" data-act="anpfiff">Anpfiff gegen ${esc(SUT.teamById(sel.opp).name)}</button></div></div></div>`;
+      ui.innerHTML = `<div class="screen wide">${top('Freundschafts&shy;spiel')}<div class="panel"><div class="scrolly">${modePick()}<h3>Wähle deinen Gegner</h3><div class="teams">${SUT.TEAMS.map((t) => `<button class="team ${t.id === sel.opp ? 'on' : ''}" style="--c:${t.kit.c1}" data-opp="${t.id}" aria-pressed="${t.id === sel.opp}">${crest(t, 100)}<span>${esc(t.name)}${stars(t.strength)}</span><canvas class="pic j" width="84" height="84" data-kit="${data(t.kit)}"></canvas></button>`).join('')}</div>${weatherPick()}<h3>Wähle den Ball</h3>${balls()}</div><div class="foot"><button class="btn hot" data-act="anpfiff">Anpfiff gegen ${esc(SUT.teamById(sel.opp).name)}</button></div></div></div>`;
       $('.scrolly', ui).scrollTop = y;
       sel.player = 6; room(false);
     },
@@ -225,7 +239,7 @@
       const c = save.cup;
       let head, foot;
       if (!c) {
-        head = `${trophy()}<h3 style="text-align:center">16 Mannschaften, ein Pokal</h3><p class="sub" style="text-align:center">Vier K.-o.-Runden. Deine Gegner werden ausgelost und jede Runde stärker. Wer verliert, ist raus. Bei Gleichstand gibt es Elfmeterschießen.</p>`;
+        head = `${trophy()}<h3 style="text-align:center">16 Mannschaften, ein Pokal</h3><p class="sub" style="text-align:center">Vier K.-o.-Runden. Deine Gegner werden ausgelost und jede Runde stärker. Wer verliert, ist raus. Bei Gleichstand gibt es Elfmeterschießen. Für jede gewonnene Runde gibt es eine Prämie, für den Pokal ${num(SUT.CUP_PRIZE[3])} Münzen.</p>`;
         foot = '<button class="btn hot" data-act="neucup">Turnier starten</button>';
       } else if (c.state === 'running') {
         const o = SUT.teamById(SUT.cupOpponent(c));
@@ -236,13 +250,27 @@
         head = won ? `${trophy()}<h3 style="text-align:center">Ihr habt den Pokal!</h3><p class="sub" style="text-align:center">Pokale im Schrank: ${save.stats.titles}</p>` : `<h3>Ausgeschieden im ${SUT.ROUNDS[c.round]}</h3><p class="sub">Beim nächsten Turnier werden die Gegner neu ausgelost.</p>`;
         foot = '<button class="btn hot" data-act="neucup">Neues Turnier</button>';
       }
-      ui.innerHTML = `<div class="screen wide">${top('Turnier')}<div class="panel"><div class="scrolly">${head}${c ? `<h3>Turnierbaum</h3>${bracket(c)}` : ''}${!c || c.state === 'running' ? `<h3>Wähle den Ball</h3>${balls()}` : ''}</div><div class="foot">${foot}</div></div></div>`;
+      ui.innerHTML = `<div class="screen wide">${top('Turnier')}<div class="panel"><div class="scrolly">${head}${c ? `<h3>Turnierbaum</h3>${bracket(c)}` : ''}${!c || c.state === 'running' ? `${modePick()}<h3>Wähle den Ball</h3>${balls()}` : ''}</div><div class="foot">${foot}</div></div></div>`;
       sel.player = 6; room(false);
     },
   };
   const vsCol = (a, b) => [a, b].map((t, i) => { const c = SUT.lum(t.kit.c1) > 0.82 && SUT.lum(t.kit.c2) < 0.82 ? t.kit.c2 : t.kit.c1; return `--c${i + 1}:${SUT.mix(c, '#082418', 0.06 + Math.max(0, SUT.lum(c) - 0.25) * 0.75)}`; }).join(';');
   const trainIcon = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 56l9-44h6l9 44z" fill="#ff5a26" stroke="#0b3a22" stroke-width="2.5" stroke-linejoin="round"/><path d="M26.800 24h10.400M24.300 36h15.400M22 47h20" stroke="#fff" stroke-width="4.5"/><path d="M12 56h40" stroke="#0b3a22" stroke-width="6" stroke-linecap="round"/><path d="M50 28V10M43 16l7-7 7 7" fill="none" stroke="#1b8a3c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const shopTabs = (on) => `<div class="tabs shop" role="tablist">${[['spieler', 'Frisuren'], ['jubel', 'Torjubel'], ['schuhe', 'Schuhe'], ['handschuhe', 'Handschuhe'], ['baelle', 'Bälle']].map(([i, n]) => `<button role="tab" data-go="${i}" aria-selected="${i === on}">${n}</button>`).join('')}</div>`;
+  const upTabs = (on) => `<div class="tabs" role="tablist">${[['training', 'Spieler'], ['ausbau', 'Verein']].map(([i, n]) => `<button role="tab" data-go="${i}" aria-selected="${i === on}">${n}</button>`).join('')}</div>`;
+  const steps = (lv, n) => `<span class="stufen" role="img" aria-label="Stufe ${lv} von ${n}">${Array.from({ length: n }, (_, i) => `<i class="${i < lv ? 'f' : ''}"></i>`).join('')}</span>`;
+  // Preis dafür, alle noch nicht vollen Werte eines Spielers um eine Stufe zu verbessern
+  const allPrice = (p, i) => SUT.trainable(i).reduce((s, [k]) => s + (SUT.TRAIN_PRICE[p.up[k]] || 0), 0);
+  const G = (d) => `<svg viewBox="0 0 64 64" aria-hidden="true" stroke="#0b3a22" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none">${d}</svg>`;
+  const giftIcon = `<span class="gicon">${G('<path d="M9 28h46v28H9z" fill="#ff5a26"/><path d="M6 18h52v12H6z" fill="#ff8a4a"/><path d="M27 18h10v38H27z" fill="#ffc21a"/><path d="M32 17C24 3 11 6 15 14c2 4 10 4 17 3 7 1 15 1 17-3 4-8-9-11-17 3z" fill="#ffc21a"/>')}</span>`;
+  const CLUB_ICON = {
+    sponsor: G('<path d="M6 46v7c0 8 32 8 32 0v-7z" fill="#e89c00"/><path d="M6 35v8c0 8 32 8 32 0v-8z" fill="#ffc21a"/><path d="M6 24v8c0 8 32 8 32 0v-8z" fill="#e89c00"/><ellipse cx="22" cy="24" rx="16" ry="6.5" fill="#ffe07a"/><path d="M50 54V32h-8l12-16 12 16h-8v22z" transform="translate(-4 0)" fill="#2fae52"/>'),
+    stadion: G('<path d="M5 30c0-9 54-9 54 0v18c0 9-54 9-54 0z" fill="#d81e2c"/><ellipse cx="32" cy="30" rx="27" ry="8" fill="#f4f6f4"/><ellipse cx="32" cy="31" rx="17" ry="4.5" fill="#2f9a40"/><path d="M14 23V8M50 23V8"/><path d="M14 8h12l-4 4 4 4H14zM50 8H38l4 4-4 4h12z" fill="#ffc21a"/>'),
+    ziele: G('<circle cx="32" cy="32" r="25" fill="#ffc21a"/><circle cx="32" cy="32" r="16.5" fill="#fff"/><circle cx="32" cy="32" r="8" fill="#ff4a1c"/>'),
+    kraft: G('<path d="M20 28h24v8H20z" fill="#a9b1b8"/><path d="M12 16h9v32h-9zM43 16h9v32h-9z" fill="#1f56d8"/><path d="M5 23h7v18H5zM52 23h7v18h-7z" fill="#58b7f2"/>'),
+    press: G('<path d="M36 5L13 36h16l-5 23 27-33H34z" fill="#ffc21a"/>'),
+    zeit: G('<circle cx="32" cy="36" r="22" fill="#fff"/><path d="M26 6h12v8H26z" fill="#a9b1b8"/><path d="M32 36V23M32 36l9 5" stroke="#ff4a1c" stroke-width="5"/>'),
+  };
   // Torjubel, Schuhe und Handschuhe: erst ansehen, dann kaufen
   function gearShop(kind, scr, title, sub, icon) {
     if (sel.kind !== kind) { sel.kind = kind; sel.gear = save.look[kind]; }
@@ -305,6 +333,14 @@
     anpfiff() { startMatch(sel.opp, false); },
     neucup() { save.cup = SUT.newCup(); store(); go('turnier'); },
     cupspiel() { startMatch(SUT.cupOpponent(save.cup), true); },
+    geschenk() { if (!giftReady()) return; save.gift = SUT.today(); save.coins += SUT.GIFT; store(); SUT.sound.play('coin'); go('aufgaben'); view.party(['#ffd23c', '#ffffff', '#ff4a1c']); },
+    allestufe() {
+      const p = save.players[sel.player], price = allPrice(p, sel.player); if (!price || save.coins < price) return;
+      save.coins -= price; for (const [k] of SUT.trainable(sel.player)) if (p.up[k] < SUT.TRAIN_PRICE.length) p.up[k]++;
+      store(); SUT.sound.play('coin'); go('training'); view.roomAct = { type: 'cheer', t: 0, dur: 1 };
+    },
+    einfach() { save.easy = !save.easy; game.m.easy = save.easy; store(); pauseMenu(); },
+    laufen() { if (game && game.m.userRun()) game.ran = true; },
     pause() { pauseMenu(); }, wechsel() { subMenu(); }, weiter() { closeDlg(); },
     aufgeben() { quit(); },
     ende() { game = null; view.match = null; go(sel.after || 'home'); },
@@ -325,6 +361,11 @@
     else if (d.opp) { sel.opp = d.opp; go(screenName); }
     else if (d.wx) { save.weather = d.wx; store(); go(screenName); }
     else if (d.gear) { sel.gear = d.gear; go(screenName); }
+    else if (d.easy) { save.easy = d.easy === 'true'; store(); go(screenName); }
+    else if (d.bau) {
+      const price = SUT.CLUB_PRICE[save.club[d.bau]]; if (price === undefined || save.coins < price) return;
+      save.coins -= price; save.club[d.bau]++; store(); SUT.sound.play('coin'); go('ausbau'); view.roomAct = { type: 'cheer', t: 0, dur: 1 };
+    }
     else if (d.trainee) { sel.player = +d.trainee; go('training'); }
     else if (d.train) {
       const p = save.players[sel.player], price = SUT.TRAIN_PRICE[p.up[d.train]]; if (price === undefined || save.coins < price) return;
@@ -352,14 +393,14 @@
     const cup = mode === true, liga = mode === 'liga', duel = mode === 'duell';
     const wx = weather || (cup || liga || save.weather === 'zufall' ? SUT.randomWeather() : save.weather);
     const opp = awayKit(SUT.teamById(oppId)), mine = JSON.parse(JSON.stringify(myTeam()));
-    const m = new SUT.Match({ squads: [SUT.mySquad(save), SUT.opponentSquad(opp)], strength: [3, opp.strength], cup, weather: wx, duel });
+    const m = new SUT.Match({ squads: [SUT.mySquad(save), SUT.opponentSquad(opp)], strength: [3, opp.strength], cup, weather: wx, duel, easy: save.easy && !duel, club: duel ? {} : { ...save.club }, duration: save.easy ? 130 : 240 });
     const names = duel ? save.duel.slice() : [mine.name, opp.name], shorts = duel ? names.map((n) => n.replace(/^Spieler (?=\d$)/, 'Sp. ').slice(0, 7)) : [me().short, opp.short];
     game = { m, opp, cup, liga, duel, names, shorts, tasks: [], scorers: [], msgT: 0, hintKey: '', drawn: 0, scored: 0 };
     ui.hidden = true; ui.innerHTML = ''; dlg.hidden = true; hud.hidden = false; hud.classList.remove('film'); hudKey = ''; view.paused = false;
-    hud.innerHTML = `<div class="score"><span class="tm" style="--c:${mine.kit.c1}">${crest(me(), 72)}${esc(shorts[0])}</span><span id="hs">0:0</span><span class="tm" style="--c:${opp.kit.c1}">${esc(shorts[1])}${crest(opp, 72)}</span><time id="ht">1.</time></div><span class="coins hudcoins" id="hc" hidden></span><div class="hr"><button class="icon" data-act="pause" aria-label="Pause">${I.pause}</button></div><button class="btn subbtn" data-act="wechsel" id="hsub">${I.swap}<span>Auswechseln</span><em id="hsn">5</em></button><div class="pens" id="hp" hidden></div><div class="msg" id="hm" hidden aria-live="polite"></div><div class="hint" id="hh" hidden></div><div class="replay" id="hr" hidden><b>Wiederholung</b><span>Tippen zum Überspringen</span></div>`;
+    hud.innerHTML = `<div class="score"><span class="tm" style="--c:${mine.kit.c1}">${crest(me(), 72)}${esc(shorts[0])}</span><span id="hs">0:0</span><span class="tm" style="--c:${opp.kit.c1}">${esc(shorts[1])}${crest(opp, 72)}</span><time id="ht">1.</time></div><span class="coins hudcoins" id="hc" hidden></span><div class="hr"><button class="icon" data-act="pause" aria-label="Pause">${I.pause}</button></div><button class="btn subbtn" data-act="wechsel" id="hsub">${I.swap}<span>Auswechseln</span><em id="hsn">5</em></button><button class="btn runbtn" data-act="laufen" id="hrun" hidden>${I.run}<span>Laufen</span></button><div class="pens" id="hp" hidden></div><div class="msg" id="hm" hidden aria-live="polite"></div><div class="hint" id="hh" hidden></div><div class="replay" id="hr" hidden><b>Wiederholung</b><span>Tippen zum Überspringen</span></div>`;
     if (duel) $('#ht').hidden = true;
     paint(hud);
-    view.startMatch(m, [mine, opp], save.ball);
+    view.level = save.club.stadion; view.startMatch(m, [mine, opp], save.ball);
     view.onStroke = () => { if (game && game.msgT > 0 && !$('#hm').hidden) { game.msgT = 0; $('#hm').hidden = true; } };
     view.onDraw = (k) => { game.drawn++; if (k === 'shot') game.scored++; };
     SUT.sound.set(save.sound); SUT.sound.crowd(0.1);
@@ -373,14 +414,14 @@
   function events() {
     const { m, opp } = game, FX = SUT.sound;
     for (const e of m.events.splice(0)) {
-      if (e.type === 'kick') FX.play('kick', e.power);
+      if (e.type === 'kick') { FX.play('kick', e.power); view.dirt(m.ball.x, m.ball.z, e.kind === 'shot' ? 11 : 5); }
       if (e.type === 'whistle') FX.play('whistle');
       if (e.type === 'chance') view.slow = 0.75;
-      if (e.type === 'ring') { count('ring'); if (e.value === 500) count('gold'); save.coins += e.value; save.stats.targets++; store(); game.ring = e; FX.play('coin'); }
+      if (e.type === 'ring') { count('ring'); if (e.kind === 'gold') count('gold'); save.coins += e.value; save.stats.targets++; store(); game.ring = e; FX.play('coin'); }
       if (e.type === 'goal') {
         if (!e.pen) view.markGoal();
         if (e.team === 0) { count('goal'); if (e.free) count('free'); if (e.cross) count('cross'); if (e.dist > 18) count('far'); }
-        FX.play('goal'); if (view.stadium) view.stadium.cheer = e.team === 0 ? 1.4 : 0.4; view.shake = 0.5; if (view.stadium) view.stadium.goals[e.team].hit = 1;
+        FX.play('goal'); if (view.stadium) view.stadium.cheer = e.team === 0 ? 1.4 : 0.4; view.shake = 0.5; view.scoreboard(true); if (e.team === 0) { view.fire = 2.4; if (view.stadium) view.stadium.tifo = 6; } if (view.stadium) view.stadium.goals[e.team].hit = 1;
         const who = e.name || (e.team ? opp.name : me().name);
         game.scorers.push({ ...e, name: (e.name || 'Eigentor') + (e.pen ? ', Elfmeter' : e.free ? ', Freistoß' : '') });
         if (e.team === 0) { save.stats.goals++; store(); view.party([me().kit.c1, me().kit.c2, '#ffd23c', '#ffffff']); }
@@ -391,6 +432,7 @@
       if (e.type === 'post') { FX.play('post'); view.shake = 0.35; msg('Pfosten!', '', 1); }
       if (e.type === 'miss' && e.near) { FX.play('ooh'); msg('Knapp vorbei!', '', 0.9); }
       if (e.type === 'tackle' || e.type === 'block') FX.play('tackle');
+      if (e.type === 'tackle' || e.type === 'tacklemiss' || e.type === 'foul') view.dirt(m.ball.x, m.ball.z, 13, 2.8);
       if (e.type === 'tackle' && e.team === 0) count('steal');
       if (e.type === 'pass' && e.team === 0) count('pass');
       if (e.type === 'block' && e.wall) msg('Mauer!', e.team ? 'Zieh den Strich in einer Kurve außen herum' : 'Deine Mauer hält', 1.3);
@@ -411,13 +453,13 @@
     if (game.duel) t = !P ? '' : P.state === 'hide' ? `${game.names[1 - P.turn]} im Tor: Tippe heimlich an, wohin du springst. ${game.names[P.turn]} schaut weg` : P.state === 'aim' ? `${game.names[P.turn]}: Zieh deinen Elfmeter ins Tor` : '';
     else if (P && P.state !== 'done') t = P.turn === 0 ? (P.state === 'aim' ? 'Zieh deinen Elfmeter ins Tor' : '') : P.state === 'aim' || (P.state === 'run' && !P.dive) ? 'Wisch vom Torwart dorthin, wo er springen soll' : '';
     else if (m.phase === 'play' && !view.draw) {
-      const learn = save.stats.played < 2, o = b.owner;
+      const learn = save.stats.played < 2 || (m.easy && game.drawn < 2), o = b.owner;
       if (o && o.team === 0) {
         if (m.free && o === m.setPiece) t = 'Freistoß: Zieh den Strich in einer Kurve um die Mauer ins Tor';
         else if (m.setPiece && b.z < -30) t = 'Ecke: Zieh eine Flanke vors Tor';
         else if (o.i === 0) t = learn ? 'Dein Torwart hat den Ball: Zieh einen Strich zu einem Mitspieler' : '';
         else if (learn && b.z < -12 && game.scored < 2) t = 'Jetzt schießen: Zieh einen Strich ins Tor. Die Ziele bringen Münzen';
-        else if (learn && game.drawn < 4) t = 'Zieh einen Strich vom Ball zu einem Mitspieler';
+        else if (learn && game.drawn < 4) t = m.easy ? (game.drawn > 1 && !game.ran ? 'Niemand frei? Tippe auf „Laufen“, dann geht es kurz weiter' : 'Das Spiel wartet auf dich: Zieh einen Strich zu einem Mitspieler') : 'Zieh einen Strich vom Ball zu einem Mitspieler';
       } else if (learn && o && o.team === 1 && m.clock > 15 && m.clock < 90) t = 'Tippe aufs Feld: Dein nächster Spieler greift an';
     }
     if (t !== game.hintKey) { game.hintKey = t; const h = $('#hh'); h.textContent = t; h.hidden = !t; h.classList.toggle('up', !!P); }
@@ -426,6 +468,7 @@
   function hudTick(dt) {
     const { m } = game, P = m.pen, k = [m.score, m.minute(), m.coins, m.subsLeft[0], P && P.kicks.map((x) => x.join()).join('|'), !!P].join();
     if (game.msgT > 0 && (game.msgT -= dt) <= 0) $('#hm').hidden = true;
+    const w = m.waiting() && !view.draw; if (w !== game.wait) { game.wait = w; hud.classList.toggle('wartet', w); $('#hrun').hidden = !w || !!m.free; }
     if (k === hudKey) return; hudKey = k;
     $('#hs').textContent = game.duel && P ? P.kicks.map((q) => q.filter(Boolean).length).join(':') : m.score.join(':'); $('#ht').textContent = P ? '11 m' : m.minute() + '.'; $('#hsn').textContent = m.subsLeft[0];
     $('#hsub').hidden = !m.subsLeft[0] || !!P;
@@ -439,7 +482,7 @@
   function closeDlg() { dlg.hidden = true; view.paused = false; }
   function pauseMenu() {
     if (!game || game.done) return;
-    box('Pause', `<p>${game.cup ? 'Im Turnier zählt Aufgeben als Niederlage: Dann bist du raus.' : game.liga ? 'In der Liga zählt Aufgeben als 0:3.' : game.duel ? 'Wollt ihr aufhören?' : 'Wenn du das Freundschaftsspiel abbrichst, zählt es nicht.'}</p>${game.duel ? '' : `<button class="schalter" role="switch" aria-checked="${save.replay}" data-act="wiederholung"><span>Wiederholung nach jedem Tor</span><i></i></button>`}`, `<button class="btn" data-act="aufgeben">${game.cup || game.liga ? 'Aufgeben' : 'Spiel abbrechen'}</button><button class="btn hot" data-act="weiter">Weiterspielen</button>`);
+    box('Pause', `<p>${game.cup ? 'Im Turnier zählt Aufgeben als Niederlage: Dann bist du raus.' : game.liga ? 'In der Liga zählt Aufgeben als 0:3.' : game.duel ? 'Wollt ihr aufhören?' : 'Wenn du das Freundschaftsspiel abbrichst, zählt es nicht.'}</p>${game.duel ? '' : `<button class="schalter" role="switch" aria-checked="${save.easy}" data-act="einfach"><span>Einfacher Modus: Das Spiel wartet auf deinen Strich</span><i></i></button><button class="schalter" role="switch" aria-checked="${save.replay}" data-act="wiederholung"><span>Wiederholung nach jedem Tor</span><i></i></button>`}`, `<button class="btn" data-act="aufgeben">${game.cup || game.liga ? 'Aufgeben' : 'Spiel abbrechen'}</button><button class="btn hot" data-act="weiter">Weiterspielen</button>`);
   }
   function subMenu() {
     const m = game && game.m; if (!m || game.done || m.pen || m.phase === 'end') return;
@@ -455,10 +498,10 @@
   function quit() {
     if (!game || game.done) return;
     if (game.cup) {
-      const m = game.m; game.done = true; save.stats.played++; save.stats.losses++;
+      const m = game.m; game.done = true; save.stats.played++; save.stats.losses++; save.stats.streak = 0;
       SUT.cupAdvance(save.cup, m.score[0], Math.max(m.score[1], m.score[0] + 1), null, false); store();
       sel.after = 'turnier';
-    } else if (game.liga) { game.done = true; save.stats.played++; save.stats.losses++; SUT.leagueAdvance(save.league, 0, 3); leagueDone(); store(); sel.after = 'liga'; }
+    } else if (game.liga) { game.done = true; save.stats.played++; save.stats.losses++; save.stats.streak = 0; SUT.leagueAdvance(save.league, 0, 3); leagueDone(); store(); sel.after = 'liga'; }
     else sel.after = game.duel ? 'duell' : 'freund';
     ACT.ende();
   }
@@ -477,11 +520,12 @@
     if (game.duel) return duelEnd();
     const { m, cup, opp } = game, w = m.winner(), pens = m.pen && m.pen.result, st = save.stats; game.done = true;
     st.played++; if (w === 0) st.wins++; else if (w === 1) st.losses++; else st.draws++;
-    const win = w === 0 ? 1000 : 0; save.coins += win;
+    if (w === 0) st.streak++; else if (w === 1) st.streak = 0;
+    const pay = SUT.matchPay({ result: w, goals: m.score[0], against: m.score[1], strength: m.strength[1], streak: st.streak, club: save.club });
     if (w === 0) { count('win'); if (!m.score[1]) count('clean'); if (m.wx.id === 'regen' || m.wx.id === 'schnee') count('wet'); }
     let title = w === 0 ? 'Gewonnen!' : w === 1 ? 'Verloren' : 'Unentschieden', extra = '';
     if (cup) {
-      const r = SUT.ROUNDS[save.cup.round]; SUT.cupAdvance(save.cup, m.score[0], m.score[1], pens, w === 0);
+      const r = SUT.ROUNDS[save.cup.round]; if (w === 0) pay.push({ text: `Prämie ${r}`, coins: SUT.CUP_PRIZE[save.cup.round] }); SUT.cupAdvance(save.cup, m.score[0], m.score[1], pens, w === 0);
       if (save.cup.state === 'won') { st.titles++; title = 'Pokalsieger!'; extra = trophy(); }
       else extra = `<p style="text-align:center">${w === 0 ? `Ihr steht im ${SUT.ROUNDS[save.cup.round]}.` : `Ausgeschieden im ${r}.`}</p>`;
     }
@@ -492,13 +536,14 @@
       if (lg.state === 'done' && pl === 1) extra = trophy();
       extra += `<p style="text-align:center">${lg.state === 'done' ? `Saison beendet: Platz ${pl} in der ${SUT.LEAGUES[lg.level]}.` : `Ihr seid jetzt auf Platz ${pl}.`}</p>`;
     }
+    save.coins += pay.reduce((s, x) => s + x.coins, 0);
     store(); sel.after = cup ? 'turnier' : game.liga ? 'liga' : 'freund';
     SUT.sound.play(w === 0 ? 'win' : 'lose'); if (w === 0) view.party([me().kit.c1, me().kit.c2, '#ffd23c', '#ffffff']);
     const goals = game.scorers.map((g) => `${g.minute}. ${esc(g.name)} (${esc(g.team ? opp.short : me().short)})`).join(', ');
     const g0 = game;
     setTimeout(() => {
       if (game !== g0) return;
-      box(title, `${extra}<div class="vs" style="${vsCol(me(), opp)}"><div>${crest(me(), 160)}${esc(me().name)}</div><div class="final">${m.score.join(':')}</div><div>${crest(opp, 160)}${esc(opp.name)}</div></div>${pens ? `<p style="text-align:center">${pens.join(':')} im Elfmeterschießen</p>` : ''}${goals ? `<p class="sub" style="text-align:center">${goals}</p>` : ''}<div class="sum"><div><span>Sieg</span><b>${COIN}${num(win)}</b></div><div><span>${m.targetsHit} ${m.targetsHit === 1 ? 'Ziel' : 'Ziele'} im Tor getroffen</span><b>${COIN}${num(m.coins)}</b></div>${prize ? `<div><span>Prämie für die Saison</span><b>${COIN}${num(prize)}</b></div>` : ''}${game.tasks.map((t) => `<div><span>Aufgabe: ${esc(t.text)}</span><b>${COIN}${num(t.coins)}</b></div>`).join('')}<div class="tot"><span>Deine Münzen</span><b>${COIN}${num(save.coins)}</b></div></div>`, cup ? '<button class="btn hot" data-act="ende">Weiter zum Turnier</button>' : game.liga ? '<button class="btn hot" data-act="ende">Weiter zur Tabelle</button>' : '<button class="btn" data-act="ende">Zum Menü</button><button class="btn hot" data-act="nochmal">Noch ein Spiel</button>');
+      box(title, `${extra}<div class="vs" style="${vsCol(me(), opp)}"><div>${crest(me(), 160)}${esc(me().name)}</div><div class="final">${m.score.join(':')}</div><div>${crest(opp, 160)}${esc(opp.name)}</div></div>${pens ? `<p style="text-align:center">${pens.join(':')} im Elfmeterschießen</p>` : ''}${goals ? `<p class="sub" style="text-align:center">${goals}</p>` : ''}<div class="sum">${pay.map((x) => `<div><span>${x.text}</span><b>${COIN}${num(x.coins)}</b></div>`).join('')}${m.coins ? `<div><span>${m.targetsHit} ${m.targetsHit === 1 ? 'Ziel' : 'Ziele'} im Tor getroffen</span><b>${COIN}${num(m.coins)}</b></div>` : ''}${prize ? `<div><span>Prämie für die Saison</span><b>${COIN}${num(prize)}</b></div>` : ''}${game.tasks.map((t) => `<div><span>Aufgabe: ${esc(t.text)}</span><b>${COIN}${num(t.coins)}</b></div>`).join('')}<div class="tot"><span>Deine Münzen</span><b>${COIN}${num(save.coins)}</b></div></div>`, cup ? '<button class="btn hot" data-act="ende">Weiter zum Turnier</button>' : game.liga ? '<button class="btn hot" data-act="ende">Weiter zur Tabelle</button>' : '<button class="btn" data-act="ende">Zum Menü</button><button class="btn hot" data-act="nochmal">Noch ein Spiel</button>');
     }, 1300);
   }
 

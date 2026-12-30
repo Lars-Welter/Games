@@ -15,11 +15,14 @@
   const FORM = [[0, 0.02], [-8.5, 0.22], [8.5, 0.22], [-15, 0.48], [0, 0.42], [15, 0.48], [0, 0.72]];
 
   class Match {
-    constructor({ squads, strength = [3, 3], duration = 240, cup = false, auto = false, weather = 'abend', duel = false, rand = Math.random }) {
+    constructor({ squads, strength = [3, 3], duration = 240, cup = false, auto = false, weather = 'abend', duel = false, easy = false, club = {}, rand = Math.random }) {
       this.rand = rand;
       this.cup = cup;
       this.auto = auto; // true: auch Mannschaft 0 wird vom Computer gespielt (nur für Tests)
       this.duration = duration;
+      this.easy = easy; // einfacher Modus: Das Spiel steht, solange die eigene Mannschaft den Ball hat
+      this.runT = 0;
+      this.club = club; // Ausbaustufen des eigenen Vereins
       this.strength = strength;
       this.wx = SUT.weather(weather);
       this.duel = duel; // Elfmeterschießen zu zweit an einem Gerät
@@ -63,9 +66,10 @@
       const r = this.rand, side = r() < 0.5 ? -1 : 1;
       let o;
       for (let n = 0; n < 12; n++) {
-        if (kind === 'gold') o = { x: side * (GW - 0.62), y: GH - 0.62, r: 0.48, value: 500 };
-        else if (kind === 'silber') o = { x: (r() < 0.5 ? -1 : 1) * (GW - 0.75 - r() * 0.4), y: 0.62 + r() * 0.3, r: 0.55, value: 250 };
-        else o = { x: (r() - 0.5) * 3.4, y: 0.8 + r() * 1.2, r: 0.66, value: 100 };
+        const big = 1 + 0.07 * (this.club.ziele || 0), R = { gold: 0.48, silber: 0.55, bronze: 0.66 }[kind] * big;
+        if (kind === 'gold') o = { x: side * (GW - 0.14 - R), y: GH - 0.14 - R, r: R, value: 1000 };
+        else if (kind === 'silber') o = { x: (r() < 0.5 ? -1 : 1) * (GW - 0.2 - R - r() * 0.4), y: 0.07 + R + r() * 0.3, r: R, value: 500 };
+        else o = { x: (r() - 0.5) * 3.4, y: Math.min(0.14 + R + r() * 1.1, GH - 0.06 - R), r: R, value: 200 };
         if (this.rings.every((q) => q.kind === kind || hyp(q.x - o.x, q.y - o.y) > q.r + o.r + 0.1)) break;
       }
       return { kind, ...o };
@@ -245,7 +249,7 @@
       const skill = k.data.def / 100, need = Math.abs(q.x - k.x) + Math.max(0, q.y - 1.7) * 0.9;
       const react = 0.32 - skill * 0.16 + Math.min(0.26, Math.abs(path.maxDev) * 0.06);
       const reach = 1.05 + Math.max(0, T - react) * (3.6 + skill * 3);
-      const prob = clamp((path.wall ? 0.7 : 0.62) + (Math.min(reach, 3.3) - need) * 0.4, 0.06, 0.93);
+      const prob = clamp((path.wall ? 0.7 : 0.62) - (this.easy && t === 0 ? 0.08 : 0) + (Math.min(reach, 3.3) - need) * 0.4, 0.06, 0.93);
       const save = on && this.rand() < prob;
       const short = save ? 1 : clamp((reach * 0.75) / Math.max(need, 0.5), 0.25, 0.8);
       path.save = { k, save, at, T, x: save ? q.x : lerp(k.x, q.x, short), y: save ? q.y : Math.min(q.y, 1.6) * short, z: k.z, x0: k.x, z0: k.z, catch: save && (need < 1.1 || this.rand() < 0.35) && this.rand() < this.wx.grip, lead: Math.min(0.5, T * 0.8) };
@@ -265,12 +269,22 @@
       else { this.queued = spec; this.ev('queued', {}); }
       return true;
     }
+    // Einfacher Modus: Wer den Ball angenommen hat, hat alle Zeit der Welt
+    waiting() {
+      const o = this.ball.owner;
+      return !!(this.easy && !this.auto && !this.pen && this.phase === 'play' && o && o.team === 0 && this.runT <= 0 && (this.setPiece === o || o.hold >= 0.3));
+    }
+    // Kurz weiterlaufen lassen, damit sich die Mitspieler anbieten
+    userRun() {
+      if (!this.waiting() || this.free) return false;
+      this.runT = 1.2; return true;
+    }
     // Antippen bei gegnerischem Ballbesitz: der nächste Spieler attackiert
     userPress() {
       if (this.phase !== 'play' || this.pressCd > 0) return false;
       const o = this.ball.owner;
       if (!o || o.team !== 1 || this.setPiece) return false;
-      this.pressT = 1.3; this.pressCd = 2.2;
+      const k = this.club.press || 0; this.pressT = 1.3 + k * 0.08; this.pressCd = 2.2 - k * 0.22;
       this.ev('press', {});
       return true;
     }
@@ -294,6 +308,8 @@
       for (let i = 0; i < n; i++) this.tick(dt / n, real / n);
     }
     tick(dt, real) {
+      if (this.waiting()) return;
+      this.runT = Math.max(0, this.runT - dt);
       this.pressT = Math.max(0, this.pressT - dt);
       this.pressCd = Math.max(0, this.pressCd - dt);
       if (this.pen) return this.penTick(dt);
@@ -404,7 +420,8 @@
         p.vx += ax * k; p.vz += az * k;
         p.x = clamp(p.x + p.vx * dt, -W - 1.5, W + 1.5); p.z = clamp(p.z + p.vz * dt, -L - 1, L + 1);
         const v = hyp(p.vx, p.vz);
-        if (play) p.stamina = Math.max(0.05, p.stamina - (dt * v * v * 1.5 * (1.35 - p.data.stamina / 130)) / 9500 * (240 / this.duration) - (dt * 0.0006 * 240) / this.duration);
+        const tire = p.team ? 1 : 1 - 0.08 * (this.club.kraft || 0);
+        if (play) p.stamina = Math.max(0.05, p.stamina - tire * (dt * v * v * 1.5 * (1.35 - p.data.stamina / 130)) / 9500 * (240 / this.duration) - tire * (dt * 0.0006 * 240) / this.duration);
         const want = p.act && p.act.type === 'cheer' && v < 2.5 ? 0 : v > 0.7 ? Math.atan2(p.vx, p.vz) : p === b.owner ? p.heading : Math.atan2(b.x - p.x, b.z - p.z);
         if (!(p.act && (p.act.type === 'kick' || p.act.type === 'header'))) {
           let da = want - p.heading; da = Math.atan2(Math.sin(da), Math.cos(da));
@@ -587,7 +604,7 @@
         const rr = P.kind === 'shot' ? 0.75 : 0.95;
         if (b.y < 1.85 && dist(o, b) < rr) {
           P.checked.add(o);
-          const base = P.kind === 'shot' ? 0.5 : 0.52 + this.strength[o.team] * 0.05 + (o.data.def - 60) * 0.004;
+          const base = P.kind === 'shot' ? 0.5 : (0.52 + this.strength[o.team] * 0.05 + (o.data.def - 60) * 0.004 - (P.kicker.data.pass - 64) * 0.005) * (this.easy && o.team ? 0.65 : 1);
           if (this.rand() < (o.i === 0 ? 0.95 : base)) {
             if (P.kind === 'shot') {
               b.path = null; b.lastTeam = o.team; b.noPick = 0.3;
@@ -674,7 +691,7 @@
           if (o.stun > 0 || o.tackleCd > 0 || dist(o, p) > 1.25 || p.hold < 0.45) continue;
           const press = o.team === 0 && this.pressT > 0;
           const base = o.team === 1 ? 0.24 + this.strength[1] * 0.05 : 0.58 - this.strength[1] * 0.015;
-          const pr = clamp(base + (o.data.def - p.data.speed) * 0.005 + (press ? 0.22 : 0), 0.12, 0.85);
+          const pr = clamp(base + (o.data.def - p.data.speed) * 0.005 - (p.data.drib - 66) * 0.005 + (press ? 0.22 + 0.04 * (this.club.press || 0) : 0), 0.08, 0.9) * (this.easy && o.team ? 0.6 : 1);
           o.act = { type: 'slide', t: 0, dur: 0.6 };
           if (this.rand() < pr) {
             p.stun = 0.7; p.act = { type: 'trip', t: 0, dur: 0.7 };
@@ -691,7 +708,7 @@
       const human = p.team === 0 && !this.auto;
       if (human) {
         // Kommt lange kein Strich, spielt der Spieler selbst einen kurzen Pass
-        if ((this.setPiece && p.hold > (this.free ? 14 : 9)) || (p.i === 0 && p.hold > 7)) this.aiPass(p, true);
+        if (!this.easy && ((this.setPiece && p.hold > (this.free ? 14 : 9)) || (p.i === 0 && p.hold > 7))) this.aiPass(p, true);
         return;
       }
       p.think -= dt;

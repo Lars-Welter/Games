@@ -140,7 +140,7 @@
     gold: (x, y, z) => { const [a, e] = near2(x, y, z); return a > 0.93 ? H('#b97a08') : e < 0.02 ? H('#8d5a00') : H('#ffd23c'); },
   };
   SUT.ballCanvas = function (id) {
-    const w = 256, h = 128, c = cv(w, h), g = c.getContext('2d'), im = g.createImageData(w, h), f = PAINT[id] || PAINT.klassik;
+    const w = 512, h = 256, c = cv(w, h), g = c.getContext('2d'), im = g.createImageData(w, h), f = PAINT[id] || PAINT.klassik;
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
       const th = ((j + 0.5) / h) * Math.PI, ph = ((i + 0.5) / w) * Math.PI * 2;
       const q = f(-Math.cos(ph) * Math.sin(th), Math.cos(th), Math.sin(ph) * Math.sin(th)), k = (j * w + i) * 4;
@@ -164,6 +164,47 @@
       if (A) { im.data[k] = R / A; im.data[k + 1] = G / A; im.data[k + 2] = B / A; im.data[k + 3] = (A / (S * S)) * 255; }
     }
     g.putImageData(im, 0, 0); return c;
+  };
+
+  // Halme von oben als Graustufen, mittelgrau im Schnitt. Kachelt nahtlos und liegt im Shader über dem Rasen
+  SUT.bladeCanvas = function () {
+    const S = 256, c = cv(S, S), g = c.getContext('2d'), r = SUT.prng(9); g.fillStyle = '#808080'; g.fillRect(0, 0, S, S); g.lineCap = 'round';
+    for (let i = 0; i < 2600; i++) {
+      const x = r() * S, y = r() * S, a = -1.57 + (r() - 0.5) * 1.5, l = 7 + r() * 15, b = (r() - 0.5) * 7, up = i / 2600, v = r() < 0.5 ? 40 + up * 50 : 150 + up * 90;
+      g.strokeStyle = `rgba(${v | 0},${v | 0},${v | 0},.6)`; g.lineWidth = 1.1 + r() * 1.3;
+      for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { if (x + ox < -25 || x + ox > S + 25 || y + oy < -25 || y + oy > S + 25) continue; g.beginPath(); g.moveTo(x + ox, y + oy); g.quadraticCurveTo(x + ox + Math.cos(a) * l * 0.5 + b, y + oy + Math.sin(a) * l * 0.5, x + ox + Math.cos(a) * l, y + oy + Math.sin(a) * l); g.stroke(); }
+    }
+    return c;
+  };
+  // Tornetz: eine Masche mit Knoten
+  SUT.netCanvas = function () {
+    const S = 64, c = cv(S, S), g = c.getContext('2d'); g.strokeStyle = '#fff'; g.lineWidth = 5.5; g.beginPath(); g.moveTo(S / 2, 0); g.lineTo(S / 2, S); g.moveTo(0, S / 2); g.lineTo(S, S / 2); g.stroke();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(S / 2, S / 2, 6, 0, 7); g.fill(); return c;
+  };
+  // Banner der Fans am Zaun
+  SUT.bannerCanvas = function (text, c1, c2) {
+    const c = cv(512, 96), g = c.getContext('2d'); g.fillStyle = c1; g.fillRect(0, 0, 512, 96); g.fillStyle = c2; g.fillRect(0, 7, 512, 6); g.fillRect(0, 83, 512, 6);
+    g.font = '58px "Changa One", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 52, 480);
+    for (let i = 0; i < 12; i++) { const l = g.createLinearGradient(i * 43, 0, i * 43 + 43, 0); l.addColorStop(0, 'rgba(0,0,0,.10)'); l.addColorStop(0.5, 'rgba(255,255,255,.09)'); l.addColorStop(1, 'rgba(0,0,0,.10)'); g.fillStyle = l; g.fillRect(i * 43, 0, 43, 96); }
+    return c;
+  };
+  // Blockfahne mit großem Wappen auf Streifen
+  SUT.drawTifo = function (g, team) {
+    const w = g.canvas.width, h = g.canvas.height, { c1, c2 } = team.kit, d = SUT.colorDist(c1, c2) > 60 ? c2 : '#ffffff'; g.fillStyle = c1; g.fillRect(0, 0, w, h); g.fillStyle = d;
+    for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * 0.35 * 1.02; g.beginPath(); g.moveTo(w / 2, h * 0.62); g.arc(w / 2, h * 0.62, w, a - 0.085, a + 0.085); g.fill(); }
+    g.fillStyle = c1; g.beginPath(); g.arc(w / 2, h / 2, h * 0.46, 0, 7); g.fill(); g.lineWidth = 9; g.strokeStyle = d; g.stroke(); g.strokeRect(5, 5, w - 10, h - 10); g.drawImage(SUT.crestCanvas(team, 256), w / 2 - h * 0.35, h * 0.15, h * 0.7, h * 0.7);
+  };
+  // Videowand: Wappen, Spielstand oder Vereinsname
+  SUT.drawScreen = function (g, o) {
+    const w = g.canvas.width, h = g.canvas.height, l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, '#0d3550'); l.addColorStop(1, '#061a2b'); g.fillStyle = l; g.fillRect(0, 0, w, h);
+    g.save(); g.globalAlpha = 0.5; for (const [i, t] of o.teams.entries()) { g.fillStyle = t.kit.c1; g.beginPath(); const s = i ? 1 : -1, x = i || o.teams.length < 2 ? w : 0; if (o.teams.length < 2) { g.moveTo(w * 0.62, 0); g.lineTo(w, 0); g.lineTo(w, h); g.lineTo(w * 0.46, h); } else { g.moveTo(x, 0); g.lineTo(w / 2 + s * w * 0.2, 0); g.lineTo(w / 2 + s * w * 0.3, h); g.lineTo(x, h); } g.fill(); } g.restore();
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    if (o.teams.length > 1) {
+      o.teams.forEach((t, i) => g.drawImage(SUT.crestCanvas(t, 128), i ? w - 134 : 14, h / 2 - 60, 120, 120));
+      g.font = `${o.big ? 112 : 104}px "Changa One", sans-serif`; g.fillText(o.text, w / 2, o.small ? h * 0.43 : h * 0.53, w - 270); if (o.small) { g.font = '34px "Changa One", sans-serif'; g.fillStyle = '#ffd23c'; g.fillText(o.small, w / 2, h * 0.84, w - 250); }
+    } else { g.drawImage(SUT.crestCanvas(o.teams[0], 128), 20, h / 2 - 66, 132, 132); g.font = '66px "Changa One", sans-serif'; g.fillText(o.text, w / 2 + 76, h * 0.53, w - 190); }
+    // feine Zeilen wie bei echten Leuchtdioden
+    g.fillStyle = 'rgba(0,10,20,.2)'; for (let y = 0; y < h; y += 4) g.fillRect(0, y, w, 1.5);
   };
 
   // ---------- Rasen mit Linien ----------

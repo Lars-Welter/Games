@@ -205,9 +205,9 @@ test('Training und Ausrüstung kommen in der Mannschaft an', () => {
   assert.ok(s.players.every((p, i) => SUT.trainable(i).every(([k]) => p.up[k] === 0)), 'am Anfang ist nichts trainiert');
   s.players[6].up.shot = 5; s.players[0].up.def = 2; s.look = { cheer: 'salto', boots: 'gold', gloves: 'rot' };
   const q = SUT.mySquad(SUT.fixSave(JSON.parse(JSON.stringify(s))));
-  assert.strictEqual(q[6].shot, Math.min(97, base + 15)); assert.strictEqual(q[6].cheer, 'salto'); assert.ok(q[6].boots && q[0].gloves); assert.strictEqual(q[0].def, SUT.BASE_STATS[0].def + 6);
+  assert.strictEqual(q[6].shot, base + 15); assert.strictEqual(q[6].cheer, 'salto'); assert.ok(q[6].boots && q[0].gloves); assert.strictEqual(q[0].def, SUT.BASE_STATS[0].def + 6);
   const bad = SUT.fixSave({ v: 1, players: [{ up: { def: 99, shot: 'x' } }], look: { cheer: 'gibtsnicht' }, league: { teams: 3 }, daily: 5, duel: 7 });
-  assert.strictEqual(bad.players[0].up.def, 5); assert.strictEqual(bad.look.cheer, 'sprung'); assert.strictEqual(bad.league, null); assert.strictEqual(bad.duel.length, 2);
+  assert.strictEqual(bad.players[0].up.def, SUT.TRAIN_PRICE.length); assert.strictEqual(bad.look.cheer, 'sprung'); assert.strictEqual(bad.league, null); assert.strictEqual(bad.duel.length, 2);
 });
 
 test('Liga: jeder spielt gegen jeden, Tabelle, Auf- und Abstieg', () => {

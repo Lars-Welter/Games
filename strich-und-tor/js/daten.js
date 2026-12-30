@@ -40,10 +40,35 @@
   };
   SUT.gear = (kind, id) => SUT.GEAR[kind].find((x) => x.id === id) || SUT.GEAR[kind][0];
 
-  // Training: fünf Stufen je Wert, jede bringt 3 Punkte
-  SUT.TRAIN_PRICE = [500, 1000, 2000, 4000, 8000];
+  // Training: acht Stufen je Wert, jede bringt 3 Punkte
+  SUT.TRAIN_PRICE = [300, 600, 1000, 1600, 2500, 4000, 6000, 9000];
   SUT.TRAIN_STEP = 3;
-  SUT.trainable = (i) => (i === 0 || i === 7 ? [['def', 'Paraden']] : [['speed', 'Tempo'], ['shot', 'Schuss'], ['def', 'Abwehr'], ['stamina', 'Ausdauer']]);
+  SUT.trainable = (i) => (i === 0 || i === 7 ? [['def', 'Paraden'], ['speed', 'Herauslaufen'], ['pass', 'Abspiel']] : [['speed', 'Tempo'], ['shot', 'Schuss'], ['pass', 'Pass'], ['drib', 'Dribbling'], ['def', 'Abwehr'], ['stamina', 'Ausdauer']]);
+
+  // Verein ausbauen: gilt für die ganze Mannschaft, fünf Stufen
+  SUT.CLUB = [
+    { id: 'sponsor', name: 'Sponsor', text: 'Nach jedem Spiel 10 % mehr Münzen je Stufe' },
+    { id: 'stadion', name: 'Stadion', text: 'Mehr Fans und Fahnen, dazu 150 Münzen Eintritt je Stufe und Spiel' },
+    { id: 'ziele', name: 'Große Ziele', text: 'Die Münzziele im Tor werden größer' },
+    { id: 'kraft', name: 'Kraftraum', text: 'Deine Spieler werden langsamer müde' },
+    { id: 'press', name: 'Pressing', text: 'Dein Angriff auf den Ball klappt öfter und ist schneller wieder bereit' },
+    { id: 'zeit', name: 'Ruhiger Blick', text: 'Im normalen Modus hält die Zeitlupe beim Zeichnen eine Sekunde länger' },
+  ];
+  SUT.CLUB_PRICE = [1000, 2500, 5000, 10000, 20000];
+
+  // ---------- Münzen ----------
+  // Abrechnung nach dem Spiel als Liste von Zeilen. Die Ziele im Tor werden schon im Spiel ausgezahlt.
+  SUT.matchPay = function ({ result, goals, against, strength, streak = 0, club = {} }) {
+    const rows = [], add = (text, coins) => coins && rows.push({ text, coins }), win = result === 0;
+    add(win ? 'Sieg' : result === 1 ? 'Antrittsgeld' : 'Unentschieden', win ? 1000 : result === 1 ? 300 : 600);
+    const n = Math.min(10, goals); add(`${n} ${n === 1 ? 'Tor' : 'Tore'}`, n * 200);
+    if (win) { add(`Gegner mit Stärke ${strength}`, strength * 200); if (!against) add('Ohne Gegentor', 500); if (streak > 1) add(`${streak} Siege in Folge`, 250 * (Math.min(streak, 5) - 1)); }
+    add('Eintritt im Stadion', 150 * (club.stadion || 0));
+    add('Sponsor', Math.round((rows.reduce((s, r) => s + r.coins, 0) * (club.sponsor || 0)) / 100) * 10);
+    return rows;
+  };
+  SUT.CUP_PRIZE = [1000, 1500, 2500, 8000]; // für jede gewonnene Runde
+  SUT.GIFT = 1000; // Geschenk, einmal am Tag
 
   // Wetter: ball = Tempo flacher Pässe, roll = Bremsen auf dem Rasen, run = Lauftempo, grip = wie sicher Torhüter festhalten
   SUT.WEATHER = [
@@ -122,6 +147,7 @@
     S(55, 40, 60, 84, 90), S(66, 48, 62, 74, 72), S(64, 50, 60, 76, 70), S(78, 64, 68, 52, 64), S(66, 66, 78, 64, 76), S(80, 66, 66, 50, 62), S(74, 80, 60, 40, 62),
     S(52, 38, 58, 66, 90), S(68, 46, 62, 72, 74), S(68, 64, 76, 62, 74), S(82, 62, 66, 48, 66), S(76, 76, 62, 42, 66),
   ];
+  [40, 55, 55, 74, 72, 76, 66, 40, 55, 68, 78, 64].forEach((d, i) => (SUT.BASE_STATS[i].drib = d));
   const NAMES = ['Milo', 'Jonas', 'Emre', 'Noah', 'Luca', 'Samu', 'Leo', 'Ben', 'Tariq', 'Finn', 'Kofi', 'Matteo'];
   const START_SKIN = [0, 1, 2, 4, 1, 3, 0, 0, 3, 0, 5, 1];
   const START_HC = [2, 1, 0, 0, 1, 0, 3, 5, 0, 4, 0, 1];
@@ -145,14 +171,15 @@
     const d = -13 + team.strength * 3;
     return SUT.BASE_STATS.map((b, i) => {
       const st = {};
-      for (const k in b) st[k] = Math.max(25, Math.min(97, Math.round(b[k] + d + (r() - 0.5) * 8)));
+      for (const k of ['speed', 'shot', 'pass', 'def', 'stamina']) st[k] = Math.max(25, Math.min(97, Math.round(b[k] + d + (r() - 0.5) * 8)));
+      st.drib = Math.max(25, Math.min(97, b.drib + d));
       return { name: names[i], number: SUT.NUMBERS[i], role: SUT.ROLES[i], hair: styles[Math.floor(r() * styles.length)].id, hairColor: SUT.HAIR_COLORS[Math.floor(r() * 7)], skin: SUT.SKINS[Math.floor(r() * 6)], cheer: SUT.GEAR.cheer[(i * 5 + team.strength) % 6].id, ...st };
     });
   };
 
   SUT.mySquad = (save) => save.players.map((p, i) => {
     const st = { ...SUT.BASE_STATS[i] };
-    for (const [k] of SUT.trainable(i)) st[k] = Math.min(97, st[k] + ((p.up || {})[k] || 0) * SUT.TRAIN_STEP);
+    for (const [k] of SUT.trainable(i)) st[k] += ((p.up || {})[k] || 0) * SUT.TRAIN_STEP;
     return { ...p, number: SUT.NUMBERS[i], role: SUT.ROLES[i], ...st, boots: SUT.gear('boots', save.look.boots).c, gloves: SUT.gear('gloves', save.look.gloves).c, cheer: save.look.cheer };
   });
 
@@ -166,8 +193,8 @@
     ball: 'klassik',
     owned: ['kurz', 'glatze'],
     players: NAMES.map((name, i) => ({ name, hair: i === 9 ? 'glatze' : 'kurz', hairColor: SUT.HAIR_COLORS[START_HC[i]], skin: SUT.SKINS[START_SKIN[i]], up: Object.fromEntries(SUT.trainable(i).map(([k]) => [k, 0])) })),
-    look: { cheer: 'sprung', boots: 'bunt', gloves: 'weiss' }, gear: [], replay: true, weather: 'zufall', duel: ['Spieler 1', 'Spieler 2'], daily: null, league: null,
-    stats: { played: 0, wins: 0, draws: 0, losses: 0, goals: 0, targets: 0, titles: 0, leagues: 0, days: 0 },
+    look: { cheer: 'sprung', boots: 'bunt', gloves: 'weiss' }, gear: [], club: Object.fromEntries(SUT.CLUB.map((c) => [c.id, 0])), easy: false, gift: '', replay: true, weather: 'zufall', duel: ['Spieler 1', 'Spieler 2'], daily: null, league: null,
+    stats: { played: 0, wins: 0, draws: 0, losses: 0, goals: 0, targets: 0, titles: 0, leagues: 0, days: 0, streak: 0 },
     cup: null,
   });
 
@@ -183,6 +210,8 @@
     for (const k in SUT.GEAR) out.look[k] = SUT.gear(k, out.look[k]).id;
     out.gear = Array.isArray(s.gear) ? s.gear.filter((x) => typeof x === 'string') : [];
     out.players.forEach((p, i) => { const up = {}; for (const [k] of SUT.trainable(i)) up[k] = Math.max(0, Math.min(SUT.TRAIN_PRICE.length, Math.floor(Number((p.up || {})[k]) || 0))); p.up = up; });
+    out.club = Object.fromEntries(SUT.CLUB.map((c) => [c.id, Math.max(0, Math.min(SUT.CLUB_PRICE.length, Math.floor(Number((s.club || {})[c.id]) || 0)))]));
+    out.easy = s.easy === true;
     out.duel = [0, 1].map((i) => String((Array.isArray(s.duel) && s.duel[i]) || d.duel[i]).slice(0, 12));
     if (!(s.league && Array.isArray(s.league.teams) && s.league.teams.length === 8 && Array.isArray(s.league.results) && SUT.LEAGUES[s.league.level])) out.league = null;
     if (!(s.daily && Array.isArray(s.daily.ids) && Array.isArray(s.daily.n))) out.daily = null;
@@ -254,12 +283,12 @@
   // ---------- Tagesaufgaben: drei am Tag, für alle dieselben ----------
   // key = Zähler, der im Spiel hochläuft (siehe app.js)
   SUT.TASKS = [
-    { id: 'sieg', key: 'win', n: 1, coins: 500, text: 'Gewinne ein Spiel' }, { id: 'tore', key: 'goal', n: 3, coins: 400, text: 'Schieße 3 Tore' },
-    { id: 'ziele', key: 'ring', n: 2, coins: 500, text: 'Triff 2 Ziele im Tor' }, { id: 'gold', key: 'gold', n: 1, coins: 700, text: 'Triff das goldene Ziel' },
-    { id: 'flanke', key: 'cross', n: 1, coins: 800, text: 'Triff nach einer Flanke' }, { id: 'freistoss', key: 'free', n: 1, coins: 1200, text: 'Triff mit einem Freistoß' },
-    { id: 'zunull', key: 'clean', n: 1, coins: 900, text: 'Gewinne ohne Gegentor' }, { id: 'wechsel', key: 'sub', n: 3, coins: 300, text: 'Wechsle 3 Spieler ein' },
-    { id: 'wetter', key: 'wet', n: 1, coins: 700, text: 'Gewinne bei Regen oder Schnee' }, { id: 'paesse', key: 'pass', n: 25, coins: 400, text: 'Spiele 25 Pässe zum Mitspieler' },
-    { id: 'ballklau', key: 'steal', n: 6, coins: 400, text: 'Nimm dem Gegner 6-mal den Ball ab' }, { id: 'fern', key: 'far', n: 1, coins: 900, text: 'Triff aus mehr als 18 Metern' },
+    { id: 'sieg', key: 'win', n: 1, coins: 1000, text: 'Gewinne ein Spiel' }, { id: 'tore', key: 'goal', n: 3, coins: 800, text: 'Schieße 3 Tore' },
+    { id: 'ziele', key: 'ring', n: 2, coins: 1000, text: 'Triff 2 Ziele im Tor' }, { id: 'gold', key: 'gold', n: 1, coins: 1400, text: 'Triff das goldene Ziel' },
+    { id: 'flanke', key: 'cross', n: 1, coins: 1600, text: 'Triff nach einer Flanke' }, { id: 'freistoss', key: 'free', n: 1, coins: 2400, text: 'Triff mit einem Freistoß' },
+    { id: 'zunull', key: 'clean', n: 1, coins: 1800, text: 'Gewinne ohne Gegentor' }, { id: 'wechsel', key: 'sub', n: 3, coins: 600, text: 'Wechsle 3 Spieler ein' },
+    { id: 'wetter', key: 'wet', n: 1, coins: 1400, text: 'Gewinne bei Regen oder Schnee' }, { id: 'paesse', key: 'pass', n: 25, coins: 800, text: 'Spiele 25 Pässe zum Mitspieler' },
+    { id: 'ballklau', key: 'steal', n: 6, coins: 800, text: 'Nimm dem Gegner 6-mal den Ball ab' }, { id: 'fern', key: 'far', n: 1, coins: 1800, text: 'Triff aus mehr als 18 Metern' },
   ];
   SUT.today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   SUT.dailyFor = function (day) {
