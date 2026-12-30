@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Mein Tierhof</title>
+<meta name="claude:search" content="Ein niedliches Tierpflege-Spiel für Kinder: Katze, Hund und Pferd streicheln, füttern, bürsten, baden, verkleiden und schlafen legen. Mit Minispielen wie Federangel, Ball werfen, Gassi gehen, Hufe auskratzen und Galopp auf der Weide. Bunt gezeichnete Szenen, Bedienung per Finger oder Maus. Virtuelles Haustier, Pet care game, ähnlich wie Tamagotchi.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" aria-label="Spielfläche"></canvas>
+
+<header id="top">
+  <button class="round" id="home" aria-label="Zurück zum Hof"></button>
+  <h1 id="title">Mein Tierhof</h1>
+  <div id="rings"></div>
+  <div class="pill" id="stars" aria-label="Sterne"><span id="starI"></span><b id="starN">0</b></div>
+  <button class="round" id="snd" aria-label="Ton an oder aus"></button>
+</header>
+
+<div id="tags"></div>
+<div id="toast" role="status"></div>
+
+<footer id="dock">
+  <div id="acts"></div>
+  <div id="play" hidden>
+    <div id="tray"></div>
+    <div id="card">
+      <div id="info"><p id="hint"></p><div id="bar"><i></i></div></div>
+      <button id="done">Fertig</button>
+    </div>
+  </div>
+</footer>
+
+<dialog id="ward" aria-labelledby="wardT">
+  <form method="dialog"><h2 id="wardT">Verkleiden</h2><button class="round" id="wardX" aria-label="Schließen"></button></form>
+  <div class="cols">
+    <canvas id="mirror" width="520" height="560" aria-label="Vorschau"></canvas>
+    <div>
+      <label for="nm">Name</label><input id="nm" maxlength="14" autocomplete="off" spellcheck="false">
+      <h3>Fell</h3><div id="furs" class="grid"></div>
+      <h3>Kopf</h3><div id="heads" class="grid"></div>
+      <h3>Hals</h3><div id="necks" class="grid"></div>
+      <p id="wardM" role="status"></p>
+    </div>
+  </div>
+</dialog>
+<div id="fade"></div>
+
+<script src="art.js"></script>
+<script src="scenes.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
