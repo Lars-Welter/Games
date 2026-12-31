@@ -183,15 +183,21 @@ const BG={
   },
   /* Tierarztpraxis */
   praxis(){
-    const f=G-60,w=V.w>760;box(0,0,V.w,V.h,grad(0,f,'#e2f7f1','#bfe8dc'));box(0,f-150,V.w,150,'#8fd6c4');for(let x=0;x<V.w;x+=50)for(let y=0;y<3;y++)R(x+3,f-147+y*50,44,44,6,(x/50+y)%2?'#a3dfd0':'#97dacb');box(0,f-158,V.w,10,'#fff');
-    box(0,f,V.w,V.h-f,grad(f,V.h,'#dfe9f2','#b7c8d8'));for(let x=-V.w;x<V.w*2;x+=90)line([[V.w/2+(x-V.w/2)*.9,f],[V.w/2+(x-V.w/2)*1.7,V.h]],'#ffffff90',3);
-    window_(w?V.w*.15:V.w*.13,f-(w?300:390),w?.9:.6,'#3fa98a');
-    /* Schrank mit Fläschchen, Poster, Lampe */
-    at(w?V.w*.85:V.w*.87,f-(w?250:360),()=>{R(-122,-112,244,212,14,'#4b2a3d18');R(-120,-116,240,210,14,'#fff');R(-106,-102,212,82,8,'#d9eef7');R(-106,-10,212,90,8,'#d9eef7');for(let r=0;r<2;r++)for(let i=0;i<6;i++){const k=['#ff5c8d','#ffc933','#4bb8ee','#a374e6','#59bd6b','#ff8a2b'][(i+r*2)%6],x=-88+i*35,y=r?80:-20;R(x-11,y-42,22,42,6,grad(y-42,y,mix(k,'#ffffff',.35),k));R(x-7,y-52,14,12,3,'#8fa3b8');R(x-8,y-28,16,14,2,'#fff')}},w?1:.56);
-    if(w)at(V.w*.33,f-300,()=>{R(-62,-80,124,160,8,'#fff');E(0,-20,34,30,'#ffd3ae');at(0,-6,I.paw,.95);R(-40,40,80,8,4,'#ff9dbb');R(-28,56,56,8,4,'#bfe8dc')});
-    if(w)at(V.w*.66,f-330,I.vet,1.3);
-    line([[V.w/2,0],[V.w/2,topY+26]],'#8fa3b8',9);D(`M${V.w/2-86},${topY+66} Q${V.w/2},${topY-14} ${V.w/2+86},${topY+66}Z`,'#e4eef5');E(V.w/2,topY+66,86,13,'#fff7cf');c.fillStyle='#fffbe055';c.beginPath();c.moveTo(V.w/2-80,topY+68);c.lineTo(V.w/2+80,topY+68);c.lineTo(V.w/2+250,G+40);c.lineTo(V.w/2-250,G+40);c.fill();
-    DET.praxis(V.w>760,f);vign();
+    const f=G-60,w=V.w>760,sh=f-158;
+    /* Wand: oben Tapete mit Pfötchen, unten Kacheln */
+    box(0,0,V.w,V.h,grad(0,f,'#d8f5ec','#b4e6d8'));
+    for(let y=topY+10,r=0;y<sh-20;y+=62,r++)for(let x=(r%2)*42-10;x<V.w+40;x+=84)at(x,y,()=>{E(0,5,8,6.5,'#ffffff70');for(const q of[-8,0,8])E(q,q?-3:-7,3,4,'#ffffff70')},1,1,.25);
+    box(0,sh,V.w,158,'#7fcdb9');for(let y=0;y<3;y++)for(let x=-(y%2)*36;x<V.w;x+=72){const k=seed(x*3+y*11);R(x+2,sh+10+y*49,68,45,7,['#a5e2d2','#98dac8','#8fd4c1','#aee7d8'][Math.floor(k*4)]);R(x+8,sh+15+y*49,34,5,2.5,'#ffffff55');if(k>.86)at(x+36,sh+33+y*49,()=>D(HEART,'#ffffffb0'),.2)}
+    box(0,sh-4,V.w,14,'#fff');box(0,sh+8,V.w,4,'#4b2a3d14');box(0,f-9,V.w,9,'#f4fbf8');
+    /* Boden mit hellen Fliesen */
+    box(0,f,V.w,V.h-f,'#fdf3dc');const N=9,rows=[...Array(N+1).keys()].map(i=>f+(V.h-f)*Math.pow(i/N,1.7)),fx=(x,y)=>V.w/2+(x-V.w/2)*(.8+.9*(y-f)/(V.h-f)),st=w?84:58;
+    for(let r=0;r<N;r++)for(let i=-14;i<15;i++)if(mod(i+r,2)){const x=V.w/2+i*st,y1=rows[r],y2=rows[r+1];D(`M${fx(x,y1)},${y1} L${fx(x+st,y1)},${y1} L${fx(x+st,y2)},${y2} L${fx(x,y2)},${y2}Z`,'#f3dfba')}
+    box(0,f,V.w,26,grad(f,f+26,'#4b2a3d2e','#4b2a3d00'));
+    window_(w?V.w*.15:V.w*.13,f-(w?300:390),w?.9:.6,'#ff8fb0');
+    DET.praxis(w,f);
+    /* Untersuchungslampe */
+    line([[V.w/2,0],[V.w/2,topY+26]],'#8fa3b8',9);moebel(()=>umriss(()=>{D(`M${V.w/2-88},${topY+66} Q${V.w/2},${topY-22} ${V.w/2+88},${topY+66}Z`,'#ff8fb0');D(`M${V.w/2-62},${topY+52} Q${V.w/2-30},${topY+8} ${V.w/2-6},${topY+14}`,null,'#ffc3d4',7)}));E(V.w/2,topY+66,86,13,'#fff7cf');c.fillStyle=grad(topY+66,G+40,'#fffbe08c','#fffbe020');c.beginPath();c.moveTo(V.w/2-80,topY+68);c.lineTo(V.w/2+80,topY+68);c.lineTo(V.w/2+250,G+40);c.lineTo(V.w/2-250,G+40);c.fill();
+    vign();
   },
   /* Teich zum Angeln */
   teich(p,S){
