@@ -88,9 +88,9 @@ Object.assign(MODES,{
       if(!this.over)hint(`${this.T[this.w][0]}! ${this.T[this.w][1]}`,this.n/7)},
     draw(){
       const d=this.do,u=clamp(this.t/1.2),f=faceOf({eye:d&&d!=='laut'||this.over?'happy':'open',mouth:d==='laut'?abs(sin(this.t*11))*.9:0,look:[0,0]});
-      if(d==='rolle'&&u<1)at(A.x,A.y-60*A.s,()=>at(0,60,()=>POSE.lie('dog',me(),f)),A.s*.95,undefined,u*TAU);
+      if(d==='rolle'&&u<1)at(A.x,A.y-60*A.s,()=>at(0,60,()=>pet('dog','lie',me(),f,0,0,1)),A.s*.95,undefined,u*TAU);
       else if(d==='hopp'){const y=sin(u*3.14)*150*A.s;alpha(.6,()=>E(A.x,G+3,90*A.s*(1-y/400),10,'#4b2a3d40'));pet('dog','side',me(),{...f,prof:1,air:u<1,jp:u*2-1,rot:(u-.5)*.4},A.x-20,A.y-y,A.s*.95)}
-      else if(d==='pfote'||d==='sitz'||d==='laut'||this.over||this.w==='pfote'||this.w==='laut'){pet('dog','sit',me(),{...f,heb:d==='pfote'&&u<1},A.x,A.y,A.s);if(d==='pfote'&&u<1)at(A.x,A.y,()=>{const q=furOf('dog',me()),a=sin(u*3.14);strang([[20,-128,46],[22+16*a,-92,34],[62*a+24,-92-44*a+(1-a)*70,24]]);c.fillStyle=grad(-150,-60,q[1]+'00',q[1],mix(q[1],q[2],.2));c.fill();EB(66*a+24,-96-48*a+(1-a)*80,22,19,q[3],q[2]);for(const[x,y]of[[-9,-7],[0,-11],[9,-7]])E(66*a+24+x,-96-48*a+(1-a)*80+y,3.6,4.4,'#c98a7a');E(66*a+24,-92-48*a+(1-a)*80,7,5.4,'#c98a7a')},A.s)}
+      else if(d==='pfote'||d==='sitz'||d==='laut'||this.over||this.w==='pfote'||this.w==='laut'){const zs=A.s*.86;pet('dog','sit',me(),{...f,heb:d==='pfote'&&u<1},A.x,A.y,zs);if(d==='pfote'&&u<1)at(A.x,A.y,()=>figur(mix(mix(furOf('dog',me())[2],furOf('dog',me())[4],.35),'#2a1410',.72),()=>{const q=furOf('dog',me()),a=sin(u*3.14);umriss(()=>{strang([[20,-128,46],[22+16*a,-92,34],[62*a+24,-92-44*a+(1-a)*70,24]]);c.fillStyle=q[1];c.fill();E(66*a+24,-96-48*a+(1-a)*80,23,20,q[3])},[-20,-104,200,140]);for(const[x,y]of[[-9,-7],[0,-11],[9,-7]])E(66*a+24+x,-96-48*a+(1-a)*80+y,3.6,4.4,'#c98a7a');E(66*a+24,-92-48*a+(1-a)*80,7,5.4,'#c98a7a')}),zs)}
       else pet('dog','side',me(),f,A.x-20,A.y,A.s*.95);
       if(this.path?.length>1)line(this.path,'#ffffffc0',12);
       if(!d&&!ptr.down&&!this.over){const v=(T*.75)%1,x0=V.w>760?A.x+230*A.s:A.x+130*A.s,y0=A.y-190*A.s;let x=x0,y=y0;

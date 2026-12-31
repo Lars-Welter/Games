@@ -140,7 +140,7 @@ function drawHome(){
     const w=wish(k),low=p.needs[w.need]<78,H=NEED[k][0];
     if(p.baby){const o={horse:[-128,22],hen:[-120,6],parrot:[94,16],rabbit:[136,12],dog:[132,18],cat:[112,10]}[k]||[104,10];baby(k,p,{t:T*1.2+x,eye:'open',blink:face.blink>.06,look:[0,0],tongue:false},x+o[0]*z*(k==='horse'||k==='hen'?1:1),y+o[1]*z,z*1.25,k==='hen'?1:-1)}
     pet(k,POSEOF(k),p,{t:T+x,eye:NIGHT()>.8&&p.needs.wach<60?'sleep':'open',blink:face.blink>0&&k!=='dog'||face.blink>.06,tongue:k==='dog',ear:k==='horse'?face.ear:0,look:[0,0],wag:1.3},x,y,z,f);
-    if(low)bubble(clamp(x+({horse:-30*f,hen:-20*f,parrot:92,dog:-34,cat:134,rabbit:138}[k]??104)*z,50,V.w-50),y-(H-34)*z+sin(T*2+x)*5,w.icon,w0?.85:.62,k==='dog'||k==='horse'&&f>0||k==='hen'&&f>0)}
+    if(low){/* Sprechblase neben den Kopf, nie davor */const g=w0?.8:.5,li=k==='dog'||k==='horse'&&f>0||k==='hen'&&f>0||k==='rabbit'&&!w0,[o,u]={horse:[-20*f,-14],hen:[-20*f,-34],parrot:[80,-60],dog:[-8,-56],cat:[128,-70],rabbit:w0?[128,16]:[-34,-24]}[k];bubble(clamp(x+o*z+(k==='horse'||k==='hen'?0:li?-50*g:50*g),28,V.w-28),y-(H+u)*z+sin(T*2+x)*5,w.icon,g,li)}}
   air(T,false,1);
 }
 function drawCareScene(dt){
@@ -152,7 +152,7 @@ function drawCareScene(dt){
   else{
     const b=me().baby,nr=V.w<=760,kid=()=>{if(b){const o={horse:[-1,.95],hen:[-1,1.1],parrot:[1,1.1]}[kind]||[1,1];baby(kind,me(),{t:T*1.2,eye:face.happy>0?'happy':'open',blink:face.blink>0,look:face.look,tongue:false},A.x+o[0]*(nr?V.w*.34:NEED[kind][1]*.86*A.s),G+(nr?16:12),A.s*(nr?.92:1.2)*o[1],-o[0])}};if(!nr)kid();
     stroke();drawPet({hx:0});if(nr)kid();if(!INDOOR[kind])air(T,false,.6);
-    if(rubS<=0&&!snap){const w=wish(kind),q={horse:[20,-386],hen:[-20,-286],parrot:[120,-346],dog:[-36,-270],rabbit:[156,-270]}[kind]||[160,-326],[x,y]=toW(...q);bubble(clamp(x,62,V.w-(nr?130:62)),max(topH+48,y+sin(T*2)*5),w.icon,nr?.95:1.1,['horse','hen','dog'].includes(kind))}}
+    if(rubS<=0&&!snap){const w=wish(kind),li=nr||['horse','hen','dog'].includes(kind),q=(nr?{cat:[-52,-322],rabbit:[-34,-292],parrot:[-78,-352]}:{parrot:[78,-340],rabbit:[128,-240],cat:[128,-310]})[kind]||{horse:[60,-386],hen:[20,-286],dog:[2,-256]}[kind],[x,y]=toW(...q),g=nr?.85:1.05;bubble(clamp(x+(li?-52:52)*g,48,V.w-(nr?130:62)),max(topH+48,y+sin(T*2)*5),w.icon,g,li)}}
 }
 let last=0,slow=0;
 function frame(now){

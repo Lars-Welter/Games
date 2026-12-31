@@ -57,15 +57,50 @@ function drawCare(m){
     if(g.pl){const[x,y]=VP[kind].hip;at(x,y,()=>at(0,0,()=>{R(-34,-13,68,26,13,RIBBON[g.pl-1]);R(-13,-13,26,26,3,'#ffffff90');at(0,1,()=>D(HEART,RIBBON[g.pl-1]),.22)},1,1,-.5))}
   },A.s);
 }
-function bones(k,broke){
-  const B=(a,b,c0,d,w=9)=>{const n='#e6f3ff';line([[a,b],[c0,d]],n,w);for(const[x,y]of[[a,b],[c0,d]])for(const o of[-1,1]){const l=Math.hypot(c0-a,d-b)||1;E(x+(d-b)/l*o*w*.55,y-(c0-a)/l*o*w*.55,w*.68,w*.68,n)}},skull=(x,y,r)=>{E(x,y,r,r*.92,'#e6f3ff');for(const o of[-1,1])E(x+o*r*.42,y,r*.24,r*.3,'#23386b');E(x,y+r*.42,r*.1,r*.12,'#23386b');for(let i=-2;i<3;i++)line([[x+i*r*.16,y+r*.62],[x+i*r*.16,y+r*.8]],'#23386b',2)},rib=(x,y,w,n,g)=>{for(let i=0;i<n;i++)both(()=>0),curve(x,y+i*g,x-w,y+i*g+3,x-w*.7,y+i*g+18,'#cfe6ff',5),curve(x,y+i*g,x+w,y+i*g+3,x+w*.7,y+i*g+18,'#cfe6ff',5)},spine=l=>{for(let i=0;i<l.length-1;i++){const n=5;for(let j=0;j<n;j++)E(lerp(l[i][0],l[i+1][0],j/n),lerp(l[i][1],l[i+1][1],j/n),7,6,'#e6f3ff')}};
-  const crack=(x,y)=>{if(broke){D(`M${x-15},${y-3} l7,-7 l6,9 l7,-8 l8,8`,null,'#23386b',7);c.beginPath();c.arc(x,y,25,0,TAU);c.strokeStyle='#ff5c8d';c.lineWidth=4;c.stroke()}};
-  if(k==='horse'){spine([[-116,-236],[-20,-236],[76,-232],[156,-330]]);for(let i=0;i<7;i++)curve(-56+i*18,-236,-72+i*18,-190,-50+i*18,-150,'#cfe6ff',5);for(const x of[-104,-76,54,91]){B(x,-150,x,-84,11);B(x,-68,x,-18,10)}skull(168,-340,46);crack(91,-76)}
-  else if(k==='dog'){spine([[-90,-150],[-40,-158],[40,-158],[74,-156],[98,-196]]);for(let i=0;i<7;i++)curve(-22+i*13,-156,-34+i*13,-124,-16+i*13,-96,'#cfe6ff',4.4);for(const x of[-74,-52,34,61]){B(x+(x<0?8:0),-104,x,-66,8);B(x,-52,x,-16,7)}skull(100,-210,44);crack(61,-56)}
-  else if(k==='hen'){spine([[-92,-136],[0,-150],[64,-168],[94,-226]]);for(let i=0;i<5;i++)curve(-20+i*15,-158,-30+i*15,-120,-6+i*15,-92,'#cfe6ff',4);for(const x of[-17,17]){B(x,-90,x,-48,8);B(x,-38,x,-8,6)}skull(96,-250,32);crack(17,-32)}
-  else if(k==='parrot'){spine([[0,-110],[0,-250]]);rib(0,-226,36,4,16);for(const o of[-1,1]){B(o*44,-228,o*70,-190,8);B(o*72,-176,o*62,-130,7)}for(const x of[-22,22])B(x,-120,x,-104,6);skull(0,-300,40);crack(74,-182)}
-  else{const y=k==='rabbit'?.72:1,[hx,hy,hs]=KOPF.sit[k];spine([[-80,-22],[-88,-80*y],[-52,-156*y],[hx-28,-204*y],[hx-4,hy+20]]);for(let i=0;i<6;i++)curve(-62+i*13,(-120-i*14)*y,-34+i*13,(-104-i*12)*y,-8+i*8,(-80-i*13)*y,'#cfe6ff',4.6);for(const x of[59,23]){B(x-3,-126*y,x,-70*y,8);B(x,-56*y,x,-16,7)}B(-66,-40*y,-14,-66*y,9);B(-10,-52*y,-44,-12,7);skull(hx,hy,hs*78);if(k==='rabbit')for(const o of[-1,1])line([[hx+o*24,hy-46],[hx+o*32,hy-92]],'#cfe6ff66',13);else for(const o of[-1,1])D(`M${hx+o*18},${hy-42} L${hx+o*40},${hy-62} L${hx+o*44},${hy-28}Z`,'#cfe6ff66');crack(23,-52*y)}
-}
+/* Blick in den Körper: Knochen sitzen auf denselben Gelenken wie die Beine der Seitenansicht */
+const ORGANE={
+  horse:{herz:[70,-186],lunge:[34,-206],magen:[-22,-178]},dog:{herz:[62,-118],lunge:[34,-132],magen:[-10,-112]},
+  cat:{herz:[34,-146],lunge:[18,-168],magen:[-14,-92]},rabbit:{herz:[34,-104],lunge:[16,-122],magen:[-16,-68]},
+  hen:{herz:[62,-126],lunge:[34,-140],magen:[0,-104]},parrot:{herz:[14,-206],lunge:[-14,-214],magen:[4,-150]}};
+const ORGANNAME={herz:'Das Herz',lunge:'Die Lunge',magen:'Der Magen'};
+/* kleines Namensschild */
+function schild(x,y,t){c.font='700 21px "Baloo 2",system-ui,sans-serif';const b=c.measureText(t).width/2+16;R(x-b,y-19,b*2,38,19,'#fff');c.fillStyle=INK;c.textAlign='center';c.textBaseline='middle';c.fillText(t,x,y+2)}
+function bones(k,broke){figur('#132250',()=>{
+  const kn='#fff4da',B=(a,b,w=10)=>umriss(()=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=(b[1]-a[1])/l,ny=-(b[0]-a[0])/l;line([a,b],kn,w*.82);for(const p of[a,b])for(const o of[-1,1])E(p[0]+nx*o*w*.5,p[1]+ny*o*w*.5,w*.62,w*.62,kn)}),
+  wirbel=(l,r=8)=>{const q=[];for(let i=0;i<l.length-1;i++){const n=max(1,Math.round(Math.hypot(l[i+1][0]-l[i][0],l[i+1][1]-l[i][1])/(r*1.75)));for(let j=0;j<n;j++)q.push([lerp(l[i][0],l[i+1][0],j/n),lerp(l[i][1],l[i+1][1],j/n),Math.atan2(l[i+1][1]-l[i][1],l[i+1][0]-l[i][0])])}for(const[x,y,a]of q)umriss(()=>at(x,y,()=>{D(`M${-r*.35},${-r*.4} L${-r*.1},${-r*1.65} L${r*.45},${-r*1.55} L${r*.4},${-r*.4}Z`,kn);R(-r*.72,-r*.62,r*1.44,r*1.24,r*.45,kn)},1,1,a))},
+  rippe=(x,y,dx,h,w)=>umriss(()=>curve(x,y,x-dx,y+h*.55,x+dx*.5,y+h,kn,w)),
+  blatt=(x,y,r,s=1)=>umriss(()=>at(x,y,()=>D('M-13,-34 C-2,-42 14,-40 17,-30 C12,-10 10,6 6,24 C3,31 -4,31 -6,24 C-8,4 -14,-14 -13,-34Z',kn),s,s,r)),
+  becken=(x,y,r,s=1)=>umriss(()=>at(x,y,()=>D('M-36,-12 C-26,-24 -10,-16 2,-9 C16,-4 30,-10 36,0 C38,12 24,18 12,14 C2,12 -4,22 -14,18 C-24,8 -38,4 -36,-12Z',kn),s,s,r)),
+  /* freundlicher Tierschädel: breite Wangen, Schnauze oder Schnabel */
+  schaedel=(x,y,r)=>at(x,y,()=>{const vogel=k==='hen'||k==='parrot',H=k==='horse';
+    umriss(()=>{if(vogel)E(0,0,96,86,kn);else if(H)D('M0,-96 C52,-96 82,-62 80,-24 C78,16 52,40 48,84 C46,118 24,128 0,128 C-24,128 -46,118 -48,84 C-52,40 -78,16 -80,-24 C-82,-62 -52,-96 0,-96Z',kn);else D('M0,-84 C58,-84 96,-52 98,-6 C100,24 78,38 54,46 C52,76 30,88 0,88 C-30,88 -52,76 -54,46 C-78,38 -100,24 -98,-6 C-96,-52 -58,-84 0,-84Z',kn)});
+    for(const o of[-1,1]){const ex=o*(H?44:42),ey=H?-22:-8;E(ex,ey,25,29,'#1d2f5c');E(ex-7,ey-10,7,8,'#9fd0ff')}
+    if(k==='hen')umriss(()=>D('M-14,30 L14,30 L0,66Z','#ffb43a'));else if(k==='parrot')umriss(()=>D('M-26,18 C-26,-6 26,-6 26,18 C26,40 12,50 2,74 C-10,50 -26,40 -26,18Z','#8d8399'));
+    else{const v=H?84:34;if(H)both(()=>E(15,v,8,12,'#1d2f5c'));else D(`M-11,${v-6} Q0,${v-12} 11,${v-6} L0,${v+8}Z`,'#1d2f5c');curve(-24,H?108:58,0,H?120:72,24,H?108:58,'#1d2f5c',4.5);if(k==='rabbit')R(-9,64,18,20,4,'#fff',KL,2.5)}
+  },r/92),
+  crack=(x,y)=>{if(broke){D(`M${x-15},${y-3} l7,-7 l6,9 l7,-8 l8,8`,null,'#132250',7);c.beginPath();c.arc(x,y,25,0,TAU);c.strokeStyle='#ff5c8d';c.lineWidth=4.5;c.stroke()}},
+  O=ORGANE[k],g=k==='horse'?1.35:k==='rabbit'||k==='hen'||k==='parrot'?.78:.95,puls=1+max(0,sin(T*6.5))*.12,
+  magen=()=>umriss(()=>at(...O.magen,()=>{D('M-22,-20 C-6,-34 26,-24 28,0 C30,22 8,30 -10,24 C-22,20 -20,10 -30,14 C-38,16 -40,6 -32,2 C-22,-2 -30,-12 -22,-20Z','#8fd36a');E(6,-10,8,5,'#c4f0a6',-.4)},g)),
+  lunge=()=>umriss(()=>at(...O.lunge,()=>{D('M20,-26 C2,-34 -30,-12 -34,12 C-34,24 -12,22 6,16 C24,10 30,-14 20,-26Z','#f59ab0');E(4,-12,8,5,'#ffc6d2',-.5)},g)),
+  herz=()=>{umriss(()=>at(...O.herz,()=>{line([[-6,-14],[-10,-30]],'#4b9be6',8);line([[6,-14],[10,-32]],'#e8404f',8)},g));umriss(()=>at(...O.herz,()=>D(HEART,'#f0485a'),g*.42*puls));at(...O.herz,()=>E(-8,-8,4,3,'#ff9fb0',-.6),g)},
+  bein4=(i,far)=>{const V=BEIN[k][i>1?1:0],H=k==='horse',dx=far?(i>1?(H?38:28):(H?-28:-19)):0,A=[V.A[0]+(far?(i>1?12:-10):0),V.A[1]],F=[V.F[0]+dx,V.F[1]],w=H?12:10;
+    if(i>1){const S=[F[0]-sin(V.k)*V.l[2],F[1]-cos(V.k)*V.l[2]],[K,S2]=knick(A,S,[V.l[0],V.l[1]],-1);B(A,K,w*1.15);B(K,S2,w);B(S2,F,w*.85);E(K[0]+w*.7,K[1]-3,w*.42,w*.5,kn)}
+    else{const[K,G2]=knick(A,F,V.l,-1);B(A,K,w*1.05);B(K,G2,w*.85)}
+    B([F[0]+2,F[1]+(H?4:3)],[F[0]+(H?6:12),F[1]+(H?15:7)],w*.7)};
+  if(k==='horse'||k==='dog'){const H=k==='horse';
+    alpha(.55,()=>{bein4(1,1);bein4(3,1)});magen();lunge();
+    if(H){wirbel([[-150,-196],[-136,-228]],6);wirbel([[-112,-238],[-20,-234],[70,-240]],9);wirbel([[84,-246],[116,-286],[146,-330]],9.5);for(let i=0;i<9;i++)rippe(-44+i*13.5,-228,13,76-abs(i-4)*3,5);becken(-92,-214,.25,1.05)}
+    else{wirbel([[-122,-190],[-96,-156]],5);wirbel([[-78,-156],[0,-150],[62,-156]],7);wirbel([[72,-160],[96,-190]],7);for(let i=0;i<8;i++)rippe(-14+i*10.5,-146,10,54-abs(i-4)*2,4.6);becken(-62,-142,.3,.8)}
+    herz();blatt(H?84:58,H?-204:-128,H?.35:.3,H?1.15:.78);bein4(0);bein4(2);schaedel(KOPF.side[k][0],KOPF.side[k][1]+(H?14:4),H?50:50);crack(H?91:61,H?-76:-56)}
+  else if(k==='hen'){for(const x of[-17,17]){B([x*.8,-84],[x,-52],9);B([x,-46],[x,-10],7);for(const o of[-14,0,15])line([[x,-8],[x+o,-2]],kn,5)}wirbel([[-104,-160],[-84,-136]],5);magen();lunge();wirbel([[-80,-140],[0,-150],[56,-158]],6.5);wirbel([[62,-164],[84,-192],[94,-222]],6);for(let i=0;i<6;i++)rippe(-6+i*11,-146,9,56,4.4);herz();umriss(()=>D('M30,-88 C54,-84 84,-96 100,-124 C98,-92 70,-66 36,-70Z',kn));schaedel(96,-250,34);crack(17,-32)}
+  else if(k==='parrot'){magen();wirbel([[0,-120],[0,-236]],7);lunge();for(let i=0;i<5;i++)for(const o of[-1,1])umriss(()=>curve(0,-226+i*15,o*42,-228+i*15,o*30,-206+i*15,kn,4.4));herz();for(const o of[-1,1]){B([o*40,-228],[o*68,-186],8);B([o*70,-180],[o*62,-128],7)}for(const x of[-24,24])B([x,-122],[x,-104],6);schaedel(0,-296,48);crack(72,-184)}
+  else{const y=k==='rabbit'?.72:1,[hx,hy,hs]=KOPF.sit[k],Q=(a,b)=>[a,b*y];
+    if(k==='cat')wirbel([[-78,-10],[-126,-8],[-148,-34],[-144,-66]],5);magen();lunge();wirbel([Q(-86,-34),Q(-92,-84),Q(-62,-146),Q(-14,-196),[hx-8,hy+30]],7.5);
+    for(let i=0;i<7;i++){const x=-58+i*10,v=(-128-i*11)*y;umriss(()=>curve(x,v,x+34,v+30*y,x+46,v+72*y,kn,4.6))}
+    becken(-66,-42*y,.5,.72);B([54,-122*y],[59,-70*y],8.5);B([59,-62*y],[60,-16],7.5);herz();blatt(8,-146*y,.1,.8);B([16,-124*y],[22,-70*y],10);B([22,-62*y],[22,-16],8.5);
+    B([-58,-44*y],[-4,-66*y],11);B([0,-60*y],[-48,-14],9);for(const x of[-34,-22,-10])line([[x-6,-8],[x+6,-6]],kn,5.4);for(const x of[15,23,31])line([[x-2,-12],[x+2,-4]],kn,4.6);
+    schaedel(hx,hy+4,hs*76);crack(23,-52*y)}
+})}
 
 /* ---------- Die einzelnen Schritte ---------- */
 const STEP={
@@ -100,7 +135,7 @@ const STEP={
   roentgen:{ic:'xray',
     enter(m){m.h=0},
     update(m,dt){const[x,y]=pt('leg');if(ptr.down&&near(x,y,60*A.s)){m.h+=dt*.9;if(m.h>=1){snd.star();$('flash').classList.add('on');setTimeout(()=>$('flash').classList.remove('on'),120);m.next()}}else m.h=max(0,m.h-dt*.5);if(ptr.down&&(m.k=(m.k||0)+dt)>.6){m.k=0;tone(140,.3,{type:'sawtooth',v:.03,q:300})}hint('Schiebe den Röntgenschirm über das Tier. Wo ist der Knochen kaputt?',m.h)},
-    draw(m){const p=ptr.down?[ptr.x,ptr.y]:[A.x+sin(T)*70*A.s,A.y-190*A.s+sin(T*1.4)*60*A.s],w=92;c.save();c.beginPath();c.roundRect(p[0]-w,p[1]-w*.84,w*2,w*1.68,16);c.clip();box(p[0]-w,p[1]-w,w*2,w*2,'#1d2f5c');alpha(.2,()=>drawPet({}));at(A.x,A.y,()=>bones(kind,true),A.s);const g=mod(T*90,w*1.68);box(p[0]-w,p[1]-w*.84+g,w*2,3,'#7fd0ff66');c.restore();c.beginPath();c.roundRect(p[0]-w,p[1]-w*.84,w*2,w*1.68,16);c.strokeStyle='#e4eef5';c.lineWidth=13;c.stroke();c.strokeStyle='#8fa3b8';c.lineWidth=3;c.stroke();if(m.h>0){c.beginPath();c.arc(p[0],p[1],30,-1.57,-1.57+TAU*m.h);c.strokeStyle='#ffc933';c.lineWidth=8;c.stroke()}}},
+    draw(m){const p=ptr.down?[ptr.x,ptr.y]:[A.x+sin(T)*70*A.s,A.y-190*A.s+sin(T*1.4)*60*A.s],w=92;c.save();c.beginPath();c.roundRect(p[0]-w,p[1]-w*.84,w*2,w*1.68,16);c.clip();box(p[0]-w,p[1]-w,w*2,w*2,'#1d2f5c');alpha(.2,()=>drawPet({}));at(A.x,A.y,()=>bones(kind,true),A.s);m.seh=null;for(const o in ORGANE[kind]){const[x,y]=toW(...ORGANE[kind][o]);if(Math.hypot(x-p[0],y-p[1])<44*A.s)m.seh=m.seh||o}const g=mod(T*90,w*1.68);box(p[0]-w,p[1]-w*.84+g,w*2,3,'#7fd0ff66');c.restore();c.beginPath();c.roundRect(p[0]-w,p[1]-w*.84,w*2,w*1.68,16);c.strokeStyle='#e4eef5';c.lineWidth=13;c.stroke();c.strokeStyle='#8fa3b8';c.lineWidth=3;c.stroke();if(m.seh)schild(p[0],p[1]+w*.84+32,ORGANNAME[m.seh]);if(m.h>0){c.beginPath();c.arc(p[0],p[1],30,-1.57,-1.57+TAU*m.h);c.strokeStyle='#ffc933';c.lineWidth=8;c.stroke()}}},
   mund:{ic:'lupe',
     enter(m){m.h=0},update(m,dt){const[x,y]=toW(...MOUTH[kind]);if(ptr.down&&near(x,y,70*A.s)){m.h+=dt*.8;face.look=[0,0]}hint('Sag mal Aaah! Halte die Lampe an das Maul.',m.h);if(m.h>=1){snd.star();m.next()}},
     draw(m){const[x,y]=toW(...MOUTH[kind]),p=ptr.down?[ptr.x,ptr.y]:[x+90,y+60+sin(T*4)*12],on=ptr.down&&near(x,y,70*A.s);m.open=on?1:0;if(on)glow(x,y,90,'#fff3a0');at(p[0]+34,p[1]+34,()=>{at(0,0,()=>{R(-10,-8,20,64,8,'#4b8fd0');D('M-15,-30 L15,-30 L10,-6 L-10,-6Z','#8fa3b8');E(0,-30,15,5,'#fff3a0')},1,1,-.75)})}},

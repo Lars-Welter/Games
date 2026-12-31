@@ -4,6 +4,22 @@ let c;
 const INK='#4b2a3d', TAU=Math.PI*2;
 const sin=Math.sin, cos=Math.cos, abs=Math.abs, min=Math.min, max=Math.max, rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a=0,b=1)=>max(a,min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+/* Umriss wie im Bilderbuch: die Gruppe erst als dunkle, etwas größere Fläche, dann normal darüber.
+   UM = der dunkle Durchgang läuft gerade, KL = Linienfarbe, KW = Linienstärke, KT = Maßstab der Figur, eng = nur in diesem Bereich */
+let UM=0,KL=INK,KT=1;const KW=3.1;
+function umriss(fn,eng){
+  if(UM)return fn();
+  const k=c,p=CanvasRenderingContext2D.prototype,w=max(KW*KT,1.5)*2,col=KL,z=()=>{const t=k.getTransform();return Math.sqrt(abs(t.a*t.d-t.b*t.c))||1};
+  UM=1;k.save();if(eng){k.beginPath();k.rect(...eng);k.clip()}
+  k.fill=function(...q){const f=k.fillStyle;if(typeof f==='string'&&f[0]!=='#')return;const s=k.strokeStyle,l=k.lineWidth,j=k.lineJoin;k.fillStyle=k.strokeStyle=col;k.lineWidth=w/z();k.lineJoin='round';p.fill.apply(k,q);p.stroke.apply(k,q);k.fillStyle=f;k.strokeStyle=s;k.lineWidth=l;k.lineJoin=j};
+  k.stroke=function(...q){const s=k.strokeStyle,l=k.lineWidth;if(typeof s==='string'&&s[0]!=='#'||l*z()/KT<4.4)return;k.strokeStyle=col;k.lineWidth=l+w/z();p.stroke.apply(k,q);k.strokeStyle=s;k.lineWidth=l};
+  try{fn()}finally{delete k.fill;delete k.stroke;k.restore();UM=0}
+  fn();
+}
+/* Figur mit eigener Linienfarbe zeichnen */
+function figur(farbe,fn){const o=[KL,KT],t=c.getTransform();KL=farbe;KT=Math.sqrt(abs(t.a*t.d-t.b*t.c))||1;fn();[KL,KT]=o}
+/* Fläche mit klarer Schattenkante: Schatten unten rechts, Licht von oben links */
+const zelle=(d,col,dk,dx=-5,dy=-10)=>{D(d,mix(col,dk,.72));inside(d,()=>at(dx,dy,()=>D(d,col)))};
 const paths={};
 const P=d=>paths[d]||(paths[d]=new Path2D(d));
 const E=(x,y,rx,ry,f,r=0)=>{c.beginPath();c.ellipse(x,y,max(0,rx),max(0,ry),r,0,TAU);c.fillStyle=f;c.fill()};
@@ -13,7 +29,7 @@ const line=(pts,s,w)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.
 const curve=(x0,y0,x1,y1,x2,y2,s,w)=>{c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(x1,y1,x2,y2);c.strokeStyle=s;c.lineWidth=w;c.lineCap='round';c.stroke()};
 const at=(x,y,fn,sx=1,sy=sx,r=0)=>{c.save();c.translate(x,y);if(r)c.rotate(r);c.scale(sx,sy);fn();c.restore()};
 const both=fn=>{fn(1);c.save();c.scale(-1,1);fn(-1);c.restore()};
-const inside=(d,fn)=>{c.save();c.clip(P(d));fn();c.restore()};
+const inside=(d,fn)=>{if(UM)return;c.save();c.clip(P(d));fn();c.restore()};
 const alpha=(a,fn)=>{c.save();c.globalAlpha*=a;fn();c.restore()};
 
 /* Farben mischen und räumlich wirkende Füllungen */
@@ -21,7 +37,7 @@ const mixC={};
 function mix(a,b,t){const k=a+b+t;if(mixC[k])return mixC[k];const p=h=>{if(h.length<6)h='#'+[...h.slice(1,4)].map(q=>q+q).join('');return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))},x=p(a),y=p(b);return mixC[k]='#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')}
 function ball(x,y,rx,ry,col,dark,li=.34){const g=c.createRadialGradient(x-rx*.35,y-ry*.55,0,x,y,max(rx,ry)*1.18);g.addColorStop(0,mix(col,'#ffffff',li));g.addColorStop(.45,col);g.addColorStop(1,dark);return g}
 const EB=(x,y,rx,ry,col,dark,r=0,li)=>{const f=ball(x,y,rx,ry,col,dark,li);E(x,y,rx,ry,f,r)};
-const ticks=(l,col,w=3)=>{for(const[x,y,a,n]of l)curve(x,y,x+cos(a)*n*.5+sin(a)*n*.18,y+sin(a)*n*.5-cos(a)*n*.18,x+cos(a)*n,y+sin(a)*n,col,w)};
+const ticks=(l,col,w=3)=>{if(UM&&w<7)return;for(const[x,y,a,n]of l)curve(x,y,x+cos(a)*n*.5+sin(a)*n*.18,y+sin(a)*n*.5-cos(a)*n*.18,x+cos(a)*n,y+sin(a)*n,col,w)};
 
 const HEART='M0,38 C-60,0 -44,-40 -20,-38 C-8,-37 0,-26 0,-20 C0,-26 8,-37 20,-38 C44,-40 60,0 0,38Z';
 const STAR='M0,-44 L13,-15 L44,-12 L21,9 L28,40 L0,24 L-28,40 L-21,9 L-44,-12 L-13,-15Z';
