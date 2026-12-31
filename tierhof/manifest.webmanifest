@@ -1,0 +1,11 @@
+{
+  "name": "Mein Tierhof",
+  "short_name": "Tierhof",
+  "description": "Tiere pflegen, Minispiele spielen und eine Tierarztpraxis leiten.",
+  "lang": "de",
+  "start_url": ".",
+  "display": "fullscreen",
+  "background_color": "#8fd8f5",
+  "theme_color": "#5cc4f2",
+  "icons": [{ "src": "icon.png", "sizes": "256x256", "type": "image/png", "purpose": "any maskable" }]
+}
