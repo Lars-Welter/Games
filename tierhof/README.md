@@ -26,6 +26,9 @@ Ein Tierpflege-Spiel für Kinder ab etwa sieben Jahren. Reines HTML, CSS und Jav
 | `praxis.js` | Tierarztpraxis |
 | `extras.js` | Sticker, Fotos, Fenster, Einstellungen, Spielschleife |
 
+Der Zeichenstil: Jede Figur entsteht aus Gruppen, die `umriss()` in `art.js` erst als dunkle, etwas größere Fläche und dann
+normal darüber zeichnet. `figur()` legt dafür Linienfarbe und Maßstab fest, `zelle()` malt eine Fläche mit klarer Schattenkante.
+
 Die Reihenfolge der Skripte in `index.html` ist wichtig, sie teilen sich ihre Namen.
 
 ## lerex.org
