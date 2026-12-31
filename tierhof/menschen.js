@@ -2,14 +2,14 @@
 /* Menschen im gleichen Stil wie die Tiere: Kind an der Leine, Freunde, Nachbarn, Tierbesitzer, Zuschauer */
 const HAUT=[['#ffd8bb','#f0b08c'],['#eebb91','#cf9068'],['#a96f45','#85502f'],['#f8cba6','#dd9c74']];
 const HAAR=[['#8f4f2c','#5f2f1c','#c98250'],['#e8a63c','#b06f1c','#ffd98a'],['#3b2a33','#20151d','#6d5262'],['#d3cfdb','#9c95ab','#f4f1f8'],['#d9602b','#9c3a17','#ff9d62']];
-/* s Haut, h Haar, fr Frisur, ob Oberteil, ub Hose oder Rock, sh Schuhe, iris, m Motiv */
+/* gr Größe (Erwachsene sind größer), s Haut, h Haar, fr Frisur, ob Oberteil, ub Hose oder Rock, sh Schuhe, iris, m Motiv */
 const LEUTE={
   kind:{s:0,h:1,fr:'schwanz',ob:['#ffd447','#e39a1c'],ub:['#3c8fd6','#2467a3'],sh:['#ff5c8d','#c92e63'],iris:'#4b8fd0',m:'pfote',sommer:1},
   ben:{s:2,h:2,fr:'locken',ob:['#59bd6b','#2f8a4c'],ub:['#5b6fb8','#3c4c8c'],sh:['#ffb01f','#c97a10'],iris:'#8a5a34',m:'stern'},
-  oma:{s:3,h:3,fr:'dutt',ob:['#b58be8','#8259bd'],ub:['#8a62c4','#64429a'],sh:['#d9647f','#a53d58'],iris:'#4f8f86',m:'kette',kleid:1,brille:1,ag:.7},
-  opa:{s:0,h:3,fr:'opa',ob:['#e08a4a','#ab5a24'],ub:['#7b6a5c','#57483d'],sh:['#8d5733','#5f361c'],iris:'#5b7fae',m:'streifen',brille:1,bart:1,ag:.66},
-  mama:{s:1,h:2,fr:'bob',ob:['#ff7f8f','#cf4a62'],ub:['#46a99b','#2a7a6f'],sh:['#fff1dc','#d9bd94'],iris:'#6f4a30',m:'herz'},
-  papa:{s:2,h:2,fr:'kurz',ob:['#4bb8ee','#2580b4'],ub:['#c9a06a','#96703f'],sh:['#5b6fb8','#3c4c8c'],iris:'#6f4426',m:'streifen'},
+  oma:{gr:1.17,s:3,h:3,fr:'dutt',ob:['#b58be8','#8259bd'],ub:['#8a62c4','#64429a'],sh:['#d9647f','#a53d58'],iris:'#4f8f86',m:'kette',kleid:1,brille:1,ag:.7},
+  opa:{gr:1.17,s:0,h:3,fr:'opa',ob:['#e08a4a','#ab5a24'],ub:['#7b6a5c','#57483d'],sh:['#8d5733','#5f361c'],iris:'#5b7fae',m:'streifen',brille:1,bart:1,ag:.66},
+  mama:{gr:1.17,s:1,h:2,fr:'bob',ob:['#ff7f8f','#cf4a62'],ub:['#46a99b','#2a7a6f'],sh:['#fff1dc','#d9bd94'],iris:'#6f4a30',m:'herz'},
+  papa:{gr:1.17,s:2,h:2,fr:'kurz',ob:['#4bb8ee','#2580b4'],ub:['#c9a06a','#96703f'],sh:['#5b6fb8','#3c4c8c'],iris:'#6f4426',m:'streifen'},
   lena:{s:0,h:4,fr:'zoepfe',ob:['#5fd0bd','#2f9686'],ub:['#ff9d4d','#cc6a1e'],sh:['#a374e6','#7447b8'],iris:'#59a04f',m:'herz',kleid:1,sommer:1},
   tim:{s:3,h:1,fr:'kurz',ob:['#ff8a2b','#c65a0c'],ub:['#4b6fa8','#304c7c'],sh:['#59bd6b','#2f8a4c'],iris:'#4b8fd0',m:'stern'}
 };
@@ -106,8 +106,8 @@ const lesbar=()=>max(1,13.5/(19*SC));
 function spruch(x,y,t){const q=lesbar();c.font='700 19px "Baloo 2",system-ui,sans-serif';const b=c.measureText(t).width/2+16,m=clamp(x,b*q+6,V.w-b*q-6);
   at(m,y,()=>{figur('#3f6b78',()=>umriss(()=>{R(-b,-36,b*2,38,18,'#fff');const u=clamp((x-m)/q,18-b,b-18);at(u,0,()=>D('M-9,-4 L0,14 L11,-4Z','#fff'))}));c.fillStyle=INK;c.textAlign='center';c.textBaseline='alphabetic';c.fillText(t,0,-10)},q)}
 /* Nachbarn am Spazierweg: sie winken, wenn der Hund vorbeikommt */
-const WEG=[['oma',1260,n=>`Hallo, ${n}!`],['tim',2380,()=>'Oh, wie süß!'],['opa',3300,()=>'Na, ihr zwei?'],['lena',4700,n=>`Huhu, ${n}!`],['mama',5520,()=>'Viel Spaß!'],['papa',6480,n=>`Brav, ${n}!`]];
-function nachbarn(pos,x0){for(const[wer,x,t]of WEG){const d=x0+x-pos;if(d<-120||d>V.w+120)continue;const nah=x-pos<250&&x-pos>-150;person(wer,d,G-48,.8,{pose:nah?'wink':'ruh',sagt:nah,look:[clamp((x0-d)/160,-1,1),.25]});if(nah)spruch(d,G-292,t(me().name))}}
+const WEG=[['oma',1260,n=>`Hallo, ${n}!`],['tim',2180,()=>'Oh, wie süß!'],['opa',3300,()=>'Na, ihr zwei?'],['lena',4700,n=>`Huhu, ${n}!`],['mama',5520,()=>'Viel Spaß!'],['papa',6480,n=>`Brav, ${n}!`]];
+function nachbarn(pos,x0){for(const[wer,x,t]of WEG){const d=x0+x-pos;if(d<-120||d>V.w+120)continue;const nah=x-pos<250&&x-pos>-150;const g=(V.w<700?.98:1.02)*(LEUTE[wer].gr||1);person(wer,d,G-46,g,{pose:nah?'wink':'ruh',sagt:nah,look:[clamp((x0-d)/160,-1,1),.25]});if(nah)spruch(d,G-62-g*(wer==='oma'&&!snowy()?312:288),t(me().name))}}
 /* Zuschauer am Turnierplatz: einmal malen, dann nur noch stempeln */
 const PUBL={froh:0,b:{}},GAST=['mama','tim','oma','ben','lena','opa','papa','kind'];
 function stempel(wer,froh,s){

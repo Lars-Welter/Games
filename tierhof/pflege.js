@@ -223,7 +223,9 @@ function runner(m){
 }
 /* wo der Hundekopf beim Laufen sitzt, damit der Ball im Maul bleibt */
 const kopfX=()=>128;
-const RX=()=>V.w<700?V.w*(kind==='dog'?.52:kind==='rabbit'?.36:.41):V.w*.42;
+const RX=()=>V.w<700?V.w*(kind==='dog'?.57:kind==='rabbit'?.36:.41):V.w*.42;
+/* Hund am Spazierweg: klein genug, dass die Menschen ihn überragen */
+const HUND=()=>V.w<700?.68:.76;
 const runKey=m=>{const p=m.o.find(o=>o.t==='poo'&&o.on&&!o.hit);if(p){ptr.x=p.x-m.pos+RX()-96;ptr.y=G-10}m.down()};
 function jumpOrTap(m){
   if(m.over)return;const p=m.o.find(o=>o.t==='poo'&&o.on&&!o.hit);
@@ -233,7 +235,7 @@ function jumpOrTap(m){
 function run(m,dt){
   const dog=m.kindOf==='dog',p=m.o.find(o=>o.t==='poo'&&o.on&&!o.hit);
   m.stop-=dt;m.wob=(m.wob||0)-dt;const end=m.pos>=m.len,mv=!p&&m.stop<=0&&!end;m.spd+=((mv?1:0)-m.spd)*min(1,dt*(m.kindOf==='horse'&&mv?1.5:mv?3.5:7));if(m.y<0&&!end)m.spd=max(m.spd,.92);
-  const v=m.speed*m.spd*EASY(),S1=m.scl=dog?.9:m.kindOf==='rabbit'?.86:min(.8,V.w/560,(G-topH)/640);m.pos+=v*dt;m.imFlug=m.y<0;if(dog)m.walk+=max(0,v)*dt/(.95*KIND.weg)*TAU;
+  const v=m.speed*m.spd*EASY(),S1=m.scl=dog?HUND():m.kindOf==='rabbit'?.86:min(.8,V.w/560,(G-topH)/640);m.pos+=v*dt;m.imFlug=m.y<0;if(dog)m.walk+=max(0,v)*dt/(.95*KIND.weg)*TAU;
   const auf=schreite(m,m.kindOf,m.imFlug?0:max(0,v),S1,dt,m.look==='show'&&m.spd>.6?'kanter':m.kindOf==='horse'&&m.spd>.8?'galopp':0);
   for(const i of auf){const far=i%2,h=i>1;if(m.kindOf==='horse'){hiss(.035,far?260:340,m.gang.art==='schritt'?.07:.13);tone(far?95:120,.05,{v:.08,to:60,type:'triangle'});if(m.spd>.6)dots(RX()+(h?-60:76)*S1,G,snowy()?'#ffffff':'#c9ac7a',2,{v:110,s:.09})}else hiss(.025,dog?700:420,.045)}
   if(m.y<0){m.vy+=1900*dt;m.y+=m.vy*dt;if(m.y>=0){m.y=0;dots(RX(),G,dog?'#e3c48b':'#74cd62',5);hiss(.06,400,.15)}}
@@ -261,8 +263,8 @@ function drawRun(m){
   for(const o of m.o){const d=x+o.x-m.pos;if(d<-260||d>V.w+260)continue;
     if(o.t==='puddle'){E(d,G+8,62,17,'#a9835a');E(d,G+7,54,13,snowy()?'#cfeafa':'#6cc3ec');E(d-14,G+4,18,4,'#d9f5ff')}
     if(o.t==='tree')tree(d+90,G-34,1.15);
-    if(o.t==='friend'){person('ben',d+186,G-10,.92,{pose:'leine',spiegel:1,sagt:o.done,look:[-.8,.2]});curve(d+186-56,G-116,d+110,G-70,d-46,G-140,'#4b8fd0',5)}
-    if(o.t==='friend')pet('dog','side',{fur:o.fur,neck:'tuch',head:''},{t:T+2,eye:o.done?'happy':'open',tongue:true,prof:1,look:[.5,0]},d+20,G-2,.8,-1);
+    if(o.t==='friend'){const s=HUND(),q=V.w<700?1.04:1.24,bx=d+30+s*130+q*68;person('ben',bx,G-10,q,{pose:'leine',spiegel:1,sagt:o.done,look:[-.6,.3]});curve(bx-61*q,G-10-108*q,d+30+s*60,G-80,d+30-s*76,G-s*150,'#4b8fd0',5)}
+    if(o.t==='friend')pet('dog','side',{fur:o.fur,neck:'tuch',head:''},{t:T+2,eye:o.done?'happy':'open',tongue:true,prof:1,look:[.5,0]},d+30,G-2,HUND()*.94,-1);
     if(o.t==='poo'&&o.on&&!o.hit){const s=.8+abs(sin(T*5))*.12;at(d-96,G-18*s,I.poo,s);if(!ptr.down)at(d-66,G+24+sin(T*6)*8,I.hand,.75)}
     if(o.t==='log')at(d,G,()=>{E(0,4,44,9,'#4b2a3d26');R(-40,-46,80,48,20,grad(-46,0,'#c98648','#8d5733'));EB(40,-22,12,23,'#f0cf9c','#c99a62');curve(36,-26,42,-32,44,-20,'#a9704a',3);if(snowy())R(-34,-52,68,11,6,'#fff');else E(-14,-46,16,7,'#58bd55')},1,1,o.fall?sin(o.fall*3.1)*.12:0);
     if(o.t==='bar'&&o.two)at(d+46,G,()=>{for(const q of[-26,26])R(q-7,-110,14,114,6,'#fff');R(-36,-96,72,16,8,'#59bd6b');R(-10,-96,20,16,0,'#fff')});
@@ -271,7 +273,7 @@ function drawRun(m){
   const f=faceOf({gang:m.gang,prof:1,tongue:dog,jp:clamp(m.vy/(-m.jv*.8),-1,1),hocke:m.squat?1:0,rot:m.y<0?clamp(m.vy/2600,-.26,.22):0,look:[1,.1],turn:1,mouth:dog&&m.y<0?.4:0,
     graze:m.wob>0?.3:m.sniff>0?.8+sin(T*9)*.12:m.over&&!dog&&m.y>=0?min(1,(m.gz=(m.gz||0)+.03)):0});
   if(m.squat)f.eye='sleep';
-  if(dog){const eng=V.w<700,ks=eng?.86:.95,kx=x-(eng?162:190),hx=kx+61*ks,hy=G-6-108*ks+m.ky,s=.9;kid(kx,G-6+m.ky,m.walk,clamp(m.spd),ks,{froh:m.over});
+  if(dog){const eng=V.w<700,s=HUND(),ks=eng?1.06:1.28,kx=x-(eng?164:196),hx=kx+61*ks,hy=G-6-108*ks+m.ky;kid(kx,G-6+m.ky,m.walk,clamp(m.spd),ks,{froh:m.over});
     curve(hx,hy,(kx+x)/2+30,G-60+m.y*.4,x+84*s,G+m.y-158*s,'#d92d68',5);if(m.bag){at(hx,hy+22,()=>{D('M-12,4 Q-15,30 0,30 Q15,30 12,4 Q0,-6 -12,4Z','#59bd6b')})}
     pet('dog','side',me(),f,x,G+m.y,s)}
   else if(m.kindOf==='rabbit')pet('rabbit','side',me(),f,x,G+m.y,.86);
