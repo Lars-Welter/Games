@@ -244,23 +244,24 @@ function run(m,dt){
     if(o.t==='puddle'&&d<-60&&!o.jumped){o.jumped=true;o.done=true;bump('pfuetzen')}
     if(o.t==='puddle'&&!o.done&&abs(d)<52&&m.y>-14){o.done=true;n.sauber=max(10,n.sauber-6);snd.splash();dots(RX(),G,'#4bb8ee',16,{v:300,s:.17});dots(RX(),G,'#8d5733',5,{v:260});toast('Platsch!',900);face.happy=1;rings()}
     if(o.t==='log'&&d<24&&!o.pass){o.pass=true;if(m.y>-30){m.spd=-.5;m.wob=.5;snd.no();dots(RX()+40,G-20,'#b0774c',6);o.fall=.01}else{snd.star();bump('huerden')}}
-    if(o.t==='bar'&&d<30&&!o.pass){o.pass=true;if(m.y>-46){m.faults++;o.fall=.01;tone(240,.12,{type:'triangle',v:.2,to:120});m.spd=.4}else{snd.star();bump('huerden');if(m.look==='show'){m.good=(m.good||0)+1;for(let i=0;i<6;i++)hiss(.05,1600+i*200,.08,i*.05)}puff(RX(),G-200,'star',2)}}
+    if(o.t==='bar'&&d<30&&!o.pass){o.pass=true;if(m.y>-46){m.faults++;o.fall=.01;tone(240,.12,{type:'triangle',v:.2,to:120});m.spd=.4}else{snd.star();bump('huerden');if(m.look==='show'){PUBL.froh=1.5;m.good=(m.good||0)+1;for(let i=0;i<6;i++)hiss(.05,1600+i*200,.08,i*.05)}puff(RX(),G-200,'star',2)}}
     if(o.fall)o.fall=min(1,o.fall+dt*4);
     if(o.t==='tree'&&d<95&&m.y>=0){o.done=true;o.near=true;m.stop=2.4;m.sniff=2.4;hint('Schnüffel, schnüffel … hier riecht es spannend!');hiss(.08,2400,.08,.3);hiss(.08,2400,.08,.6);hiss(.08,2400,.08,.9)}
     if(o.t==='friend'&&d<235&&m.y>=0){o.done=true;m.stop=2.2;m.sniff=0;face.happy=2.2;snd.dog();setTimeout(()=>tone([500,700,300],.14,{to:280,type:'sawtooth',v:.2,q:1100}),500);hearts(RX()+120,G-190,6);bump('freunde');toast('Ein Hundefreund! Wuff!',1500)}
     if(o.t==='poo'&&d<0&&m.y>=0&&!o.on){o.wait=(o.wait||0)+dt;m.stop=.3;m.squat=true;if(o.wait>1.5){o.on=true;m.squat=false;tone(260,.16,{to:140,v:.12})}}
     if(o.t==='poo'&&o.hit)o.done=true}
   if(m.sniff>0)m.sniff-=dt;
-  if(end&&!m.over&&m.look==='show'){const f=m.faults,medal=f===0?'gold':f<3?'silber':'bronze';bump('schleife_'+medal);m.medal=medal;win(f===0?'Fehlerfrei! Die goldene Schleife!':f<3?`Nur ${f} ${f===1?'Fehler':'Fehler'}! Die silberne Schleife!`:'Geschafft! Die bronzene Schleife!',{spass:60,wach:-14},f===0?9:f<3?6:4)}
+  if(end&&!m.over&&m.look==='show'){const f=m.faults,medal=f===0?'gold':f<3?'silber':'bronze';bump('schleife_'+medal);m.medal=medal;PUBL.froh=4;win(f===0?'Fehlerfrei! Die goldene Schleife!':f<3?`Nur ${f} ${f===1?'Fehler':'Fehler'}! Die silberne Schleife!`:'Geschafft! Die bronzene Schleife!',{spass:60,wach:-14},f===0?9:f<3?6:4)}
   else if(end&&!m.over&&m.kindOf==='rabbit')win(`Hopp, hopp, ${m.got} Möhren!`,{spass:55,satt:8,wach:-10},3+Math.floor(m.got/4));
   else if(end&&!m.over){dog?win(`Schöner Spaziergang, ${m.got} Kekse gefunden!`,{spass:55,wach:-12,satt:-4},3+Math.floor(m.got/4)):win(`Was für ein Galopp, ${m.got}-mal Klee gepflückt!`,{spass:60,satt:8,wach:-12},3+Math.floor(m.got/12))}
   if(!m.over)hint(p?'Tippe auf das Häufchen, um es aufzuheben!':m.squat?`${me().name} muss mal …`:m.sniff>0?'Schnüffel, schnüffel … hier riecht es spannend!':dog?'Tippe zum Springen! Pass auf die Pfützen auf.':m.kindOf==='rabbit'?'Tippe zum Hüpfen! Spring über die Baumstämme.':m.look==='show'?`Turnier! Spring über die Hürden. Fehler: ${m.faults}`:'Tippe, um über die Hürden zu springen!',m.pos/m.len);
 }
 function drawRun(m){
-  const dog=m.kindOf==='dog',x=RX();runWorld(m.look,m.pos,T);air(T,false,.6);
+  const dog=m.kindOf==='dog',x=RX();runWorld(m.look,m.pos,T);if(dog)nachbarn(m.pos,x);air(T,false,.6);
   for(const o of m.o){const d=x+o.x-m.pos;if(d<-260||d>V.w+260)continue;
     if(o.t==='puddle'){E(d,G+8,62,17,'#a9835a');E(d,G+7,54,13,snowy()?'#cfeafa':'#6cc3ec');E(d-14,G+4,18,4,'#d9f5ff')}
     if(o.t==='tree')tree(d+90,G-34,1.15);
+    if(o.t==='friend'){person('ben',d+186,G-10,.92,{pose:'leine',spiegel:1,sagt:o.done,look:[-.8,.2]});curve(d+186-56,G-116,d+110,G-70,d-46,G-140,'#4b8fd0',5)}
     if(o.t==='friend')pet('dog','side',{fur:o.fur,neck:'tuch',head:''},{t:T+2,eye:o.done?'happy':'open',tongue:true,prof:1,look:[.5,0]},d+20,G-2,.8,-1);
     if(o.t==='poo'&&o.on&&!o.hit){const s=.8+abs(sin(T*5))*.12;at(d-96,G-18*s,I.poo,s);if(!ptr.down)at(d-66,G+24+sin(T*6)*8,I.hand,.75)}
     if(o.t==='log')at(d,G,()=>{E(0,4,44,9,'#4b2a3d26');R(-40,-46,80,48,20,grad(-46,0,'#c98648','#8d5733'));EB(40,-22,12,23,'#f0cf9c','#c99a62');curve(36,-26,42,-32,44,-20,'#a9704a',3);if(snowy())R(-34,-52,68,11,6,'#fff');else E(-14,-46,16,7,'#58bd55')},1,1,o.fall?sin(o.fall*3.1)*.12:0);
@@ -270,8 +271,8 @@ function drawRun(m){
   const f=faceOf({gang:m.gang,prof:1,tongue:dog,jp:clamp(m.vy/(-m.jv*.8),-1,1),hocke:m.squat?1:0,rot:m.y<0?clamp(m.vy/2600,-.26,.22):0,look:[1,.1],turn:1,mouth:dog&&m.y<0?.4:0,
     graze:m.wob>0?.3:m.sniff>0?.8+sin(T*9)*.12:m.over&&!dog&&m.y>=0?min(1,(m.gz=(m.gz||0)+.03)):0});
   if(m.squat)f.eye='sleep';
-  if(dog){const kx=x-(V.w<700?166:190),s=.9;kid(kx,G-6+m.ky,m.walk,clamp(m.spd),.95);
-    curve(kx+58,G-109+m.ky,(kx+x)/2+30,G-60+m.y*.4,x+84*s,G+m.y-158*s,'#d92d68',5);if(m.bag){at(kx+58,G-84+m.ky,()=>{D('M-12,4 Q-15,30 0,30 Q15,30 12,4 Q0,-6 -12,4Z','#59bd6b')})}
+  if(dog){const eng=V.w<700,ks=eng?.86:.95,kx=x-(eng?162:190),hx=kx+61*ks,hy=G-6-108*ks+m.ky,s=.9;kid(kx,G-6+m.ky,m.walk,clamp(m.spd),ks,{froh:m.over});
+    curve(hx,hy,(kx+x)/2+30,G-60+m.y*.4,x+84*s,G+m.y-158*s,'#d92d68',5);if(m.bag){at(hx,hy+22,()=>{D('M-12,4 Q-15,30 0,30 Q15,30 12,4 Q0,-6 -12,4Z','#59bd6b')})}
     pet('dog','side',me(),f,x,G+m.y,s)}
   else if(m.kindOf==='rabbit')pet('rabbit','side',me(),f,x,G+m.y,.86);
   else{pet('horse','side',me(),{...f,halter:true},x,G+m.y,m.scl||.8);if(m.medal)at(x+20,G-330,()=>{at(0,0,I.rosette,2);E(0,-16,40,40,{gold:'#ffc933',silber:'#cfd9e4',bronze:'#d98f52'}[m.medal]);at(0,-16,I.star,.7)},.8)}

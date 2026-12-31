@@ -158,7 +158,7 @@ let last=0,slow=0;
 function frame(now){
   requestAnimationFrame(frame);const dt=min(.045,(now-last)/1000||0);last=now;T+=dt;
   face.happy-=dt;face.shake-=dt;rubS-=dt;face.blink-=dt;if((face.next-=dt)<0){face.next=rnd(1.6,4.5);face.blink=.13;if(Math.random()<.4)face.et=.3}
-  face.et=(face.et||0)-dt;for(const q of['wink','froh','sagt'])DOK[q]-=dt;face.ear=face.et>0?sin(T*36):0;
+  face.et=(face.et||0)-dt;for(const q of['wink','froh','sagt'])DOK[q]-=dt;PUBL.froh-=dt;face.ear=face.et>0?sin(T*36):0;
   c=X;c.setTransform(SC*DPR,0,0,SC*DPR,0,0);document.body.classList.toggle('nacht',NIGHT()>.5);
   if(scene==='home')drawHome();
   else if(scene==='praxis'){if(mode){const m=mode;m.update(dt);if(mode===m)m.draw()}else drawPraxis()}

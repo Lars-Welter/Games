@@ -241,7 +241,7 @@ function runWorld(kind,x,t){
   }else{
     hills(h+6,24,S.hill[1],200,2,x*.35);
     strip(x,420,.5,(a,i)=>tree(a+seed(i)*200,h+58,.7+seed(i+2)*.4,i));
-    if(kind==='show')strip(x,900,.7,(a,i)=>at(a,h+118,()=>{R(-250,-120,500,120,10,'#a9704a');for(let r=0;r<3;r++)for(let j=0;j<11;j++){const u=-222+j*44+(r%2)*18,v=-96+r*34-abs(sin(t*5+j+r))*7,k=seed(i*7+j+r*11);E(u,v+17,15,16,['#ff5c8d','#4bb8ee','#ffc933','#59bd6b','#a374e6'][Math.floor(k*5)]);E(u,v,12,12,k>.5?'#ffd3ae':'#c98a63');D(`M${u-12},${v} C${u-12},${v-17} ${u+12},${v-17} ${u+12},${v}Z`,['#8d4a2b','#3f2a22','#e5b04a'][Math.floor(k*3)])}for(let r=0;r<3;r++)R(-250,-66+r*34,500,9,3,'#c98648');at(-250,-140,()=>DTOP[0].d(500))},V.w<700?.8:1));
+    if(kind==='show')strip(x,900,.7,(a,i)=>at(a,h+66,()=>tribuene(t),V.w<700?.8:1));
     lawn(h+46,0,x);
     rail(0,V.w,h+118,x*.8,'#fff','#e2d6d0');
     strip(x,58,1,(a,i)=>tuft(a+seed(i)*30,G-34+seed(i+3)*180,1.1,S.tuft[mod(i,2)]));
@@ -250,13 +250,3 @@ function runWorld(kind,x,t){
   }
   dusk(h);
 }
-/* Kind an der Leine */
-const KIND={ab:[0,.5],auf:[.5,.5],weg:122,hub:[20,20],vor:6,mitte:[2,2]};
-function kid(x,y,ph,am,s=1,doc){at(x,y,()=>figur('#5a2f3a',()=>{
-  shadow(42,9);const b=abs(sin(ph))*5*am,w=snowy();
-  for(const[i,k,d]of[[1,'#2f6ea8','#245887'],[0,'#3c8fd6','#2f74b0']]){const z=tritt(KIND,i,ph/TAU),[n,F]=knick([i?3:-2,-68-b],[z[0]*am+(i?5:-4),-10+z[1]*am],[31,31],-1);umriss(()=>{limb(i?3:-2,-68-b,23,n[0],n[1],20,k,d);limb(n[0],n[1],20,F[0],F[1],17,k,d);at(F[0],F[1],()=>{EB(6,3,16,9,'#ee4f7f','#b01f52');R(-9,7,30,5,2.5,'#fff');curve(2,-3,7,0,12,-1,'#fff',2.2)},1,1,z[2]*am*.7)})}
-  umriss(()=>D('M-31,-60 C-36,-136 -20,-150 0,-150 C20,-150 36,-136 31,-60 Q0,-50 -31,-60Z',doc?ball(0,-110,40,56,'#ffffff','#cfe0ea'):ball(0,-110,34,50,'#ffd447','#e8a020')));line([[0,-140],[0,-60]],doc?'#c3d3df':'#e0a01c',4);for(const v of[-120,-98,-76])E(6,v,3,3,'#fff3c4');
-  umriss(()=>{line([[10,-128],[30,-104],[58,-108]],doc?'#e4eef5':'#f0b32c',18);E(61,-108,10,10,'#ffd3ae')});if(doc){curve(-16,-146,-2,-104,16,-146,'#4b8fd0',5);EB(-1,-122,8,8,'#c9d6e2','#8fa3b8');at(-17,-84,I.vet,.24)}
-  at(4,-188-b,()=>{umriss(()=>{EB(-40,8,17,25,'#a05a36','#6d3820');EB(0,0,47,45,'#ffdcbc','#f0b48c')});umriss(()=>D('M-48,8 C-58,-62 58,-62 48,2 C34,-20 8,-26 -12,-26 C-24,-22 -36,-10 -48,8Z',ball(0,-30,50,30,'#a05a36','#6d3820')));if(w&&!doc){D('M-52,-8 C-56,-66 56,-66 50,-10 Q0,-26 -52,-8Z','#4b8fd0');R(-54,-18,108,14,7,'#fff');E(0,-54,12,12,'#fff')}else E(-42,-6,9,9,'#d92d68');for(const m of[0,32]){E(m,4,6,8.5,INK);E(m-2,1,2.2,2.8,'#fff');E(m+1.6,7,1.2,1.4,'#fff')}E(-10,18,9,6,'#ff7f9c80');E(40,18,7,6,'#ff7f9c80');D('M8,18 Q16,28 25,18',null,INK,4)});
-  if(w&&!doc)curve(-22,-144,4,-130,28,-144,'#d92d68',14);
-}),s)}
