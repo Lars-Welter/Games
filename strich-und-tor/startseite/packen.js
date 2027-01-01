@@ -8,6 +8,9 @@ fs.mkdirSync(D, { recursive: true }); fs.mkdirSync(path.join(ziel, 'bilder'));
 for (const f of ['index.html', 'icon.png', 'manifest.webmanifest', 'css', 'fonts', 'js', 'lib']) fs.cpSync(path.join(spiel, f), path.join(D, f), { recursive: true });
 fs.copyFileSync(path.join(__dirname, 'strich-und-tor.jpg'), path.join(ziel, 'bilder/strich-und-tor.jpg'));
 
+// Figuren und Schriften der Startseite
+for (const f of ['bilder/figuren', 'fonts']) if (fs.existsSync(path.join(auswahl, f))) fs.cpSync(path.join(auswahl, f), path.join(ziel, f), { recursive: true });
+
 // Jede Datei bekommt eine Kennung aus ihrem Inhalt, damit Browser nach einem Update nichts Altes zeigen
 const kennung = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 8);
 const seite = path.join(D, 'index.html');

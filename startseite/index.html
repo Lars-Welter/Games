@@ -7,6 +7,9 @@
 <meta name="description" content="Spiele und Programme, die direkt im Browser laufen.">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#5cc4ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1f5e" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="fonts/titan-one.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 // Links to races and levels go straight on to Blue World, and so does the old game icon on a home screen:
 // that one brings its save along. An icon made from this page has none at first and stays here.
@@ -22,40 +25,151 @@
 }
 </script>
 <style>
-:root { color-scheme: light dark; --bg: #fff; --ink: #111; --soft: #595959; --line: #d4d4d4; }
-@media (prefers-color-scheme: dark) { :root { --bg: #161616; --ink: #f2f2f2; --soft: #ababab; --line: #3a3a3a; } }
+@font-face { font-family: "Titan One"; src: url(fonts/titan-one.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Nunito; src: url(fonts/nunito.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; }
+:root {
+	color-scheme: light dark; --ink: #2b1a44; --sky1: #4db8ff; --sky2: #c9f0ff; --far: #a5dcc0; --grass: #5fc35a; --grass2: #4fb24d; --deep: #2f8f46; --title: #fff;
+	--hill1: #4aa0ee; --hill2: #7fd069; --hill3: #ffd35a; --hill4: #ff9cc0; --star: 0; --big: "Titan One", "Arial Rounded MT Bold", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root { --sky1: #171a55; --sky2: #5a4aa8; --far: #39508c; --grass: #2b7a55; --grass2: #256c4c; --deep: #174a3b; --hill1: #2a62b8; --hill2: #3a8f5d; --hill3: #c0963c; --hill4: #b4598a; --star: 1; } }
 * { box-sizing: border-box; min-width: 0; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-text-size-adjust: 100%; }
-header, main, footer { max-width: 1080px; margin: auto; padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); }
-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding-top: max(28px, env(safe-area-inset-top)); padding-bottom: 28px; }
+body { margin: 0; background: var(--grass); color: #fff; font: 600 17px/1.5 Nunito, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; overflow-x: clip; }
 h1, h2, h3, p, ul { margin: 0; padding: 0; }
-h1 { font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
-header p { color: var(--soft); margin-top: 4px; }
-section { margin-bottom: 44px; }
-h2 { font-size: 17px; font-weight: 600; padding-bottom: 10px; border-bottom: 2px solid var(--ink); }
 ul { list-style: none; }
-li { border-bottom: 1px solid var(--line); }
-li a { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: center; padding: 24px 0; color: inherit; text-decoration: none; }
-img { display: block; width: 100%; height: auto; aspect-ratio: 1200/620; object-fit: cover; border-radius: 4px; background: var(--line); }
-h3 { font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; }
-li p { margin-top: 8px; max-width: 34em; }
-.go { display: inline-block; margin-top: 18px; padding: 11px 20px; border-radius: 4px; background: var(--ink); color: var(--bg); font-weight: 600; }
-.far { display: inline-block; margin-left: 14px; color: var(--soft); }
-a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-a:focus-visible { outline: 3px solid #0b62d6; outline-offset: 4px; border-radius: 4px; }
-#lang { flex: none; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 4px; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-#lang:hover { background: var(--ink); color: var(--bg); }
-#lang:focus-visible { outline: 3px solid #0b62d6; outline-offset: 4px; }
-footer { color: var(--soft); padding-bottom: 40px; }
-@media (max-width: 600px) { header { padding-top: max(18px, env(safe-area-inset-top)); padding-bottom: 20px; } h1 { font-size: 28px; } li a { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 18px 0 22px; } h3 { font-size: 23px; } .go { margin-top: 14px; } }
+.in { max-width: 1200px; margin: auto; padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+a:focus-visible, button:focus-visible { outline: 4px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 8px var(--ink); }
+
+/* Himmel, Name und die Landschaft mit den Figuren */
+#top { position: relative; overflow: hidden; background: linear-gradient(var(--sky1), var(--sky2) 78%); }
+header { position: relative; z-index: 9; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding-top: max(26px, env(safe-area-inset-top)); }
+h1, h2 { font-family: var(--big); font-weight: 400; line-height: 1.05; color: #fff; paint-order: stroke fill; -webkit-text-stroke: 9px var(--ink); filter: drop-shadow(0 5px 0 var(--ink)); }
+h1 { font-size: clamp(38px, 7.6vw, 92px); letter-spacing: .01em; }
+h1 i { font-style: normal; display: inline-block; }
+#claim { margin-top: 12px; font-size: clamp(17px, 2vw, 21px); font-weight: 800; color: var(--ink); }
+@media (prefers-color-scheme: dark) { #claim { color: #fff; } }
+.knopf { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 22px; border: 3px solid var(--ink); border-radius: 99px; background: #fff; color: var(--ink); font: 800 17px/1.2 Nunito, system-ui, sans-serif; text-decoration: none; box-shadow: 0 4px 0 var(--ink); cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.knopf:active, .karte:active .knopf { transform: translateY(4px); box-shadow: 0 0 0 var(--ink); }
+.knopf::before { content: ""; flex: none; border: solid transparent; border-width: 8px 0 8px 13px; border-left-color: currentColor; }
+#lang { flex: none; } #lang::before { content: none; }
+#los { position: relative; z-index: 9; }
+#weiter { margin-top: 16px; background: #ffd23f; } #weiter[hidden] { display: none; }
+
+#welt { position: relative; z-index: 1; width: min(100%, 1500px); aspect-ratio: 1500 / 500; margin: 0 auto; }
+#welt > * { position: absolute; left: calc(var(--x) * 1%); bottom: calc(var(--y) * 1%); width: calc(var(--w) * 1%); z-index: var(--z); }
+#welt svg, #welt img { display: block; width: 100%; height: auto; overflow: visible; }
+#welt div { pointer-events: none; }
+#welt .um img { transform: scaleX(-1); }
+#welt a { transform-origin: 50% 100%; -webkit-tap-highlight-color: transparent; }
+#welt .hinten { left: 50%; bottom: -1px; width: 100vw; height: 100%; transform: translateX(-50%); }
+#welt .hinten svg { height: 100%; }
+#sonne { position: absolute; z-index: 0; right: 27%; top: 40px; width: clamp(64px, 9vw, 120px); aspect-ratio: 1; border-radius: 50%; background: #ffe169; box-shadow: 0 0 0 16px #ffffff38, 0 0 0 38px #ffffff24; }
+#sterne { position: absolute; inset: 0; opacity: var(--star); background: radial-gradient(circle, #fff 1.6px, #0000 2.2px) 12px 20px / 173px 131px, radial-gradient(circle, #ffe9a8 1.3px, #0000 2px) 90px 70px / 211px 167px, radial-gradient(circle, #ffffffb0 1px, #0000 1.6px) 40px 110px / 97px 89px; }
+@media (prefers-color-scheme: dark) { #sonne { background: radial-gradient(circle at 34% 36%, #e7dfc4 9%, #0000 10%), radial-gradient(circle at 62% 58%, #e7dfc4 13%, #0000 14%), radial-gradient(circle at 40% 74%, #e7dfc4 7%, #0000 8%), #fff8dd; box-shadow: 0 0 0 14px #ffffff1c, 0 0 0 34px #ffffff10; } }
+.wolke { position: absolute; z-index: 0; width: clamp(110px, 15vw, 210px); fill: #fff; opacity: .94; }
+@media (prefers-color-scheme: dark) { .wolke { fill: #8b7fd0; opacity: .55; } }
+
+/* Die Karten */
+main { position: relative; padding-top: 34px; padding-bottom: 30px; }
+section { margin-bottom: 56px; }
+h2 { font-size: clamp(30px, 4.4vw, 46px); margin-bottom: 24px; -webkit-text-stroke-width: 7px; filter: drop-shadow(0 4px 0 var(--ink)); }
+main ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; }
+.karte { --f: #1a62c8; --t: #fff; position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; border: 4px solid var(--ink); border-radius: 30px; background: var(--f); color: var(--t); text-decoration: none; box-shadow: 0 9px 0 var(--ink); transition: transform .16s, box-shadow .16s; }
+.karte:active { transform: translateY(6px); box-shadow: 0 3px 0 var(--ink); }
+.karte .bild { overflow: hidden; border-bottom: 4px solid var(--ink); }
+.karte .bild img { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 620; object-fit: cover; transition: transform .3s; }
+.karte .text { display: flex; flex-direction: column; flex: 1; padding: 20px 24px 26px; }
+h3 { font: 400 clamp(27px, 3.1vw, 36px)/1.1 var(--big); }
+.karte p { margin: 10px 0 20px; }
+.karte .knopf { margin-top: auto; align-self: flex-start; }
+.far { position: absolute; top: 14px; right: 14px; display: flex; align-items: center; gap: 7px; max-width: calc(100% - 28px); padding: 5px 14px 5px 10px; border: 3px solid var(--ink); border-radius: 99px; background: #ffd23f; color: var(--ink); font-weight: 800; font-size: 16px; line-height: 1.3; }
+.far svg { flex: none; width: 20px; height: 20px; fill: #fff; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+
+/* Unten wohnt ein Bly */
+footer { position: relative; background: var(--deep); font-weight: 800; }
+footer .in { display: flex; align-items: center; gap: 18px; padding-top: 26px; padding-bottom: max(30px, env(safe-area-inset-bottom)); }
+footer img { width: 84px; height: auto; margin-top: -62px; }
+
+@media (hover: hover) {
+	.karte:hover { transform: translateY(-5px) rotate(-.5deg); box-shadow: 0 14px 0 var(--ink); } li:nth-child(even) .karte:hover { transform: translateY(-5px) rotate(.5deg); }
+	.karte:hover .bild img { transform: scale(1.04); }
+	.knopf:hover, .karte:hover .knopf { background: #ffd23f; }
+	#welt a:hover { animation: hopp .5s ease-out; }
+}
+@keyframes hopp { 30% { transform: translateY(-9%) scale(.97, 1.04); } 65% { transform: translateY(0) scale(1.05, .95); } }
+@keyframes atmen { 50% { transform: scale(1.012, .982); } }
+@keyframes ball { from { transform: translateY(0) rotate(0); } to { transform: translateY(-150%) rotate(190deg); } }
+@keyframes ziehen { from { transform: translateX(-14px); } to { transform: translateX(34px); } }
+@keyframes lugen { 0%, 12%, 100% { transform: translateY(0); } 50%, 72% { transform: translateY(-9%); } }
+@media (prefers-reduced-motion: no-preference) {
+	#welt a { animation: atmen 3.4s ease-in-out infinite; animation-delay: var(--d); }
+	#welt .ball img { animation: ball .75s cubic-bezier(.2, .6, .4, 1) infinite alternate; } #welt .ball { animation: none; }
+	#welt .lugt { animation: lugen 7s ease-in-out infinite; }
+	.wolke { animation: ziehen 16s ease-in-out infinite alternate; } .wolke + .wolke { animation-duration: 23s; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (max-width: 640px) {
+	header { padding-top: max(18px, env(safe-area-inset-top)); } h1, h2 { -webkit-text-stroke-width: 7px; } h1 { font-size: min(38px, 10vw); } #sonne { right: 11%; top: 92px; } #lang { padding: 6px 15px; min-height: 46px; }
+	#welt { aspect-ratio: 390 / 330; margin-top: -10px; }
+	main { padding-top: 22px; } main ul { grid-template-columns: minmax(0, 1fr); gap: 24px; } .karte { border-radius: 26px; } .karte .text { padding: 16px 18px 22px; }
+}
 </style>
 </head>
 <body>
-<header><div><h1>lerex.org</h1><p id="claim">Spiele und Programme für den Browser</p></div><button id="lang" lang="en">English</button></header>
-<main id="list"><p><a href="spiele/blue-world/">Blue World</a></p></main>
-<footer id="foot">Weitere Spiele und Programme folgen.</footer>
-<script src="projekte.js?v=6"></script>
+<div id="top">
+	<div id="sterne"></div><div id="sonne"></div>
+	<svg class="wolke" style="left:46%;top:38px" viewBox="0 -6 200 90" aria-hidden="true"><path d="M34 82a28 28 0 0 1-3-56 42 42 0 0 1 77-9 31 31 0 0 1 48 17 25 25 0 0 1 8 48z"/></svg>
+	<svg class="wolke" style="left:-3%;top:210px" viewBox="0 -6 200 90" aria-hidden="true"><path d="M34 82a28 28 0 0 1-3-56 42 42 0 0 1 77-9 31 31 0 0 1 48 17 25 25 0 0 1 8 48z"/></svg>
+	<header class="in"><div><h1>lerex.org</h1><p id="claim">Spiele und Programme für den Browser</p></div><button class="knopf" id="lang" lang="en">English</button></header>
+	<div class="in" id="los"><a class="knopf" id="weiter" hidden></a></div>
+	<div id="welt" aria-hidden="true"></div>
+</div>
+<main id="list" class="in"><p><a href="spiele/blue-world/">Blue World</a></p></main>
+<footer><div class="in"><img src="bilder/figuren/bly3.webp" alt="" width="210" height="316"><span id="foot">Weitere Spiele und Programme folgen.</span></div></footer>
+<script src="projekte.js?v=8"></script>
 <script>
+// Die Landschaft oben. Jede Figur führt in ihr Spiel. Angaben in Prozent der Szene: x, y (unten), Breite, Ebene, erst breit, dann Handy.
+// Ohne Handy-Angabe fehlt die Figur dort. um: gespiegelt
+{
+	const I = "var(--ink)", svg = (w, h, s) => `<svg viewBox="0 0 ${w} ${h}">${s}</svg>`;
+	const tree = (x, y, r, a, b) => `<path d="M${x - r * .16} ${y}l${r * .05}-${r}h${r * .22}l${r * .05} ${r}z" fill="#7a4b2c"/><g fill="${a}"><circle cx="${x}" cy="${y - r * 1.5}" r="${r * .78}"/><circle cx="${x - r * .6}" cy="${y - r * 1.15}" r="${r * .55}"/><circle cx="${x + r * .6}" cy="${y - r * 1.15}" r="${r * .55}"/></g><g fill="${b}"><circle cx="${x - r * .22}" cy="${y - r * 1.75}" r="${r * .4}"/><circle cx="${x - r * .72}" cy="${y - r * 1.3}" r="${r * .24}"/></g>`;
+	const crowd = (x0, x1, y, n) => Array.from({ length: n }, (_, i) => `<circle cx="${x0 + (x1 - x0) * i / (n - 1)}" cy="${y - (i * 7 % 3) * 2}" r="6.5" fill="${["#ffd23f", "#fff", "#1a62c8", "#ffb08a", "#e0262e"][i * 3 % 5]}"/>`).join("");
+	const lamp = (x) => `<path d="M${x} 190V40" stroke="#6d7a92" stroke-width="7"/><rect x="${x - 27}" y="12" width="54" height="34" rx="6" fill="#53607a"/>${[-15, 0, 15].map((d) => `<circle cx="${x + d}" cy="22" r="5.5" fill="#fff6c9"/><circle cx="${x + d}" cy="36" r="5.5" fill="#fff6c9"/>`).join("")}`;
+	const DINGE = {
+		huegel: svg(1500, 500, `<path d="M0 255Q160 190 330 250T700 235T1080 240T1500 205V500H0z" fill="var(--far)"/>`).replace("<svg", '<svg preserveAspectRatio="none"'),
+		vorn: svg(1500, 500, `<path d="M0 400Q380 352 760 392T1500 372V500H0z" fill="var(--grass2)"/><path d="M0 446Q420 410 800 442T1500 426V500H0z" fill="var(--grass)"/>`).replace("<svg", '<svg preserveAspectRatio="none"'),
+		blau: svg(460, 300, `${tree(60, 96, 52, "#2f7fdc", "#63aef5")}${tree(410, 130, 40, "#2f7fdc", "#63aef5")}<path d="M-60 300Q-40 70 190 80T480 300z" fill="var(--hill1)"/><path d="M-60 300Q-30 92 190 94T440 270" fill="none" stroke="#ffffff40" stroke-width="7" stroke-linecap="round"/>`),
+		stadion: svg(520, 320, `${lamp(40)}${lamp(480)}<path d="M26 150Q260 96 494 150L470 268H50z" fill="#f2f5fb"/><path d="M26 150Q260 96 494 150l-4 20Q260 118 30 170z" fill="#e0262e"/>${crowd(56, 464, 190, 24)}${crowd(66, 454, 212, 23)}${crowd(72, 448, 234, 22)}<path d="M-20 320Q40 236 260 236T540 320z" fill="var(--hill2)"/><path d="M178 246v-64h164v64" fill="#ffffff55" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>`),
+		feld: svg(520, 330, `<path d="M236 190V92l74-62 74 62v98z" fill="#e2453c"/><path d="M222 100l88-74 88 74" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M276 190v-58h68v58M276 132l68 58M344 132l-68 58" fill="#b92f2b" stroke="#fff" stroke-width="7"/><circle cx="310" cy="88" r="14" fill="#ffd23f"/>${tree(150, 200, 44, "#49ad55", "#7fd069")}${tree(450, 205, 40, "#49ad55", "#7fd069")}<path d="M-30 330Q60 168 270 172T560 330z" fill="var(--hill3)"/><path d="M70 300Q140 214 250 206M170 312Q220 238 300 222M330 320Q350 250 380 226M440 322Q436 270 440 244" fill="none" stroke="#ffffff66" stroke-width="7" stroke-linecap="round"/>`),
+		rosa: svg(460, 260, `<path d="M-30 260Q40 60 250 66T500 260z" fill="var(--hill4)"/>`),
+		laden: svg(360, 330, `<path d="M24 60h312v268H24z" fill="#1f9a94" stroke="${I}" stroke-width="6"/><path d="M40 96h280v130H40z" fill="#bff0ea"/><path d="M70 96l60 0-70 130H40v-76z" fill="#ffffff70"/>`),
+		theke: svg(360, 330, `<path d="M12 226h336v98q0 6-6 6H18q-6 0-6-6z" fill="#ff4f8b" stroke="${I}" stroke-width="6"/>${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${34 + i * 54} 246h24v82h-24z" fill="#ffffffd0"/>`).join("")}<rect x="2" y="212" width="356" height="26" rx="10" fill="#fff" stroke="${I}" stroke-width="6"/>${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${10 + i * 56.7} 46h56.7v50a28.3 24 0 0 1-56.7 0z" fill="${i % 2 ? "#fff" : "#ff4f8b"}" stroke="${I}" stroke-width="5"/>`).join("")}<rect x="2" y="26" width="356" height="30" rx="10" fill="#d91f63" stroke="${I}" stroke-width="6"/><g transform="translate(180 20)"><circle r="31" fill="#ffd23f" stroke="${I}" stroke-width="6"/><path d="M-11-15L9 11M11-15L-9 11" stroke="${I}" stroke-width="5" stroke-linecap="round"/><circle cx="-11" cy="14" r="5.5" fill="#fff" stroke="${I}" stroke-width="4"/><circle cx="11" cy="14" r="5.5" fill="#fff" stroke="${I}" stroke-width="4"/></g>`),
+	};
+	const B = "blue-world", F = "strich-und-tor", T = "tierhof", S = "friseursalon";
+	const SZENE = [
+		["huegel"], ["vorn", 7],
+		["stadion", "", [27, 24, 31, 2], [24, 33, 52, 2]], ["feld", "", [51, 20, 32, 3], [46, 24, 58, 3]], ["rosa", "", [73, 18, 32, 2]],
+		["grudo", B, [1, 40, 21, 3], [-3, 44, 38, 3], "lugt"], ["blau", "", [-3, 11, 34, 4], [-14, 12, 66, 4]],
+		["lars", B, [14, 15, 13, 8], [13, 17, 28, 8]], ["bly1", B, [3.5, 11, 7.4, 8], [1, 9, 15, 9]],
+		["jubel", F, [29.5, 27, 7.4, 5]], ["kicker", F, [35, 13, 10.4, 8], [41, 18, 18, 8]], ["ball", F, [46.5, 27, 3.4, 8], [60.5, 31, 6, 8], "ball"],
+		["pferd", T, [57, 17, 19.5, 6], [55, 33, 34, 5], "um"], ["katze", T, [52, 5, 9, 9], [51, 5, 17, 9]], ["hund", T, [63, 4, 11.5, 9], null, "um"], ["hase", T, [73.4, 4, 6, 9]],
+		["laden", S, [78.5, 12, 20.5, 5], [70, 15, 32, 6]], ["lena", S, [80.2, 27, 6.4, 6], [72.3, 26, 10.8, 7]], ["loewe", S, [85.5, 27.5, 7.4, 6], [84.5, 25, 13, 7]], ["iro", S, [92, 27, 5.5, 6]], ["theke", S, [78.5, 12, 20.5, 7], [70, 15, 32, 8]],
+	];
+	const welt = document.getElementById("welt"), schmal = matchMedia("(max-width: 640px)");
+	const malen = () => {
+		welt.textContent = "";
+		SZENE.forEach(([bild, spiel, breit, handy, klasse], i) => {
+			const da = typeof spiel !== "string", o = da ? null : schmal.matches ? handy : breit;
+			if (!da && !o) return;
+			const e = document.createElement(da || !spiel ? "div" : "a");
+			if (da) { e.className = "hinten"; e.style.zIndex = spiel || 1; } else ["x", "y", "w", "z"].forEach((k, n) => e.style.setProperty("--" + k, o[n]));
+			if (!da && klasse) e.className = klasse;
+			if (spiel && !da) { e.href = "spiele/" + spiel + "/"; e.tabIndex = -1; e.style.setProperty("--d", -i * .47 + "s"); }
+			if (DINGE[bild]) { e.innerHTML = DINGE[bild]; if (spiel && !da) e.style.animation = "none"; } else { const m = new Image(); m.alt = ""; m.draggable = false; m.onerror = () => e.remove(); m.src = "bilder/figuren/" + bild + ".webp"; e.append(m); }
+			welt.append(e);
+		});
+	};
+	schmal.addEventListener("change", malen); malen();
+}
 {
 	const read = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* no storage: only until the next visit */ } };
 	// The chosen language also counts for the games: Blue World keeps it under its own name
@@ -64,30 +178,38 @@ footer { color: var(--soft); padding-bottom: 40px; }
 	const t = (de, e) => (en ? e : de);
 	// The games note their progress in German, for example "12 Siege, 2 Pokale"
 	const WORDS = { Sieg: "win", Siege: "wins", Pokal: "cup", Pokale: "cups", Sticker: "stickers", Kunde: "customer", Kunden: "customers" };
+	const COLOURS = ["#1a62c8", "#7a3fc4", "#0d7f7a", "#c8401c"];
 	const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-	const list = document.getElementById("list"), lang = document.getElementById("lang");
+	const list = document.getElementById("list"), lang = document.getElementById("lang"), on = document.getElementById("weiter"), name = (q) => t(q.name, q.nameEn || q.name);
 	function draw() {
 		list.textContent = "";
-		for (const [kind, head] of [["Spiel", t("Spiele", "Games")], ["Programm", t("Programme", "Programs")]]) {
+		for (const [kind, head] of [["Spiel", t("Such dir ein Spiel aus!", "Pick a game!")], ["Programm", t("Programme", "Programs")]]) {
 			const mine = PROJEKTE.filter((q) => q.art === kind);
 			if (!mine.length) continue;
 			const part = el("section"), ul = el("ul");
-			for (const q of mine) {
-				const li = el("li"), a = el("a"), img = el("img"), info = el("div");
+			mine.forEach((q, i) => {
+				const li = el("li"), a = el("a", "karte"), frame = el("div", "bild"), img = el("img"), info = el("div", "text");
 				const far = read("lerex:" + q.ordner.split("/")[1]).replace(/^"|"$/g, "").slice(0, 40).replace(/\p{L}+/gu, (w) => (en && WORDS[w]) || w);
-				a.href = q.ordner; img.src = "bilder/" + q.bild; img.alt = ""; img.width = 1200; img.height = 620;
-				info.append(el("h3", "", q.name), el("p", "", t(q.text, q.en || q.text)), el("span", "go", kind === "Programm" ? t("Öffnen", "Open") : far || (q.stand && read(q.stand)) ? t("Weiterspielen", "Continue") : t("Spielen", "Play")));
-				if (far) info.append(el("span", "far", far));
-				a.append(img, info); li.append(a); ul.append(li);
-			}
+				a.href = q.ordner; a.style.setProperty("--f", q.farbe || COLOURS[i % COLOURS.length]); if (q.schrift) a.style.setProperty("--t", q.schrift);
+				img.src = "bilder/" + q.bild; img.alt = ""; img.width = 1200; img.height = 620; if (i > 1) img.loading = "lazy"; frame.append(img);
+				info.append(el("h3", "", name(q)), el("p", "", t(q.text, q.en || q.text)), el("span", "knopf", kind === "Programm" ? t("Öffnen", "Open") : far || (q.stand && read(q.stand)) ? t("Weiterspielen", "Continue") : t("Spielen", "Play")));
+				a.append(frame, info);
+				if (far) { const b = el("span", "far"); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7.200.8-5.400 4.900 1.500 7.100L12 17.800l-6.300 3.600 1.500-7.100L1.800 9.400 9 8.600z"/></svg>'; b.append(far); a.append(b); }
+				li.append(a); ul.append(li);
+			});
 			part.append(el("h2", "", head), ul); list.append(part);
 		}
+		// Das zuletzt geöffnete Spiel steht gleich oben
+		const last = PROJEKTE.find((q) => q.ordner === read("lerex:zuletzt"));
+		on.hidden = !last; if (last) { on.href = last.ordner; on.textContent = t("Weiter mit ", "Back to ") + name(last); }
 		document.documentElement.lang = t("de", "en");
 		document.getElementById("claim").textContent = t("Spiele und Programme für den Browser", "Games and programs for the browser");
 		document.getElementById("foot").textContent = t("Weitere Spiele und Programme folgen.", "More games and programs will follow.");
 		lang.textContent = t("English", "Deutsch"); lang.lang = t("en", "de");
 	}
 	lang.onclick = () => { en = !en; for (const k of ["lerex:lang", "blue-world-lang"]) write(k, t("de", "en")); draw(); };
+	document.addEventListener("click", (e) => { const a = e.target.closest("a"), q = a && PROJEKTE.find((p) => p.ordner === a.getAttribute("href")); if (q) write("lerex:zuletzt", q.ordner); });
+	addEventListener("pageshow", (e) => { if (e.persisted) draw(); });
 	draw();
 }
 </script>

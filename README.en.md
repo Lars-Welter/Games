@@ -27,11 +27,11 @@ Football, seven a side. The players run by themselves, you draw passes, crosses 
 <b><a href="https://lerex.org/spiele/strich-und-tor/">Play now</a></b> · <a href="strich-und-tor/README.en.md">Pictures and details</a></td>
 </tr>
 <tr>
-<td width="50%"><a href="tierhof/"><img src="startseite/bilder/tierhof.jpg" alt="Cat, dog, parrot, rabbit, horse and hen with their babies in front of the barn"></a></td>
-<td width="50%" valign="top"><h3><a href="tierhof/">Mein Tierhof</a> (My Farm)</h3>
+<td width="50%"><a href="tierhof/README.en.md"><img src="startseite/bilder/tierhof.jpg" alt="Cat, dog, parrot, rabbit, horse and hen with their babies in front of the barn"></a></td>
+<td width="50%" valign="top"><h3><a href="tierhof/README.en.md">My Pet Farm</a> (Mein Tierhof)</h3>
 Feed, wash and comfort six animals and play with them. Take good care of them and they will have babies.
-<ul><li>more than 20 mini games</li><li>vet practice with eight treatments</li><li>44 stickers, photo album and costumes</li><li>for children from about seven, in German</li></ul>
-<b><a href="https://lerex.org/spiele/tierhof/">Play now</a></b> · <a href="tierhof/">Pictures and details (German)</a></td>
+<ul><li>more than 20 mini games</li><li>vet practice with eight treatments</li><li>44 stickers, photo album and costumes</li><li>for children from about seven</li><li>English and German</li></ul>
+<b><a href="https://lerex.org/spiele/tierhof/">Play now</a></b> · <a href="tierhof/README.en.md">Pictures and details</a></td>
 </tr>
 <tr>
 <td width="50%"><a href="friseursalon/README.en.md"><img src="startseite/bilder/friseursalon.jpg" alt="Customer with rainbow curls in the mirror, next to photos of a mohawk and a lioness in pink"></a></td>
@@ -44,15 +44,15 @@ Wash, cut, dye, braid and shave. Every strand moves on its own, and every custom
 
 ## At a glance
 
-| | [Blue World](blue-world/README.en.md) | [Strich und Tor](strich-und-tor/README.en.md) | [Mein Tierhof](tierhof/) | [Friseursalon](friseursalon/README.en.md) |
+| | [Blue World](blue-world/README.en.md) | [Strich und Tor](strich-und-tor/README.en.md) | [My Pet Farm](tierhof/README.en.md) | [Friseursalon](friseursalon/README.en.md) |
 | --- | --- | --- | --- | --- |
 | **Type** | Jumping and fighting | Football | Animal care | Hairdressing |
 | **Controls** | Keyboard, gamepad or on-screen buttons | Finger or mouse | Finger or mouse | Finger or mouse |
 | **One round** | one level | 3 to 5 minutes | as long as you like | a day with five customers |
 | **For two** | yes, with Lotte Longear | penalty shoot-out on one device | in turns, with three save slots | single player |
-| **Languages** | English, German | English, German | German | English, German |
+| **Languages** | English, German | English, German | English, German | English, German |
 
-On [lerex.org](https://lerex.org/) the button at the top right switches between German and English. Blue World, Strich und Tor and Friseursalon follow your choice.
+On [lerex.org](https://lerex.org/) the button at the top right switches between German and English. All four games follow your choice.
 
 ## Playing offline
 
@@ -68,8 +68,8 @@ Your progress stays in the browser on your own device. The games send nothing to
 | --- | --- |
 | [blue-world](blue-world/README.en.md) | Blue World |
 | [strich-und-tor](strich-und-tor/README.en.md) | Strich und Tor |
-| [tierhof](tierhof/) | Mein Tierhof |
-| [friseursalon](friseursalon/) | Friseursalon |
+| [tierhof](tierhof/README.en.md) | My Pet Farm |
+| [friseursalon](friseursalon/README.en.md) | Friseursalon |
 | [startseite](startseite/) | the start page of lerex.org |
 
 Everything is plain HTML, CSS and JavaScript without a build step.

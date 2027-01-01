@@ -17,7 +17,7 @@ const AUFGABEN=[
 const aufg=k=>AUFGABEN.find(a=>a[0]===k);
 const tagOk=t=>t&&typeof t.d==='string'&&Array.isArray(t.l)&&t.l.length===3&&t.l.every(a=>a&&aufg(a.k)&&Number.isFinite(a.z))?{d:t.d.slice(0,12),l:t.l.map(a=>({k:a.k,z:a.z,f:!!a.f})),auf:!!t.auf}:null;
 const freshPet=(name,n)=>({name,fur:0,head:'',neck:'',braid:0,xp:0,needs:{satt:70,durst:70,sauber:70,spass:60,wach:85,...n},deco:{wall:0,top:'',left:'',right:''},baby:null});
-const freshSlot=name=>({name,stars:10,sound:true,read:false,level:'normal',season:'',time:'',owned:['schleife','tuch'],stat:{},stickers:[],photos:[],ich:{...ICH0},tag:null,t:Date.now(),pets:{
+const freshSlot=name=>({name,stars:10,sound:true,read:false,level:'normal',season:'',time:'',owned:['schleife','tuch'],stat:{},stickers:[],photos:[],ich:{...VORLAGE[Math.floor(Math.random()*VORLAGE.length)][1]},tag:null,t:Date.now(),pets:{
   cat:freshPet('Mimi',{satt:45}),dog:freshPet('Bello',{spass:40}),horse:freshPet('Sternchen',{sauber:38}),
   rabbit:freshPet('Hoppel',{satt:42}),hen:freshPet('Frieda',{spass:44}),parrot:freshPet('Kiwi',{spass:40})}});
 const UNLOCK={cat:0,dog:0,horse:0,rabbit:4,hen:9,parrot:15};
@@ -50,7 +50,10 @@ let S;
   if(o&&Array.isArray(o.slots)){for(let i=0;i<3;i++)Q.slots[i]=o.slots[i]?clean(o.slots[i]):null;Q.slot=[0,1,2].includes(o.slot)?o.slot:0}
   S=Q.slots[Q.slot]||(Q.slots[Q.slot]=freshSlot(''));}
 let full=false;
-const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(Q));localStorage.setItem('lerex:tierhof',`${S.stickers.length} Sticker`);full=false}catch{full=true}};
+const save=()=>{S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(Q));localStorage.setItem('lerex:tierhof',`${S.stickers.length} Sticker`);full=false}catch{full=true}namenMelden()};
+/* Diese Namen hat sich jemand ausgedacht, sie werden nicht übersetzt */
+function namenMelden(){tr.namen(Q.slots.filter(Boolean).flatMap(s=>[s.name,...KINDS.flatMap(k=>[s.pets[k].name,s.pets[k].baby?.name])]),[...KINDS.map(k=>freshSlot('').pets[k].name),...KINDS.map(k=>BN[k][1])])}
+namenMelden();
 const applyLook=()=>{LOOK.season=S.season;LOOK.time=S.time;ichSein(S.ich)};applyLook();
 const EASY=()=>({leicht:.76,normal:1,schwer:1.24})[S.level];
 const today=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')};
@@ -109,8 +112,8 @@ const TUNE='CCGGAAG-FFEEDDC-GGFFEED-GGFFEED-CCGGAAG-FFEEDDC-',NOTE={C:262,D:294,
 /* Vorlesen, nur mit Stimmen, die auf dem Gerät selbst liegen */
 function say(t,must){
   const y=window.speechSynthesis;if(!y||!window.SpeechSynthesisUtterance){if(must)toast('Dieses Gerät kann leider nicht vorlesen.');return}
-  const v=y.getVoices().filter(a=>/^de/i.test(a.lang)&&a.localService!==false)[0];if(!v){if(must)toast('Auf diesem Gerät gibt es keine deutsche Stimme.');return}
-  y.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=.92;u.pitch=1.15;y.speak(u);
+  const v=y.getVoices().filter(a=>a.lang.toLowerCase().startsWith(LANG)&&a.localService!==false)[0];if(!v){if(must)toast('Auf diesem Gerät gibt es keine deutsche Stimme.');return}
+  y.cancel();const u=new SpeechSynthesisUtterance(tr(t));u.voice=v;u.lang=v.lang;u.rate=.92;u.pitch=1.15;y.speak(u);
 }
 window.speechSynthesis?.getVoices();
 
@@ -123,7 +126,7 @@ const A={x:0,y:0,s:1};           /* Tier in der Pflegeansicht */
 const face={kitzel:0,satz:'',blink:0,next:2,happy:0,look:[0,0],ear:0,shake:0};
 let guest=null;                  /* Patient in der Praxis, der nicht zum Hof gehört */
 const me=()=>guest||S.pets[kind];
-const genOf=n=>n+(/[sßxz]$/i.test(n)?'’':'s'), gen=()=>genOf(me().name);
+const genOf=n=>LANG==='en'?tr(n)+'’s':n+(/[sßxz]$/i.test(n)?'’':'s'), gen=()=>genOf(me().name);
 const needIcon={satt:'bowl',durst:'water',sauber:'bubbles',spass:'smile',wach:'moon'};
 const needName={satt:'Satt',durst:'Durst',sauber:'Sauber',spass:'Spaß',wach:'Wach'};
 /* Knöpfe je Tier. Ein Eintrag mit Liste öffnet ein Untermenü */
@@ -166,7 +169,7 @@ const RANKS=['Praktikum','Helferteam','Tierdoktor','Oberdoktor','Superdoktor'];
 const rank=()=>min(4,[0,3,8,16,28].filter(n=>(S.stat.patienten||0)>=n).length-1);
 /* lange Namen kleiner schreiben, bis sie in die Leiste passen; auf dem Hof notfalls in zwei Zeilen */
 function passend(){const t=$('title'),eng=()=>{if(!t.firstChild)return false;const r=document.createRange(),q=getComputedStyle(t);r.selectNodeContents(t.firstChild);return r.getBoundingClientRect().width>t.clientWidth-parseFloat(q.paddingLeft)-parseFloat(q.paddingRight)+.5};t.style.fontSize='';t.style.overflow='visible';t.classList.remove('zwei');if(eng()){let n=parseFloat(getComputedStyle(t).fontSize);const u=scene==='home'?20:14;while(eng()&&n>u)t.style.fontSize=(n-=1)+'px';if(scene==='home'&&eng()){t.classList.add('zwei');while(eng()&&n>14)t.style.fontSize=(n-=1)+'px'}}t.style.overflow=''}
-function topBar(){leiste();passend()}
+function topBar(){leiste();tr.sofort();passend()}
 function leiste(){
   $('starN').textContent=S.stars;
   const t=$('title'),sub=(ic,s)=>{const e=el('small','',icon(ic,17),s);t.append(e)};

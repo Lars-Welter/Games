@@ -67,7 +67,7 @@ const NONE=()=>icon(()=>line([[-22,22],[22,-22]],'#e9c4cd',9),40);
 /* Kauf mit Sternen. Gibt zurück, ob die Sache jetzt da ist */
 function buy(id,p,m){if(S.owned.includes(id)||!p){snd.pop();return true}if(S.stars<p){m.textContent=`Dir fehlen noch ${p-S.stars} Sterne. Kümmere dich um deine Tiere!`;snd.no();return false}S.stars-=p;S.owned.push(id);snd.star();topBar();checkStickers();return true}
 const twice=(b,again,fn)=>{let sure=false;b.onclick=()=>{if(!sure){sure=true;b.textContent=again;b.classList.add('sure');snd.no();setTimeout(()=>{if(b.isConnected&&sure){sure=false;b.classList.remove('sure');b.textContent=b.dataset.t}},3500);return}fn()};b.dataset.t=b.textContent;return b};
-function nameField(get,set){const i=el('input');i.maxLength=14;i.value=get();i.autocomplete='off';i.oninput=()=>{const v=i.value.trim();if(v){set(v);topBar();save()}};return i}
+function nameField(get,set){const i=el('input');i.maxLength=14;i.value=tr(get());i.autocomplete='off';i.oninput=()=>{const v=i.value.trim();if(v){set(v);topBar();save()}};return i}
 
 /* ---------- Verkleiden und Einrichten ---------- */
 let mirCv=null;
@@ -95,23 +95,28 @@ function decoDlg(){
 let bdKey='';
 
 /* ---------- Die eigene Figur ---------- */
-function ichMalen(){const o=c;c=mirCv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,520,560);E(260,540,300,90,'#ffb3ca');person('kind',260,512,1.5,{pose:face.happy>0?'wink':'ruh',look:[0,0],winter:false,blink:face.blink>0});c=o}
-function ichDlg(){
+function ichMalen(){const o=c;c=mirCv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,520,560);R(0,0,520,560,0,'#d9f1fb');E(260,548,330,96,'#a9dc8c');person('kind',260,512,1.5,{pose:face.happy>0?'wink':'ruh',look:[0,0],winter:false,blink:face.blink>0});c=o}
+function ichDlg(titel){
   const box=el('div'),i=S.ich,neu=(k,v)=>()=>{i[k]=v;ichSein(i);if(!S.stat.ich)bump('ich');face.happy=1;snd.pop();fill()};
   const dot=(a,b)=>{const d=el('i','dot');d.style.cssText=`background:${a};border:2px solid ${b}`;return d};
   /* Frisur als kleiner Kopf mit den gewählten Farben */
-  const kopfBild=fr=>icon(()=>{const o={...LEUTE.kind,fr};at(0,10,()=>figur('#4a2531',()=>{hinterhaar(o,{});kopf(o,{look:[0,0],blink:false})}),.44)},60);
+  const kopfBild=fr=>icon(()=>{const o={...LEUTE.kind,fr,kappe:false};at(0,10,()=>figur('#4a2531',()=>{hinterhaar(o,{});kopf(o,{look:[0,0],blink:false})}),.44)},60);
+  /* Brustbild einer fertigen Figur */
+  const vorBild=q=>icon(()=>{const war={...LEUTE.kind};ichSein(q);at(0,0,()=>person('kind',0,106,.47,{halb:1,winter:false,look:[0,0],blink:false}));Object.assign(LEUTE.kind,war)},60);
+  const gleich=q=>Object.keys(ICH0).every(k=>i[k]===q[k]);
   const fill=()=>{const sc=dlg.scrollTop;box.replaceChildren(
+    h3('Schnell aussuchen'),grid(...VORLAGE.map(([n,q])=>tile(gleich(q),n,vorBild(q),()=>{Object.assign(i,q);neu('fr',q.fr)()}))),
     h3('Frisur'),grid(...FRISUR.map(([k,n])=>tile(i.fr===k,n,kopfBild(k),neu('fr',k)))),
     h3('Haarfarbe'),grid(...HAAR.map((q,j)=>tile(i.h===j,HAARN[j],dot(q[0],q[1]),neu('h',j)))),
     h3('Hautfarbe'),grid(...HAUTF.map((j,n)=>tile(i.s===j,['Hell','Warm','Mittel','Dunkel'][n],dot(...HAUT[j]),neu('s',j)))),
     h3('Augen'),grid(...IRIS.map((q,j)=>tile(i.iris===j,q[0],dot(q[1],mix(q[1],INK,.4)),neu('iris',j)))),
     h3('T-Shirt'),grid(...SHIRT.map((q,j)=>tile(i.ob===j,q[0],dot(q[1],q[2]),neu('ob',j)))),
+    h3('Schuhe und Reithelm'),grid(...SCHUH.map((q,j)=>tile(i.sch===j,q[0],dot(q[1],q[2]),neu('sch',j)))),
     h3('Bild auf dem T-Shirt'),grid(...BILD.map(([k,n])=>tile(i.m===k,n,icon(()=>{E(0,0,46,46,SHIRT[i.ob][1]);if(k==='streifen')for(const y of[-22,0,22])R(-40,y-5,80,10,4,'#fff');else at(0,0,MOTIV[k],1.5)},46),neu('m',k)))),
-    h3('Dazu'),grid(tile(i.brille,'Brille',icon(()=>{for(const m of[-1,1]){c.beginPath();c.arc(m*21,0,16,0,TAU);c.strokeStyle='#d9647f';c.lineWidth=6;c.stroke()}curve(-5,-3,0,-8,5,-3,'#d9647f',6)},46),neu('brille',!i.brille)),
-      tile(i.sommer,'Sommersprossen',icon(()=>{E(0,0,44,44,HAUT[i.s][0]);for(const[x,y]of[[-22,0],[-10,8],[-16,-9],[22,0],[10,8],[16,-9]])E(x,y,4,4,'#d98a63')},46),neu('sommer',!i.sommer))));dlg.scrollTop=sc};fill();
+    h3('Dazu'),grid(tile(i.kappe,'Kappe',icon(()=>{at(0,26,()=>{D('M-44,-8 C-46,-52 -24,-66 0,-66 C26,-66 46,-50 44,-8Z',SCHUH[i.sch][1]);D('M-34,-14 Q4,-28 54,-10 Q62,2 50,4 Q4,-10 -36,2Z',SCHUH[i.sch][2])})},46),neu('kappe',!i.kappe)),tile(i.brille,'Brille',icon(()=>{for(const m of[-1,1]){c.beginPath();c.arc(m*21,0,16,0,TAU);c.strokeStyle=SCHUH[i.sch][1];c.lineWidth=6;c.stroke()}curve(-5,-3,0,-8,5,-3,SCHUH[i.sch][1],6)},46),neu('brille',!i.brille)),
+      tile(i.wimpern,'Wimpern',icon(()=>eyes(24,4,18,24,IRIS[i.iris][1],{look:[0,0]}),46),neu('wimpern',!i.wimpern)),tile(i.sommer,'Sommer\u00ADsprossen',icon(()=>{E(0,0,44,44,HAUT[i.s][0]);for(const[x,y]of[[-22,0],[-10,8],[-16,-9],[22,0],[10,8],[16,-9]])E(x,y,4,4,'#d98a63')},46),neu('sommer',!i.sommer))));dlg.scrollTop=sc};fill();
   const cv2=mirCanvas();onDlg=ichMalen;const f=nameField(()=>S.name,v=>S.name=v);f.placeholder='Dein Name';
-  openDlg('Das bin ich',el('div','cols',el('div','',cv2,el('label','','Name',f)),box));onDlg=ichMalen;
+  openDlg(titel||'Das bin ich',el('div','cols',el('div','',cv2,el('label','','Name',f)),box));onDlg=ichMalen;
 }
 
 /* ---------- Heute auf dem Hof ---------- */
@@ -154,14 +159,15 @@ function players(){
     const on=i===Q.slot,d=el('div',on?'an':''),k=KINDS[i*2%6];
     d.append(icon(()=>at(0,46,()=>pet(k,POSEOF(k),s?.pets[k]||{fur:0},{t:0,eye:s?'happy':'sleep',look:[0,0]},0,0,k==='horse'?.2:.25)),96));
     if(s){const f=nameField(()=>s.name,v=>s.name=v);f.placeholder='Dein Name';f.setAttribute('aria-label',`Name von Hof ${i+1}`);d.append(f,el('span','',`${s.stars} Sterne, ${s.stickers.length} Sticker`))}else d.append(el('b','','Freier Platz'));
-    const b=el('button','los',on?'Spielen':s?'Wechseln':'Neuer Hof');b.type='button';b.onclick=()=>{snd.star();if(!on){useSlot(i);if(!s)return players()}dlg.close()};d.append(b);
+    const b=el('button','los',on?'Spielen':s?'Wechseln':'Neuer Hof');b.type='button';b.onclick=()=>{snd.star();if(!on){useSlot(i);if(!s)return ichDlg('Wer bist du?')}dlg.close()};d.append(b);
     if(s){const x=el('button','weg','Löschen');x.type='button';twice(x,'Alles löschen?',()=>{Q.slots[i]=on?freshSlot(''):null;if(on){S=Q.slots[i];applyLook();layout();topBar()}save();players()});d.append(x)}
     return d})),m);
 }
 function settings(){
   const seg=(t,key,list,after)=>{const r=el('div','seg',...list.map(([v,n])=>{const b=el('button','',n);b.type='button';b.setAttribute('aria-pressed',S[key]===v);b.onclick=()=>{S[key]=v;audio();snd.pop();save();after?.(v);settings()};return b}));r.setAttribute('role','group');r.setAttribute('aria-label',t);return[h3(t),r]};
   const look=()=>{applyLook();bdKey=''};
-  openDlg('Einstellen',
+  const sp=el('div','seg',...[['de','Deutsch'],['en','English']].map(([l,n])=>{const b=el('button','',n);b.type='button';b.lang=l;b.setAttribute('aria-pressed',LANG===l);b.onclick=()=>{if(LANG!==l){save();setLang(l)}};return b}));sp.setAttribute('role','group');sp.setAttribute('aria-label','Sprache / Language');
+  openDlg('Einstellen',h3('Sprache / Language'),sp,
     ...seg('Wie schwer sollen die Spiele sein?','level',[['leicht','Leicht'],['normal','Normal'],['schwer','Schwer']]),
     ...seg('Hinweise vorlesen','read',[[true,'Ja'],[false,'Nein']],v=>v&&say('Ich lese dir jetzt alles vor.',true)),
     ...seg('Ton','sound',[[true,'An'],[false,'Aus']],spk),
@@ -229,5 +235,7 @@ setInterval(save,15000);
 checkStickers(true);spk();topBar();layout();
 document.fonts?.ready.then(layout);
 /* Nach einer Aktualisierung der Seite dort weitermachen, wo das Kind war */
-const boot=d=>{if(KINDS.includes(d?.scene)&&open_(d.scene)){scene=kind=d.scene;document.body.className='';topBar();dock();layout()}requestAnimationFrame(frame)};
+const boot=d=>{if(KINDS.includes(d?.scene)&&open_(d.scene)){scene=kind=d.scene;document.body.className='';topBar();dock();layout()}requestAnimationFrame(frame);
+  /* Beim allerersten Mal sucht sich das Kind zuerst seine Figur aus */
+  if(!d&&!S.name&&!S.stat.ich&&!S.stat.pflege&&!S.stickers.length)ichDlg('Wer bist du?')};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>{save();return{scene}});hot?.ready?hot.ready(boot):boot(hot?.data);
