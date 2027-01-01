@@ -88,8 +88,8 @@ Play online on [lerex.org](https://lerex.org/spiele/strich-und-tor/) or open `in
 
 For the files and tests, see the [German page](README.md#technik). Tests: `node --test strich-und-tor/test/*.test.js`
 
-Uses [three.js](https://threejs.org) (MIT) and the fonts Changa One and Figtree (OFL), licences included. All clubs are made up.
+The player bodies come from the [Universal Base Characters by Quaternius](https://quaternius.com) (CC0), the kit, the faces and most hairstyles are home-made. Uses [three.js](https://threejs.org) (MIT) and the fonts Changa One and Figtree (OFL), licences included. All clubs are made up.
 
 ## Licence
 
-© 2026 Lars Welter. Strich und Tor is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.en), full text in [LICENSE](LICENSE). You may share and change the game if you give credit and do not make money with it. Bundled fonts and three.js keep their own licences.
+© 2026 Lars Welter. Strich und Tor is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.en), full text in [LICENSE](LICENSE). You may share and change the game if you give credit and do not make money with it. Bundled fonts, three.js and the base bodies by Quaternius keep their own licences.

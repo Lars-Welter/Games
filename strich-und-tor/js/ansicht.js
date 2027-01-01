@@ -96,11 +96,11 @@
         // Der Ball kreist mit dem gewählten Schweif um den Spieler
         const a = this.time * 4.2, x = Math.cos(a) * 1.05, z = 14 + Math.sin(a) * 1.05, y = 1.25 + Math.sin(a * 0.5) * 0.45; this.ball.position.set(x, y, z); this.ball.rotation.x += dt * 9; this.tailC = this.trailO.fx ? this.trailO.c : ['#ffffff'];
         this.tail.push([x, y, z]); if (this.tail.length > 16) this.tail.shift(); if (dt > 0.001) this.crumbs(x, y, z, this.trailO.fx, this.trailO.c);
-      } else if (o.cheer || o.focus) this.ball.position.set(0, -2, 14); else if (o.showBall) { this.ball.position.set(0.62, 0.24, 14.3); this.ball.rotation.set(0.3, this.time * 0.9, 0); } else { m.upper.localToWorld(this.ball.position.set(0.405, 0.05, 0.03)); this.ball.rotation.set(0.3, this.spin + 0.6, 0); }
+      } else if (o.cheer || o.focus) this.ball.position.set(0, -2, 14); else if (o.showBall) { this.ball.position.set(0.62, 0.24, 14.3); this.ball.rotation.set(0.3, this.time * 0.9, 0); } else { m.ballPlatz(this.ball.position); this.ball.rotation.set(0.3, this.spin + 0.6, 0); }
       this.mCarrier.visible = true; this.mCarrier.position.set(0, 0.03, 14); this.mCarrier.scale.setScalar(1.15);
       this.blob(0, 0, 14, 0); for (let i = 1; i < 16; i++) this.blob(i, 0, 0, 9); if (o.showBall) this.blob(15, 0.62, 14.3, 0, 0.6);
       // Kamera so verschieben, dass die Figur in der Mitte der freien Fläche steht
-      const s = o.stage(), [H, cy] = o.head ? [0.95, 1.88] : o.cheer ? [3.5, 1.4] : o.focus === 'boots' ? [1.05, 0.36] : o.focus === 'trail' ? [3, 1.25] : o.focus === 'gloves' ? [1.95, 1.62] : [2.75, 1.1];
+      const s = o.stage(), [H, cy] = o.head ? [0.86, 1.97] : o.cheer ? [3.5, 1.4] : o.focus === 'boots' ? [0.8, 0.26] : o.focus === 'trail' ? [3, 1.25] : o.focus === 'gloves' ? [1.95, 1.5] : [2.75, 1.1];
       const fov = 32; this.cam.fov = fov;
       const d = (H / 2 / Math.tan((fov * Math.PI) / 360)) * (this.h / Math.max(60, s.height)), wNeed = (o.head || o.focus === 'boots' ? 0.95 : 1.75) / 2 / Math.tan((fov * Math.PI) / 360) * (this.h / Math.max(60, s.width));
       const D = Math.min(Math.max(d, wNeed), 15); // nie hinter das Tor zurück
@@ -115,7 +115,7 @@
       const key = hair + color + skin; if (this.thumbs[key]) return this.thumbs[key];
       if (!this.tScene) { this.tScene = new T.Scene(); this.tScene.add(new T.HemisphereLight('#ffffff', '#b5c7b0', 2)); const l = new T.DirectionalLight('#fff3dd', 2.4); l.position.set(-2, 3, 4); this.tScene.add(l); this.tCam = new T.PerspectiveCamera(25.5, 1, 0.1, 10); this.tCam.position.set(0, 0.16, 1.95); this.tCam.lookAt(0, 0.055, 0); }
       const q = SUT.detail; SUT.detail = 1;
-      const g = new T.Group(), h = SUT.buildHead(skin, color), f = SUT.buildHair(hair, color); g.add(h, f); g.rotation.y = 0.5; this.tScene.add(g);
+      const g = new T.Group(), h = SUT.buildBust(hair, color, skin); g.add(h); g.rotation.y = 0.5; this.tScene.add(g);
       const S = 168; this.r.setPixelRatio(1); this.r.setSize(S, S, false); this.r.setClearColor(0, 0); this.r.render(this.tScene, this.tCam);
       const c = SUT.cv(S, S); c.getContext('2d').drawImage(this.canvas, 0, 0);
       this.tScene.remove(g); h.dispose(); SUT.detail = q;
