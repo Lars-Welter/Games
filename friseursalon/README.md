@@ -44,3 +44,7 @@ Das Spiel liegt dort in `spiele/friseursalon/`, neben den anderen Spielen der Au
 `node friseursalon/startseite/packen.js <Ziel>` packt das Spiel und die Auswahl aus `startseite/` zum Hochladen in einen leeren Ordner. Die anderen Spiele packt es nicht mit, ihre Ordner bleiben auf dem Webspace liegen. Spielstände liegen im Browser unter `friseursalon`.
 
 Verwendet die Schriften Shrikhand und Rubik (OFL), Lizenzen liegen bei.
+
+## Lizenz
+
+© 2026 Lars Welter. Friseursalon steht unter der Lizenz [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.de), der ganze Text liegt in [LICENSE](LICENSE). Du darfst das Spiel weitergeben und verändern, wenn du den Namen nennst und kein Geld damit verdienst. Mitgelieferte Schriften behalten ihre eigene Lizenz.

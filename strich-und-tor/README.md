@@ -49,3 +49,7 @@ Das Spiel liegt dort in `spiele/strich-und-tor/`, neben den anderen Spielen der 
 `node strich-und-tor/startseite/packen.js <Ziel> <Auswahl>` packt alles zum Hochladen in einen leeren Ordner. `<Auswahl>` ist der Ordner `startseite`. Der Eintrag für das Spiel (`startseite/eintrag.js`) kommt dazu, die anderen Einträge bleiben, und die Browser laden die geänderten Dateien neu. Spielstände liegen im Browser unter `strich-und-tor`.
 
 Verwendet [three.js](https://threejs.org) (MIT) sowie die Schriften Changa One und Figtree (OFL), Lizenzen liegen bei. Alle Vereine sind erfunden.
+
+## Lizenz
+
+© 2026 Lars Welter. Strich und Tor steht unter der Lizenz [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.de), der ganze Text liegt in [LICENSE](LICENSE). Du darfst das Spiel weitergeben und verändern, wenn du den Namen nennst und kein Geld damit verdienst. Mitgelieferte Schriften und three.js behalten ihre eigene Lizenz.
