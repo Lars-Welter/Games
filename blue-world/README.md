@@ -2,7 +2,7 @@
 
 # Blue World
 
-**Deutsch** · [English](README.en.md)
+**Deutsch** · [English](README.en.md) · [Alle Spiele](../README.md)
 
 Ein Spring- und Kampfspiel mit **200 Leveln in 40 Welten**, direkt im Browser. Ohne
 Installation, ohne Anmeldung, für Computer, Tablet und Handy.

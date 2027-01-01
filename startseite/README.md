@@ -1,5 +1,9 @@
 # Die Spielauswahl auf lerex.org
 
+[Alle Spiele](../README.md) · **[lerex.org ansehen](https://lerex.org/)**
+
+![Die Auswahl mit Bild, Beschreibung und Knopf für jedes Spiel](../docs/bilder/startseite.jpg)
+
 Eine schlichte Liste, getrennt nach Spielen und Programmen. Eine Rubrik ohne Einträge erscheint nicht.
 
 ```
