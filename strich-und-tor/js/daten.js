@@ -199,7 +199,7 @@
     },
     ball: 'klassik',
     owned: ['kurz', 'glatze'],
-    players: NAMES.map((name, i) => ({ name, hair: i === 9 ? 'glatze' : 'kurz', hairColor: SUT.HAIR_COLORS[START_HC[i]], skin: SUT.SKINS[START_SKIN[i]], up: Object.fromEntries(SUT.trainable(i).map(([k]) => [k, 0])) })),
+    players: NAMES.map((name, i) => ({ name, figur: 'm', hair: i === 9 ? 'glatze' : 'kurz', hairColor: SUT.HAIR_COLORS[START_HC[i]], skin: SUT.SKINS[START_SKIN[i]], up: Object.fromEntries(SUT.trainable(i).map(([k]) => [k, 0])) })),
     look: { cheer: 'sprung', boots: 'bunt', gloves: 'weiss', trail: 'kreide' }, gear: [], club: Object.fromEntries(SUT.CLUB.map((c) => [c.id, 0])), easy: false, gift: '', replay: true, weather: 'zufall', duel: ['Spieler 1', 'Spieler 2'], daily: null, league: null,
     stats: { played: 0, wins: 0, draws: 0, losses: 0, goals: 0, targets: 0, titles: 0, leagues: 0, days: 0, streak: 0, drills: 0 },
     total: {}, best: { streak: 0, level: 0, drill: 0 }, awards: {}, // Zähler fürs ganze Spielerleben, Rekorde und abgeholte Erfolge
@@ -228,7 +228,7 @@
     if (out.league && !(out.league.teams.every(known) && (out.league.state === 'done' || (out.league.round >= 0 && out.league.round < 7)))) out.league = null;
     const c = out.cup; if (!(c && Array.isArray(c.rounds) && Array.isArray(c.results) && Array.isArray(c.rounds[c.round]) && c.rounds.every((r) => Array.isArray(r) && r.every(known)) && ['running', 'won', 'out'].includes(c.state))) out.cup = null;
     if (!SUT.BALLS.some((b) => b.id === out.ball)) out.ball = d.ball;
-    out.players.forEach((p, i) => { if (!SUT.HAIR.some((h) => h.id === p.hair)) p.hair = d.players[i].hair; p.name = String(p.name || d.players[i].name).slice(0, 12); });
+    out.players.forEach((p, i) => { if (!SUT.HAIR.some((h) => h.id === p.hair)) p.hair = d.players[i].hair; if (p.figur !== 'w') p.figur = 'm'; p.name = String(p.name || d.players[i].name).slice(0, 12); });
     for (const k in d.stats) out.stats[k] = Math.max(0, Math.floor(Number(out.stats[k]) || 0));
     // Ältere Spielstände: Was schon gezählt wurde, zählt für die Erfolge mit
     const n = (x) => Math.max(0, Math.floor(Number(x) || 0)), T = s.total && typeof s.total === 'object' ? s.total : { win: out.stats.wins, goal: out.stats.goals, ring: out.stats.targets };

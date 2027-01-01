@@ -53,12 +53,12 @@
       const n = (F.ey + F.my) / 2 - 0.004, w = weich(ax / 0.03) * weich((p.y - n) / 0.036) * (vorn ? 1 : 0); p.x *= 1 + (S.nw - 1) * w * 1.3; p.z += (S.nl - 1) * 0.045 * w;
       p.z += (S.lip - 1) * 0.02 * weich(Math.hypot(ax / 0.03, (p.y - F.my) / 0.014)) * (vorn ? 1 : 0);
       if (vorn) bogen(p, F, 0.22, p);
-      const t = stufe((F.ey - 0.018 - p.y) / 0.06) * (1 - stufe((F.my - 0.05 - p.y) / 0.05)); p.x *= 1 + (S.jaw - 1) * t; p.y -= S.chin * stufe((F.my + 0.02 - p.y) / 0.05) * (1 - stufe((F.my - 0.05 - p.y) / 0.05)) * (p.z > z0 ? 1 : 0.3);
+      const t = stufe((F.ey - 0.018 - p.y) / 0.06) * (1 - stufe((F.my - 0.05 - p.y) / 0.05)); p.x *= 1 + (S.jaw - 1) * t; p.y -= S.chin * stufe((F.my + 0.02 - p.y) / 0.05) * (1 - stufe((F.my - 0.05 - p.y) / 0.05)) * (0.3 + 0.7 * stufe((p.z - z0 + 0.035) / 0.07));
     }
   }
   // Lächeln: Der ganze Mund wird breiter und biegt sich zu einem runden Bogen
   function bogen(p, F, k, o) {
-    const ax = Math.abs(p.x), b = weich((p.y - F.my) / 0.026) * (ax < 0.024 ? 1 : weich((ax - 0.024) / 0.024)) * k, q = Math.min(1.1, ax / 0.023);
+    const ax = Math.abs(p.x), b = weich((p.y - F.my) / 0.026) * (ax < 0.024 ? 1 : weich((ax - 0.024) / (F.aus || 0.024))) * k * (1 - 0.85 * stufe((ax - 0.016) / 0.014) * stufe((F.my - 0.003 - p.y) / 0.01)), q = Math.min(1.1, ax / 0.023);
     o.x += p.x * 0.34 * b; o.y += (0.0118 * Math.pow(q, 3) - 0.0045 * Math.sin(Math.min(1, q) * Math.PI) - 0.0006) * b; o.z -= 0.006 * q * q * b;
   }
   // Mimik als Verschiebung: 0 = Lid zu, 1 = Lachen
@@ -72,7 +72,7 @@
     }
     if (i) {
       if (was === 'brauen') { if (p.y > F.by - 0.009) o.y += 0.0065 + 0.05 * (0.034 - ax); return o; }
-      bogen(p, F, 1, o);
+      bogen(p, F, stufe((p.z - z0 - 0.03) / 0.045), o);
       // Wangen schieben das untere Lid hoch, die Lippen werden schmaler und gehen auf
       const u = weich(Math.hypot((ax - F.ex) / 0.022, (p.y - yu + 0.002) / 0.009)); o.y += 0.0032 * u;
       const b = weich(Math.hypot((ax - 0.043) / 0.026, (p.y - F.my - 0.022) / 0.024)); o.y += 0.0035 * b; o.z += 0.0035 * b;
@@ -147,9 +147,23 @@
   const GLATT = 0.06, uvV = (s) => 0.34 + 0.6 * s;
   function haarNetz(parts) {
     const g = merge(parts.map((p) => ({ ...p, g: p.g.clone() }))), U = new Float32Array(g.attributes.position.count * 2); let o = 0;
-    for (const p of parts) { const u = p.g.attributes.uv, n = p.g.attributes.position.count; for (let i = 0; i < n; i++) { U[(o + i) * 2] = p.haar ? u.getX(i) : 0.5; U[(o + i) * 2 + 1] = p.haar ? u.getY(i) : GLATT; } o += n; p.g.dispose(); }
-    g.setAttribute('uv', new T.BufferAttribute(U, 2)); return g;
+    for (const p of parts) { const u = p.g.attributes.uv, n = p.g.attributes.position.count; for (let i = 0; i < n; i++) { U[(o + i) * 2] = p.haar ? u.getX(i) : 0.5; U[(o + i) * 2 + 1] = p.haar ? u.getY(i) : GLATT; } o += n; p.n = n; p.g.dispose(); }
+    g.setAttribute('uv', new T.BufferAttribute(U, 2));
+    if (parts.some((p) => p.al)) {
+      const c = g.attributes.color, C = new Float32Array(c.count * 4); let i = 0; for (const p of parts) for (let e = i + p.n; i < e; i++) C.set([c.getX(i), c.getY(i), c.getZ(i), p.al || 50], i * 4);
+      g.setAttribute('color', new T.BufferAttribute(C, 4)); g.kraus = true;
+    }
+    return g;
   }
+  // Krause: viele kleine Bögen. Die Deckkraft ist die Höhe der Locke, so bleiben außen nur die Spitzen stehen
+  const krausMat = (() => {
+    const S = 256, c = SUT.cv(S, S), g = c.getContext('2d'); let z = 11; const r = () => (z = (z * 16807) % 2147483647) / 2147483647;
+    g.fillStyle = 'rgb(20,0,0)'; g.fillRect(0, 0, S, S); g.lineCap = 'round';
+    for (let i = 0; i < 2600; i++) { const t = i / 2600, x = r() * S, y = r() * S, q = 2.5 + r() * 5, a = r() * 6.3, b = a + 1.6 + r() * 2.8, l = Math.round(30 + 225 * t * (0.55 + 0.45 * r())); g.strokeStyle = `rgb(${l},0,0)`; g.lineWidth = 1.1 + r() * 1.1; for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) if (x + ox > -9 && x + ox < S + 9 && y + oy > -9 && y + oy < S + 9) { g.beginPath(); g.arc(x + ox, y + oy, q, a, b); g.stroke(); } }
+    const p = g.getImageData(0, 0, S, S).data, D = new Uint8Array(S * S * 4); for (let i = 0; i < S * S; i++) { const l = p[i * 4], w = 70 + l * 0.72; D.set([w, w, w, l], i * 4); }
+    const t = new T.DataTexture(D, S, S); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+    return SUT.rim(new T.MeshLambertMaterial({ vertexColors: true, map: t, alphaTest: 0.5, side: T.DoubleSide }), 0.05);
+  })();
   const strich = (g) => { const p = part(g, null); p.haar = true; return p; };
   const gold = 2.39996, jit = (i, a) => (((i * 7919) % 101) / 101 - 0.5) * a, viel = (n) => (SUT.detail === 1 ? n : Math.round(n * 0.4));
   function scalp(n, keep) {
@@ -181,10 +195,10 @@
   }
   // Strähne entlang einer Bahn: in der Mitte breit, an der Spitze dünn, zur Spitze heller
   function strand(path, out, w, th, c0, c1, tip = 0.05, n = 5, voll = 0) {
-    const fein = SUT.detail === 1, m = fein ? 7 : 4, P = [], C = [], U = [], I = [], a = col(c0), b = col(c1), u0 = (w * 977) % 1; n = fein ? n + 2 : n;
+    const fein = SUT.detail === 1, m = w < 0.003 ? 3 : fein ? 7 : 4, P = [], C = [], U = [], I = [], a = col(c0), b = col(c1), u0 = (w * 977) % 1; n = fein ? n + 2 : n;
     for (let i = 0; i <= n; i++) {
       const s = i / n, p = path(s), q = path(Math.min(1, s + 0.02)), o = path(Math.max(0, s - 0.02)), t = q.clone().sub(o).normalize(), up = out(s, p).clone(); up.addScaledVector(t, -up.dot(t)).normalize();
-      const side = t.clone().cross(up), k = voll ? (s > 0.94 ? tip : 1) : s < 0.4 ? 0.62 + 0.38 * Math.sin((s / 0.4) * 1.57) : Math.max(tip, Math.cos(((s - 0.4) / 0.6) * 1.57) ** 0.72), cc = a.clone().lerp(b, s);
+      const side = t.clone().cross(up), k = typeof voll === 'function' ? voll(s) : voll ? (s > 0.94 ? tip : 1) : s < 0.4 ? 0.62 + 0.38 * Math.sin((s / 0.4) * 1.57) : Math.max(tip, Math.cos(((s - 0.4) / 0.6) * 1.57) ** 0.72), cc = a.clone().lerp(b, s);
       for (let j = 0; j <= m; j++) { const e = (j / m) * Math.PI * 2, x = Math.cos(e) * w * k, y = Math.sin(e) * w * th * k; P.push(p.x + side.x * x + up.x * y, p.y + side.y * x + up.y * y, p.z + side.z * x + up.z * y); const d = 0.84 + 0.16 * Math.sin(e); C.push(cc.r * d, cc.g * d, cc.b * d); U.push(u0 + (Math.cos(e) * w) / 0.36, uvV(s)); }
       if (i < n) for (let j = 0; j < m; j++) { const u = i * (m + 1) + j, v = u + 1; I.push(u, v, v + m + 1, u, v + m + 1, u + m + 1); }
     }
@@ -195,11 +209,19 @@
   function lock(p, to, len, w, c0, c1, o = {}) {
     const t = to.clone().sub(p); t.addScaledVector(p, -t.dot(p)); if (t.lengthSq() < 1e-6) t.set(0, 0, 1); t.normalize();
     const at = (s) => p.clone().multiplyScalar(Math.cos((s * len) / R)).addScaledVector(t, Math.sin((s * len) / R)), hoch = o.hoch || ((s) => 0.012 + 0.03 * Math.sin(s * 2.6));
-    return strand((s) => { const v = at(s); return headPoint(v, 1).addScaledVector(v, hoch(s)).addScaledVector(t, (o.vor || 0) * s * s); }, (s) => at(s), w, o.th || 0.4, c0, c1, 0.04, o.n || 5);
+    return strand((s) => { const v = at(s); return headPoint(v, 1).addScaledVector(v, hoch(s)).addScaledVector(t, (o.vor || 0) * s * s); }, (s) => at(s), w, o.th || 0.4, c0, c1, 0.04, o.n || 5, o.voll);
   }
   // Geflochtener Zopf: drei Strähnen, die sich abwechseln
   function flecht(path, out, r, c, d, h, zahl, n = 20) { return [0, 1, 2].map((k) => strand((s) => { const p = path(s), q = path(Math.min(1, s + 0.02)).sub(path(Math.max(0, s - 0.02))).normalize(), u = out(s, p).clone().addScaledVector(q, -out(s, p).dot(q)).normalize(), e = q.clone().cross(u), w = s * zahl * 6.2832 + (k * 6.2832) / 3, z = Math.min(1, (1 - s) * 8); return p.addScaledVector(e, Math.sin(w) * r * 0.72 * z).addScaledVector(u, Math.sin(w * 2) * r * 0.34 * z); }, out, r * 0.66, 0.85, [c, d, h][k], [h, c, c][k], 0.3, SUT.detail === 1 ? n : Math.ceil(n * 0.5), 1)); }
   const OBEN = V(0.06, 0.84, -0.54).normalize();
+  // Langes Haar: folgt erst dem Kopf ab Höhe e0 und fällt dann frei. a = Richtung um den Kopf (0 = Gesicht), k = Abstand, l = Länge
+  function fallend(a, e0, k, l, welle) {
+    const x = Math.sin(a), z = Math.cos(a), b = headPoint(V(x, 0.1, z), k), e1 = Math.asin(0.1);
+    return (s) => {
+      if (s < 0.4) { const q = s / 0.4, e = e0 + (e1 - e0) * q; return headPoint(V(x * Math.cos(e), Math.sin(e), z * Math.cos(e)), 1.01 + (k - 1.01) * Math.sin(q * 1.57)); }
+      const q = (s - 0.4) / 0.6, [w, t] = welle(q); return V(b.x * (1 + w) + z * t, b.y - l * q, b.z * (1 + w) - x * t);
+    };
+  }
   const seiten = (o, u) => (v, t) => { const q = stufe((v.y - 0.42) / 0.4); return u + (o - u) * q; };
   // Kurzer Schnitt: Seiten anliegend, oben große geschwungene Strähnen in Lagen, vorn zur Tolle hochgekämmt
   const schopf = (c, d, h, o = {}) => {
@@ -211,22 +233,24 @@
     return out;
   };
   // Lose Strähnen, die vorn aus einer strengen Frisur fallen
-  const lose = (c, h, l = 0.2) => [[-0.62, 1], [-0.52, 0.72], [0.66, 0.85]].map(([x, k], i) => { const sd = Math.sign(x), b = headPoint(V(x, 0.72, 0.62).normalize(), 1.03); return strand((s) => V(b.x + sd * (0.022 * Math.sin(s * 2.2) + 0.006 * s), b.y + 0.02 * Math.sin(s * 3) - l * k * s * (0.55 + 0.45 * s), b.z + 0.022 * Math.sin(s * 2.6) - 0.045 * s), () => V(sd, 0, 0.6), 0.0135 - i * 0.002, 0.6, c, h, 0.05, 8); });
+  const lose = (c, h, l = 0.2) => [[-0.62, 1], [-0.52, 0.72], [0.66, 0.85]].map(([x, k], i) => { const sd = Math.sign(x), b = headPoint(V(x, 0.72, 0.62).normalize(), 1.03); return strand((s) => V(b.x + sd * (0.022 * Math.sin(s * 2.2) + 0.02 * s), b.y + 0.02 * Math.sin(s * 3) - l * k * s * (0.55 + 0.45 * s), b.z + 0.022 * Math.sin(s * 2.6) - 0.045 * s), () => V(sd, 0, 0.6), 0.0135 - i * 0.002, 0.6, c, h, 0.05, 8); });
   const HAIR = {
     glatze: () => [],
     kurz: (c, d, h) => [kappe(OBEN, c, d, h, { dick: seiten(0.03, 0.011), dreh: 0.5, breit: 34, rille: 0.35 }), ...schopf(c, d, h)],
     scheitel: (c, d, h) => [kappe(OBEN, c, d, h, { dick: seiten(0.012, 0.01), breit: 30 }), gebaut('m', c, d, h)],
-    igel: (c, d, h) => [kappe(OBEN, c, d, h, { dick: seiten(0.022, 0.01), breit: 30 }), ...scalp(SUT.detail === 1 ? 120 : 84, (v) => v.y > ANSATZ(v) + 0.08 && v.y > 0.36).map((v, i) => { const o = V(v.x * 0.75, v.y + 0.5, v.z * 0.7 + 0.12).normalize(), b = headPoint(v, 0.99), l = 0.07 + 0.085 * stufe((v.y - 0.4) / 0.4) + jit(i, 0.03); return strand((s) => b.clone().addScaledVector(o, l * s).addScaledVector(V(0, 0, 1), 0.02 * s * s), () => V(v.x, 0.05, v.z + 0.01), 0.036, 0.85, d, i % 3 ? h : c, 0.03, 4); })],
-    locken: (c, d, h) => [kappe(V(0, 1, -0.2), d, d, c, { dick: 0.035, breit: 26 }), ...scalp(SUT.detail === 1 ? 190 : 125, (v) => v.y > ANSATZ(v) + 0.02).map((v, i) => {
-      const e = V(0, 1, 0).cross(v).normalize(), f = v.clone().cross(e), b = headPoint(v, 1), a0 = i * 2.3, run = 1.35 + (i % 3) * 0.2, r = 0.021 + jit(i, 0.006), fall = 0.05 + jit(i + 7, 0.03), dreh = i % 2 ? 1 : -1;
-      return strand((s) => { const a = a0 + dreh * s * run * 6.2832; return b.clone().addScaledVector(v, 0.03 + 0.045 * Math.sin(s * 2.2) + Math.cos(a) * r).addScaledVector(e, Math.sin(a) * r * 1.15).addScaledVector(f, (i % 5 ? 1 : -0.5) * fall * (s - 0.3) * (v.z > 0.5 ? 0.6 : 1)); }, (s, p) => p.clone().sub(b).addScaledVector(v, -0.03), SUT.detail === 1 ? 0.0125 : 0.017, 0.8, [c, d, c][i % 3], i % 2 ? h : c, 0.25, SUT.detail === 1 ? 11 : 8, 1);
+    igel: (c, d, h) => [kappe(OBEN, c, d, h, { dick: seiten(0.022, 0.01), breit: 30 }), ...scalp(viel(230), (v) => v.y > ANSATZ(v) + 0.06 && v.y > 0.4).map((v, i) => { const q = stufe((v.y - 0.4) / 0.35), o = V(v.x * 0.75, v.y + 0.5, v.z * 0.7 + 0.12).normalize(), b = headPoint(v, 0.99), l = 0.055 + 0.1 * q + jit(i, 0.035); return strand((s) => b.clone().addScaledVector(o, l * s).addScaledVector(V(0, 1 - q, 0.4), 0.03 * s * s), () => V(v.x, 0.05, v.z + 0.01), 0.013 + 0.014 * q + jit(i + 4, 0.006), 0.8, d, i % 3 ? h : c, 0.03, 4); })],
+    locken: (c, d, h) => [kappe(V(0, 1, -0.2), d, d, c, { dick: 0.04, breit: 26 }), ...scalp(SUT.detail === 1 ? 300 : 130, (v) => v.y > ANSATZ(v) + 0.02).map((v, i) => {
+      // Korkenzieher aus flachen Strähnen: an der Wurzel eng, zur Spitze weiter, jede fällt etwas anders
+      const e = V(0, 1, 0).cross(v).normalize(), f = V(v.x * 0.5 + jit(i + 9, 0.5), -0.75 + v.y * 0.35, v.z * 0.5 + (v.z > 0.4 && v.y > 0.5 ? 0.5 : 0)).normalize(), g = f.clone().cross(v).normalize(), n2 = g.clone().cross(f), w = headPoint(v, 1.03 + (i % 3) * 0.05), a0 = i * 2.3, run = 1.5 + (i % 3) * 0.3, r = 0.022 + jit(i, 0.01), l = 0.085 + jit(i + 7, 0.045), dreh = i % 2 ? 1 : -1;
+      const ax = (s) => w.clone().addScaledVector(v, 0.045 * Math.sin(Math.min(1, s * 1.3) * 1.9)).addScaledVector(f, l * s * (0.35 + 0.65 * s)).addScaledVector(e, jit(i + 2, 0.03) * s);
+      return strand((s) => { const a = a0 + dreh * s * run * 6.2832, q = r * (0.45 + 0.75 * Math.sin(Math.min(1, s * 1.4) * 1.9)); return ax(s).addScaledVector(g, Math.cos(a) * q).addScaledVector(n2, Math.sin(a) * q); }, (s, p) => p.clone().sub(ax(s)), SUT.detail === 1 ? 0.0135 : 0.02, 0.42, [c, d, c][i % 3], i % 2 ? h : c, 0.06, SUT.detail === 1 ? 13 : 8, (s) => Math.min(1, 0.5 + s * 2) * (s > 0.7 ? Math.max(0.1, Math.cos(((s - 0.7) / 0.3) * 1.5)) : 1));
     })],
-    topf: (c, d, h) => [kappe(V(0, 1, -0.16), c, d, h, { ansatz: kurve([[0, 0.34], [38, 0.33], [66, 0.06], [100, -0.1], [140, -0.3], [180, -0.34]]), dick: (v, t) => 0.018 + 0.034 * stufe(t * 1.3), breit: 36, rille: 0.3, rand: 1, glanz: 0.5 }), ...Array.from({ length: viel(70) }, (_, i, n = viel(70)) => { const a = (i / n) * 6.2832, v = V(Math.sin(a) * 0.72, 0.68, Math.cos(a) * 0.72 - 0.05).normalize(), e = kurve([[0, 0.3], [38, 0.29], [66, 0.02], [100, -0.14], [140, -0.34], [180, -0.38]])(v); return lock(v, V(v.x * 2, -3, v.z * 2), (Math.asin(v.y) - Math.asin(e)) * R, 0.021, i % 3 ? c : d, i % 2 ? h : c, { hoch: (s) => 0.034 + 0.022 * Math.sin(s * 1.9), th: 0.5 }); })],
+    topf: (c, d, h) => [kappe(V(0, 1, -0.16), c, d, h, { ansatz: kurve([[0, 0.36], [38, 0.35], [66, 0.08], [100, -0.08], [140, -0.28], [180, -0.32]]), dick: (v, t) => 0.018 + 0.03 * stufe(t * 1.3), breit: 36, rille: 0.3, rand: 1, glanz: 0.5 }), ...Array.from({ length: viel(190) }, (_, i, n = viel(190)) => { const k = i % 3, a = ((i + jit(i + 1, 0.9)) / n) * 6.2832, v = V(Math.sin(a) * (0.72 - k * 0.1), 0.68 + k * 0.1, Math.cos(a) * (0.72 - k * 0.1) - 0.05).normalize(), e = kurve([[0, 0.28], [38, 0.27], [66, 0], [100, -0.16], [140, -0.36], [180, -0.4]])(v) + jit(i + 5, 0.055) + k * 0.035; return lock(v, V(v.x * 2 + jit(i + 3, 0.5), -3, v.z * 2), (Math.asin(v.y) - Math.asin(e)) * R, 0.019 + jit(i + 2, 0.01), i % 4 ? c : d, i % 3 ? c : h, { hoch: (s) => 0.03 + k * 0.005 + (0.026 - k * 0.002) * Math.sin(s * 2.1), th: 0.45, n: 6, voll: (s) => (s < 0.3 ? 0.5 + s * 1.67 : s > 0.8 ? 1 - ((s - 0.8) / 0.2) ** 2 * 0.72 : 1) }); })],
     zopf: (c, d, h) => {
-      const tie = V(0, 0.5, -0.86).normalize(), base = headPoint(tie, 1.16), out = [kappe(tie, c, d, h, { dick: 0.017, breit: 44, rille: 0.45, glanz: 0.5, ns: 28 }), ...lose(c, h)];
-      const bahn = (s) => V(0, base.y + 0.06 * Math.sin(Math.min(1, s * 1.9) * 2.5) - 0.44 * s * s, base.z - 0.02 - 0.13 * Math.sin(s * 2.1));
-      out.push(strand(bahn, () => V(0, 0.3, -1), 0.062, 0.85, d, c, 0.05, 12));
-      for (let i = 0; i < viel(16); i++) { const a = (i / viel(16)) * 6.2832, l = 1 + jit(i, 0.16); out.push(strand((s) => { const q = bahn(s * l), r = 0.03 + 0.03 * Math.sin(Math.min(1, s * 1.3) * 2.6); return q.add(V(Math.cos(a) * r + Math.sin(s * 5 + i) * 0.005, Math.sin(a) * r * 0.5, Math.sin(a) * r * 0.8)); }, () => V(Math.cos(a), Math.sin(a) * 0.5, Math.sin(a) - 0.01), 0.024, 0.55, i % 3 ? c : d, h, 0.04, 10)); }
+      const tie = V(0, 0.5, -0.86).normalize(), base = headPoint(tie, 1.16), out = [kappe(tie, c, d, h, { dick: 0.017, breit: 44, rille: 0.45, glanz: 0.5, ns: 46 }), ...lose(c, h)];
+      const bahn = (s) => V(0, base.y + 0.06 * Math.sin(Math.min(1, s * 1.9) * 2.5) - 0.42 * s * s, base.z - 0.02 - 0.15 * Math.sin(s * 2.1) - 0.05 * s * s * s);
+      out.push(strand(bahn, () => V(0, 0.3, -1), 0.08, 0.9, d, c, 0.05, 12));
+      for (let i = 0; i < viel(16); i++) { const a = (i / viel(16)) * 6.2832, l = 1 + jit(i, 0.16); out.push(strand((s) => { const q = bahn(s * l), r = 0.03 + 0.046 * Math.sin(Math.min(1, s * 1.25) * 2.7); return q.add(V(Math.cos(a) * r + Math.sin(s * 5 + i) * 0.005, Math.sin(a) * r * 0.5, Math.sin(a) * r * 0.9)); }, () => V(Math.cos(a), Math.sin(a) * 0.5, Math.sin(a) - 0.01), 0.03, 0.55, i % 3 ? c : d, h, 0.04, 10)); }
       out.push(part(tor(0.036, 0.015, 9, 20), '#d81e2c', { p: [base.x, base.y + 0.004, base.z - 0.005], r: [-0.55, 0, 0] })); return out;
     },
     rows: (c, d, h) => {
@@ -236,33 +260,55 @@
       return out;
     },
     dutt: (c, d, h) => {
-      const top = V(0, 0.9, -0.42).normalize(), o = headPoint(top, 1.27), out = [kappe(top, c, d, h, { dick: 0.016, breit: 44, rille: 0.45, glanz: 0.55, ns: 28 }), part(sph(0.07, 18, 14), d, { p: [o.x, o.y, o.z] }), ...lose(c, h, 0.17)];
+      const top = V(0, 0.9, -0.42).normalize(), o = headPoint(top, 1.27), out = [kappe(top, c, d, h, { dick: 0.016, breit: 44, rille: 0.45, glanz: 0.55, ns: 46 }), part(sph(0.07, 18, 14), d, { p: [o.x, o.y, o.z] }), ...lose(c, h, 0.17)];
       const e1 = V(1, 0, 0), e2 = top.clone().cross(e1); for (let i = 0; i < viel(18); i++) { const a0 = (i / viel(18)) * 6.2832, r = 0.079 + jit(i, 0.008); out.push(strand((s) => { const e = -0.9 + s * 2.35, a = a0 + s * 2.2; return o.clone().addScaledVector(e1, Math.cos(a) * Math.cos(e) * r).addScaledVector(e2, Math.sin(a) * Math.cos(e) * r).addScaledVector(top, Math.sin(e) * r * 0.9); }, (s, p) => p.clone().sub(o), 0.022, 0.5, i % 3 ? c : d, i % 2 ? h : c, 0.15, 9)); }
       const b = headPoint(top, 1.07); out.push(part(tor(0.05, 0.012, 8, 22).applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0, 0, 1), top)), '#15181b', { p: [b.x, b.y, b.z] })); return out;
     },
-    maehne: (c, d, h) => [kappe(V(0.02, 1, 0.1), c, d, h, { dick: 0.012, breit: 30 }), gebaut('w', c, d, h), ...Array.from({ length: viel(26) }, (_, i) => {
-      const f = (i + 0.5) / viel(26), a = Math.PI * (0.5 + 0.36 + f * 1.28), x = Math.cos(a), z = Math.sin(a), l = 0.34 + jit(i, 0.09), k = 1.13 + jit(i + 3, 0.05), b = headPoint(V(x, 0.1, z), k);
-      return strand((s) => { if (s < 0.4) { const e = 1.15 - (s / 0.4) * 1.05; return headPoint(V(x * Math.cos(e), Math.sin(e), z * Math.cos(e)), 1.04 + (k - 1.04) * Math.sin((s / 0.4) * 1.57)); } const q = (s - 0.4) / 0.6; return V(b.x * (1 + 0.1 * Math.sin(q * 3)) + Math.sin(q * 5 + i) * 0.007 * q, b.y - l * q, b.z * (1 + 0.12 * Math.sin(q * 2.6))); }, () => V(x, 0.15, z), 0.034, 0.45, i % 3 ? c : d, h, 0.04, 11);
+    maehne: (c, d, h) => [kappe(V(0.02, 1, 0.1), c, d, h, { dick: 0.012, breit: 30 }), gebaut('w', c, d, h, 1, (v) => v.z > -0.02 || v.y > 0.12), ...Array.from({ length: viel(84) }, (_, i) => {
+      // Drei Lagen in weichen Wellen: unten lang, darüber kürzer
+      const k = i % 3, f = (Math.floor(i / 3) + 0.5 + k / 3) / (viel(84) / 3), a = Math.PI * (0.42 + f * 1.16) + jit(i, 0.08), l = ([0.4, 0.32, 0.24][k] + jit(i * 3, 0.06)) * (1 - 0.3 * stufe((Math.abs(f - 0.5) - 0.2) / 0.25)), ph = Math.sin(f * 9) * 0.9 + jit(i + 1, 0.8);
+      return strand(fallend(a, 1.3, 1.15 + k * 0.035 + jit(i + 3, 0.03), l, (q) => [0.13 * Math.sin(q * 2.6) + 0.075 * Math.sin(q * 8 + ph) * (0.25 + 0.75 * q), 0.03 * Math.sin(q * 7 + ph) * (0.3 + 0.7 * q)]), () => V(Math.sin(a), 0.15, Math.cos(a)), 0.034 + jit(i + 2, 0.014), 0.5, [d, c, c][k], i % 4 ? h : c, 0.04, 15);
     })],
     dreads: (c, d, h) => {
       const out = [kappe(V(0, 1, -0.1), d, d, c, { dick: 0.014, breit: 24 })];
       scalp(SUT.detail === 1 ? 170 : 120, (v) => v.y > ANSATZ(v) + 0.05 && v.y > -0.1).forEach((v, i) => {
-        const sd = v.x < 0 ? -1 : 1, vorn = v.z > 0 && v.y > 0.45, b = headPoint(v, 1.01), o = vorn ? V(v.x + sd * 0.8, 0, -0.25).normalize() : V(v.x, 0, v.z - 0.3).normalize(), l = 0.19 + jit(i, 0.07) + v.y * 0.12, weit = vorn ? 0.235 - Math.abs(b.x) * 0.9 : 0.03 + Math.max(0, v.y) * 0.15;
+        const sd = v.x < 0 ? -1 : 1, vorn = v.z > 0 && v.y > 0.45, b = headPoint(v, 1.01), o = vorn ? V(v.x + sd * 0.8, 0, -0.25).normalize() : V(v.x, 0, v.z - 0.3).normalize(), l = 0.19 + jit(i, 0.13) + v.y * 0.12, weit = vorn ? 0.235 - Math.abs(b.x) * 0.9 : 0.03 + Math.max(0, v.y) * 0.15;
         const P = (s) => V(b.x + o.x * weit * Math.sin(s * 1.57) + Math.sin(s * 6 + i) * 0.005, b.y + 0.06 * Math.sin(s * 2.5) * Math.max(0.1, v.y) - l * s * s * (0.6 + 0.4 * s) - 0.05 * s, b.z + o.z * weit * Math.sin(s * 1.57));
-        out.push(strand(P, () => o, 0.0155, 1, i % 3 ? c : d, h, 0.7, 7, 1));
-        if (i % 11 === 0) { const q = P(0.84); out.push(part(new T.CylinderGeometry(0.0195, 0.0195, 0.024, 10), '#ffc91f', { p: [q.x, q.y, q.z] })); }
+out.push(strand(P, () => o, 0.0172 + jit(i + 3, 0.006), 1, i % 3 ? c : d, i % 2 ? h : c, 0.3, 13, (s) => (1 + 0.1 * Math.sin(s * 34 + i) + 0.06 * Math.sin(s * 19 + i * 2)) * (s > 0.86 ? Math.max(0.12, Math.sqrt(1 - ((s - 0.86) / 0.14) ** 2)) : 1)));
+        if (i % 11 === 0) { const q = P(0.84); out.push(part(new T.CylinderGeometry(0.0255, 0.0255, 0.026, 10), '#ffc91f', { p: [q.x, q.y, q.z] })); }
       });
       return out;
     },
     afro: (c, d, h) => {
-      const g = new T.SphereGeometry(1, Q(110), Q(80)), p = g.attributes.position, C = [], A = col(d), B = col(c), E = col(h), f = new T.Color(), k = R * 1.5;
-      for (let i = 0; i < p.count; i++) { const v = V(p.getX(i), p.getY(i), p.getZ(i)), n = Math.sin(v.x * 23 + Math.sin(v.y * 19) * 1.7) * Math.sin(v.y * 27 + Math.sin(v.z * 17) * 1.9) * Math.sin(v.z * 21 + Math.sin(v.x * 25) * 1.5), r = k * (1 + n * 0.045), vorn = stufe((v.z - 0.35) / 0.5) * stufe((0.62 - v.y) / 0.4); p.setXYZ(i, v.x * r * 1.02, 0.075 + v.y * r * (v.y < 0 ? 0.86 : 0.96), -0.05 + v.z * r * (v.z > 0 ? 0.8 : 0.9) * (1 - 0.55 * vorn)); f.copy(A).lerp(B, Math.max(0, Math.min(1, 0.6 + n * 0.7))).lerp(E, Math.max(0, n) * 0.5); C.push(f.r, f.g, f.b); }
-      g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.computeVertexNormals();
-      return [part(g, null), ...scalp(viel(270), (v) => v.z < 0.45 || v.y > 0.55).map((v, i) => { const q = V(v.x * k * 1.02, 0.075 + v.y * k * (v.y < 0 ? 0.86 : 0.96), -0.05 + v.z * k * (v.z > 0 ? 0.8 : 0.9)), e = V(0.1, 1, 0.2).cross(v).normalize(), u = v.clone().cross(e), a0 = i * 1.9, r = 0.0145; return strand((s) => { const a = a0 + s * 7; return q.clone().addScaledVector(v, -0.004 + 0.012 * s).addScaledVector(e, Math.cos(a) * r).addScaledVector(u, Math.sin(a) * r); }, () => v, 0.009, 0.9, i % 2 ? c : d, h, 0.3, 5, 1); })];
+      // Runde Kugel aus feiner Krause: innen dicht, darüber Schalen, die nach außen immer lichter werden
+      const S = koerper(ART).kopf.S, m = (S[0] + S[1] + S[2]) / 3, k = R * 1.52, u = V(), N = V(), out = [], A = col(SUT.mix(d, '#000000', 0.3)), B = col(c), E = col(h), f = new T.Color(), fein = SUT.detail === 1;
+      const rund = (v, r) => V((v.x * r * m) / S[0], ((0.125 + v.y * r * (v.y < -0.1 ? 0.8 : 1)) * m) / S[1], ((-0.028 + v.z * r * (v.z > 0 ? 0.94 : 1)) * m) / S[2]);
+      // Gesicht frei lassen: Dort rollt die Kugel in die Stirn und an den Schläfen vorbei
+      const frei = (q) => { u.copy(q).normalize(); return stufe((u.z - 0.12) / 0.3) * stufe((ANSATZ(u) - 0.06 - u.y) / 0.15); };
+      const schalen = fein ? [[0, 50], [0.02, 1.9], [0.04, 1.35], [0.06, 1.05], [0.08, 0.86], [0.1, 0.74], [0.12, 0.66]] : [[0, 50], [0.035, 1.5], [0.075, 0.95], [0.11, 0.72]];
+      for (const [dr, al] of schalen) {
+        const g = new T.SphereGeometry(1, Q(56), Q(38)).toNonIndexed(), p = g.attributes.position, n = g.attributes.normal, U = g.attributes.uv, C = [], t = dr / 0.12;
+        for (let i = 0; i < p.count; i += 3) {
+          const w = [0, 1, 2].map((a) => V(p.getX(i + a), p.getY(i + a), p.getZ(i + a))), x = w.reduce((a, q) => a + q.x, 0), y = w.reduce((a, q) => a + q.y, 0), z = w.reduce((a, q) => a + q.z, 0), ax = Math.abs(x) > Math.abs(y) ? (Math.abs(x) > Math.abs(z) ? 0 : 2) : Math.abs(y) > Math.abs(z) ? 1 : 2;
+          w.forEach((v, a) => {
+            const beule = 1 + 0.018 * Math.sin(v.x * 9 + 1) * Math.sin(v.y * 8) * Math.sin(v.z * 9 + 2), q = rund(v, k * beule * (1 + dr)), o = frei(q); q.lerp(headPoint(u.clone(), 0.9 - 0.65 * stufe((0.1 - u.y) / 0.4)), o);
+            p.setXYZ(i + a, q.x, q.y, q.z); N.copy(v).lerp(V(0, 0.2, 1), o * 0.4).normalize(); n.setXYZ(i + a, N.x, N.y, N.z);
+            U.setXY(i + a, (ax === 0 ? v.z : v.x) * 1.7 + 0.13 * dr * 40, (ax === 1 ? v.z : v.y) * 1.7); const schatten = 1 - 0.42 * stufe((0.05 - v.y) / 0.9) - 0.35 * Math.min(1, o * 1.6);
+            f.copy(A).lerp(B, 0.35 + 0.65 * t).lerp(E, 0.3 * t * t).multiplyScalar(schatten); C.push(f.r, f.g, f.b);
+          });
+        }
+        g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); const q = strich(g); q.al = al; out.push(q);
+      }
+      // Einzelne Kringel stehen am Rand ab
+      if (fein) scalp(620, (v) => frei(rund(v, k)) < 0.05).forEach((v, i) => {
+        const w = V(v.x + jit(i * 5 + 1, 0.16), v.y + jit(i * 11 + 4, 0.16), v.z + jit(i * 17 + 9, 0.16)).normalize(), q = rund(w, k * (1.075 + jit(i, 0.09))), e = V(jit(i + 2, 2), 1, jit(i + 8, 2)).cross(w).normalize(), z = w.clone().cross(e), a0 = i * 1.9, r = 0.0058 + jit(i + 3, 0.004);
+        const g = strand((s) => { const a = a0 + s * 5.2; return q.clone().addScaledVector(w, 0.014 * s + Math.sin(a) * r).addScaledVector(e, Math.cos(a) * r).addScaledVector(z, 0.008 * s); }, () => z, 0.0013, 1, c, h, 0.4, 8, 1); g.al = 50; out.push(g);
+      });
+      return out;
     },
     vokuhila: (c, d, h) => {
       const out = [kappe(OBEN, c, d, h, { dick: seiten(0.032, 0.013), dreh: 0.4, breit: 32 }), ...schopf(c, d, h, { tolle: 1.25 })];
-      for (let k = 0; k < 3; k++) for (let i = 0; i < viel(20); i++) { const f = i / (viel(20) - 1) - 0.5, a = -Math.PI / 2 + f * (2.5 - k * 0.3), x = Math.cos(a), z = Math.sin(a), b = headPoint(V(x, 0.55 - k * 0.12, z), 1), l = 0.47 - Math.abs(f) * 0.2 - k * 0.03 + jit(i + k * 5, 0.05); out.push(strand((s) => V(b.x * (1 - 0.34 * Math.sin(Math.min(1, s * 1.2) * 2.5)) + f * 0.07 * s, b.y - l * s, b.z - (0.022 + k * 0.008) * Math.sin(Math.min(1, s * 3) * 1.57) - 0.03 * Math.sin(Math.min(1, s * 2.2) * 3.14) + 0.03 * Math.sin(s * 3.1) - 0.07 * s * s * s + Math.sin(s * 7 + i) * 0.004), () => V(x, 0, z), 0.027, 0.5, i % 3 ? c : d, h, 0.05, 8)); }
+      for (let i = 0; i < viel(66); i++) { const k = i % 3, f = (i + 0.5) / viel(66) - 0.5, a = Math.PI + f * 2.35, l = 0.37 - Math.abs(f) * 0.16 - k * 0.07 + jit(i * 3, 0.06), ph = Math.sin(f * 11) + jit(i, 0.8); out.push(strand(fallend(a, 1.15 + jit(i + 5, 0.3), 1.05 + k * 0.03, l, (q) => [-0.3 * Math.sin(Math.min(1, q * 1.5) * 1.9) + 0.3 * q * q + 0.03 * Math.sin(q * 8 + ph), 0.014 * Math.sin(q * 6 + ph)]), () => V(Math.sin(a), 0.1, Math.cos(a)), 0.026 + jit(i + 2, 0.01), 0.5, k ? c : d, i % 3 ? h : c, 0.04, 12)); }
       return out;
     },
     iro: (c, d, h) => [kappe(V(0, 1, 0), SUT.mix(d, '#000000', 0.12), SUT.mix(d, '#000000', 0.25), d, { dick: 0.005, breit: 30, rille: 0.15 }), ...mohawk(() => [d, c, h], 0.2)],
@@ -302,7 +348,7 @@
       HAIRS.set(key, parts.length ? haarNetz(parts) : null);
     }
     const g = HAIRS.get(key); if (!g) return new T.Group();
-    const m = new T.Mesh(g, haarMat); m.castShadow = SUT.detail === 1; m.scale.fromArray(koerper(art).kopf.S); return m;
+    const m = new T.Mesh(g, g.kraus ? krausMat : haarMat); m.castShadow = SUT.detail === 1; m.scale.fromArray(koerper(art).kopf.S); return m;
   };
   // Büste für die kleinen Kopfbilder, in der Mitte der Kopf
   SUT.buildBust = function (hair, color, skin, art = 'm') {
@@ -359,6 +405,8 @@
     }
     // Platz für den Ball unter dem Arm, in Weltmaßen
     ballPlatz(v) { return this.root.localToWorld(v.set(this.art === 'm' ? 0.345 : 0.32, 1.06, 0.05)); }
+    // Platz für den Ball zwischen beiden Händen, in Weltmaßen
+    handPlatz(v) { this.root.updateMatrixWorld(true); this.b.middle_01_l.getWorldPosition(v); return v.add(v1.setFromMatrixPosition(this.b.middle_01_r.matrixWorld)).multiplyScalar(0.5); }
     // Gemeinsam genutzte Netze und Frisuren bleiben erhalten
     dispose() { this.b.Head.remove(this.hair); this.brauen.material.map.dispose(); this.farben.dispose(); this.tex.dispose(); this.weg.forEach((m) => m.dispose()); this.sk.dispose(); if (this.root.parent) this.root.parent.remove(this.root); }
 
@@ -401,6 +449,13 @@
       const arm = (a, q, d) => { a.g.rotation.set(q * 0.95 * run - 0.04 * still, 0, d * (0.17 + 0.08 * run + br * 0.015 * still)); a.fore.rotation.set(-0.3 - 1.15 * run, 0, 0); };
       arm(aL, s, -1); arm(aR, -s, 1);
       if (this.hold) { aR.g.rotation.set(0.05, 0, 1.0); aR.fore.rotation.set(-0.12, 0, -0.3); aL.g.rotation.set(0.28, 0, -0.72); aL.fore.rotation.set(-0.15, 0, 1.5); lL.g.rotation.z = -0.1; lR.g.rotation.set(-0.16, 0.25, 0.12); lR.shin.rotation.x = 0.2; U.rotation.z += 0.025; }
+      if (this.wurf || (act && act.type === 'throw')) {
+        // Einwurf: Ball über dem Kopf, ausholen, werfen, Arme wieder runter. h: 0 oben, -1 hinter dem Kopf, 1 vorn
+        const a = act && act.type === 'throw' ? act.t : -1, q = a / 0.34, h = a < 0 ? 0 : q < 0.5 ? -q * 2 : q < 1.25 ? -1 + (q - 0.5) * 2.9 : 1.18, ab = a < 0 ? 0 : Math.max(0, (a - 0.44) / 0.18), w = Math.PI - 0.12 - Math.max(0, h) * 0.95;
+        U.rotation.set(h < 0 ? h * 0.3 : h * 0.34 * (1 - ab), 0, 0); this.head.rotation.set(h < 0 ? 0.12 : -h * 0.2, 0, 0);
+        for (const [m, d] of [[aL, -1], [aR, 1]]) { m.g.rotation.set(-w * (1 - ab * 0.85), 0, d * 0.16); m.fore.rotation.set(h < 0 ? -0.35 + h * 1.25 : -0.35 + h * 0.3, 0, d * -0.1); }
+        lR.g.rotation.set(-0.16, 0, 0.06); lL.g.rotation.set(0.2, 0, -0.06); lL.shin.rotation.x = 0.16 + Math.max(0, h) * 0.3; return;
+      }
       if (!act) return;
       const u = Math.min(1, act.t / act.dur);
       if (act.type === 'kick') {
@@ -419,11 +474,11 @@
       } else if (act.type === 'cheer' && act.style === 'rutscher') {
         const k = Math.min(1, act.t * 4) * (u > 0.93 ? (1 - u) / 0.07 : 1), p = act.t > 0.9 ? Math.sin(t * 11) * 0.25 : 0;
         B.position.y = 0.8 - 0.36 * k; B.rotation.x = -0.16 * k; lL.g.rotation.set(0.1 * k, 0, -0.16 * k); lR.g.rotation.set(0.1 * k, 0, 0.16 * k); lL.shin.rotation.x = lR.shin.rotation.x = 1.62 * k; U.rotation.x = -0.18 * k; this.head.rotation.x = -0.25 * k;
-        aL.g.rotation.set(-0.25 * k, 0, -2.1 * k); aR.g.rotation.set(-0.25 * k, 0, 2.1 * k); aL.fore.rotation.set((-0.5 + p) * k, 0, 0); aR.fore.rotation.set((-0.5 + p) * k, 0, 0);
+        aL.g.rotation.set(-0.15 * k, 0, -3.12 * k); aR.g.rotation.set(-0.15 * k, 0, 3.12 * k); aL.fore.rotation.set((-0.25 + p) * k, 0, 0); aR.fore.rotation.set((-0.25 + p) * k, 0, 0);
       } else if (act.type === 'cheer' && act.style === 'tanz') {
         const q = act.t * 7, a = Math.sin(q), h = Math.abs(Math.cos(q)); B.position.y = 0.8 + h * 0.07 - 0.03; B.position.x = a * 0.09; B.rotation.y = a * 0.35; U.rotation.z = -a * 0.16; this.head.rotation.set(0, 0, a * 0.2);
         lL.g.rotation.set(-0.35 * Math.max(0, a), 0, -0.14); lR.g.rotation.set(-0.35 * Math.max(0, -a), 0, 0.14); lL.shin.rotation.x = 0.25 + 0.7 * Math.max(0, a); lR.shin.rotation.x = 0.25 + 0.7 * Math.max(0, -a);
-        const up = Math.floor(act.t / 0.9) % 2; [[aL, -1, a], [aR, 1, -a]].forEach(([m, d, e]) => { m.g.rotation.set(up ? -0.3 : -0.9 + e * 0.5, 0, d * (up ? 2.5 + e * 0.35 : 0.5)); m.fore.rotation.set(up ? -0.3 : -1.7, 0, 0); });
+        const up = Math.floor(act.t / 0.9) % 2; [[aL, -1, a], [aR, 1, -a]].forEach(([m, d, e]) => { m.g.rotation.set(up ? -0.3 : -0.9 + e * 0.5, 0, d * (up ? 3.02 + e * 0.2 : 0.5)); m.fore.rotation.set(up ? -0.12 : -1.7, 0, 0); });
       } else if (act.type === 'cheer' && act.style === 'ente') {
         // Ententanz: schnattern, flattern, mit dem Po wackeln, klatschen
         const n = Math.floor(act.t / 0.8) % 4, a = Math.sin(act.t * 15.7), q = Math.sin(act.t * 7.85); B.position.y = 0.8; lL.g.rotation.z = -0.16; lR.g.rotation.z = 0.16;
@@ -439,14 +494,14 @@
         // Rückwärtssalto: Hocke, Absprung, Drehung, Landung mit Armen nach oben
         const k = Math.max(0, Math.min(1, (u - 0.14) / 0.5)), air = Math.sin(k * Math.PI), dip = u < 0.14 ? Math.sin((u / 0.14) * Math.PI) : 0, end = Math.max(0, (u - 0.64) / 0.36);
         B.position.y = 0.8 + air * 0.95 - dip * 0.16; B.rotation.x = -Math.PI * 2 * (k * k * (3 - 2 * k)); const tuck = air * 1.5 + dip * 0.7;
-        lL.g.rotation.set(-tuck, 0, -0.06); lR.g.rotation.set(-tuck, 0, 0.06); lL.shin.rotation.x = lR.shin.rotation.x = tuck * 1.25; const w = k < 1 ? 2.8 - air * 2 : 2.8 * (1 - end * 0.2); aL.g.rotation.set(-air * 0.9, 0, -w); aR.g.rotation.set(-air * 0.9, 0, w);
+        lL.g.rotation.set(-tuck, 0, -0.06); lR.g.rotation.set(-tuck, 0, 0.06); lL.shin.rotation.x = lR.shin.rotation.x = tuck * 1.25; const w = k < 1 ? 3.18 - air * 2.3 : 3.18 * (1 - end * 0.06); aL.g.rotation.set(-air * 0.9, 0, -w); aR.g.rotation.set(-air * 0.9, 0, w);
       } else if (act.type === 'cheer') {
-        B.position.y += Math.abs(Math.sin(u * Math.PI * 2)) * 0.4; aL.g.rotation.set(0, 0, -2.6); aR.g.rotation.set(0, 0, 2.6); aL.fore.rotation.set(-0.35, 0, 0); aR.fore.rotation.set(-0.35, 0, 0); lL.shin.rotation.x = lR.shin.rotation.x = 0.7; this.head.rotation.x = -0.2;
+        B.position.y += Math.abs(Math.sin(u * Math.PI * 2)) * 0.4; aL.g.rotation.set(0, 0, -3.18); aR.g.rotation.set(0, 0, 3.18); aL.fore.rotation.set(-0.1, 0, 0); aR.fore.rotation.set(-0.1, 0, 0); lL.shin.rotation.x = lR.shin.rotation.x = 0.7; this.head.rotation.x = -0.2;
       } else if (act.type === 'dive') {
         const m = Math.min(1, act.t / act.move), e = 1 - (1 - m) * (1 - m), w = Math.min(1, act.wide / 1.4), tilt = act.side * (act.low ? 1.45 : 1.15) * w * e;
         // Blickt der Torwart nach vorn, liegt seine linke Seite je nach Mannschaft anders
         B.rotation.z = -tilt * act.flip; B.position.y = 0.8 - (0.5 * w + (act.low && w < 0.6 ? 0.35 : 0)) * e * (act.low || act.t > act.move ? 1 : 0.15);
-        aL.g.rotation.set(-0.35, 0, -2.75 * e); aR.g.rotation.set(-0.35, 0, 2.75 * e); aL.fore.rotation.x = aR.fore.rotation.x = -0.1;
+        aL.g.rotation.set(-0.15, 0, -3.3 * e); aR.g.rotation.set(-0.15, 0, 3.3 * e); aL.fore.rotation.x = aR.fore.rotation.x = -0.03;
         lL.shin.rotation.x = 0.6 * e; lR.shin.rotation.x = 0.25 * e; lL.g.rotation.x = -0.3 * e;
       } else if (act.type === 'wave') {
         const k = Math.min(1, u * 6, (1 - u) * 6); aL.g.rotation.set(0, 0, -0.72 - 1.75 * k); aL.fore.rotation.set(-0.3 * (1 - k), 0, 1.5 * (1 - k) - (0.35 + Math.sin(t * 9) * 0.35) * k); this.head.rotation.z = 0.08 * k; this.froh = k > 0.8;

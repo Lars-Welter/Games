@@ -141,7 +141,7 @@
         <button class="karte ziele" data-go="ziel"><span class="bild">${targetIcon}</span><b>${L('Zielschießen')}</b><small>${save.best.drill ? L`Rekord: ${num(save.best.drill)}` : L('Zehn Bälle, drei Ziele')}</small></button>
         <button class="karte ruhm" data-go="erfolge"><span class="bild">${medal(3)}</span><b>${L('Erfolge')}</b><small>${open ? L`${open} abholen` : L('Medaillen und Rekorde')}</small>${open ? `<em class="neuzahl">${open}</em>` : ''}</button>
         <button class="kachel tag ${giftReady() ? 'neu' : ''}" data-go="aufgaben">${giftReady() ? giftIcon : ''}<span class="dots">${daily().ids.map((id, i) => `<i class="${save.daily.n[i] >= taskOf(id).n ? 'y' : ''}"></i>`).join('')}</span><span>${L('Aufgaben')}<em> ${giftReady() ? L('und dein Geschenk') : tasksDone() === 3 ? L('für heute geschafft') : L`für heute: ${tasksDone()} von 3`}</em></span></button>
-        <button class="kachel" data-go="spieler"><img alt="" src="${view.thumb(star.hair, star.hairColor, star.skin)}">${L('Shop')}</button><button class="kachel" data-go="verein"><canvas class="pic" width="124" height="124" data-kit="${data(me().kit)}"></canvas>${L('Wappen & Trikot')}</button><button class="kachel" data-go="training"><span class="kicon">${trainIcon}</span>${L('Upgrades')}</button>${hubLink()}</nav></div>`;
+        <button class="kachel" data-go="spieler"><img alt="" src="${view.thumb(star.hair, star.hairColor, star.skin, star.figur)}">${L('Shop')}</button><button class="kachel" data-go="verein"><canvas class="pic" width="124" height="124" data-kit="${data(me().kit)}"></canvas>${L('Wappen & Trikot')}</button><button class="kachel" data-go="training"><span class="kicon">${trainIcon}</span>${L('Upgrades')}</button>${hubLink()}</nav></div>`;
       sel.player = 6; room(false);
     },
     verein() {
@@ -168,8 +168,8 @@
       const p = save.players[sel.player], try_ = sel.hair || p.hair, h = SUT.HAIR.find((x) => x.id === try_), owned = save.owned.includes(h.id), on = p.hair === h.id;
       const old = $('.scrolly', ui), y = old && screenName === 'spieler' ? old.scrollTop : 0, sx = $('.squad', ui) && screenName === 'spieler' ? $('.squad', ui).scrollLeft : 0;
       const btn = on ? `<button class="btn" disabled>${L('Wird getragen')}</button>` : owned ? `<button class="btn hot" data-act="tragen">${L('Frisur tragen')}</button>` : save.coins >= h.price ? `<button class="btn hot" data-act="kaufen">${L`Kaufen für ${COIN}${num(h.price)}`}</button>` : `<button class="btn" disabled>${L`Dir fehlen ${num(h.price - save.coins)} Münzen`}</button>`;
-      ui.innerHTML = `<div class="screen">${top(L('Shop'))}<div class="stage"></div><div class="panel">${shopTabs('spieler')}<div class="squad">${save.players.map((q, i) => `<button class="pick ${i === sel.player ? 'on' : ''}" data-player="${i}" aria-pressed="${i === sel.player}"><img alt="" src="${view.thumb(q.hair, q.hairColor, q.skin)}">${esc(q.name)}</button>`).join('')}</div>
-        <div class="scrolly"><h3>${L`Frisur für ${esc(p.name)}`}</h3><div class="grid hairs">${SUT.HAIR.map((x) => { const o = save.owned.includes(x.id); return `<button class="pick rang${x.price >= 40000 ? 3 : x.price >= 10000 ? 2 : x.price >= 2000 ? 1 : 0} ${x.id === try_ ? 'on' : ''} ${!o && save.coins < x.price ? 'poor' : ''}" data-hair="${x.id}" aria-pressed="${x.id === try_}"><img alt="" src="${view.thumb(x.id, p.hairColor, p.skin)}">${x.name}<span class="price ${o ? 'own' : ''}">${o ? L('Gehört dir') : COIN + num(x.price)}</span></button>`; }).join('')}</div>
+      ui.innerHTML = `<div class="screen">${top(L('Shop'))}<div class="stage"></div><div class="panel">${shopTabs('spieler')}<div class="squad">${save.players.map((q, i) => `<button class="pick ${i === sel.player ? 'on' : ''}" data-player="${i}" aria-pressed="${i === sel.player}"><img alt="" src="${view.thumb(q.hair, q.hairColor, q.skin, q.figur)}">${esc(q.name)}</button>`).join('')}</div>
+        <div class="scrolly"><div class="modus figur" role="group" aria-label="${L('Figur')}">${[['m', L('Junge')], ['w', L('Mädchen')]].map(([f, n]) => `<button class="pick ${p.figur === f ? 'on' : ''}" data-figur="${f}" aria-pressed="${p.figur === f}">${n}</button>`).join('')}</div><h3>${L`Frisur für ${esc(p.name)}`}</h3><div class="grid hairs">${SUT.HAIR.map((x) => { const o = save.owned.includes(x.id); return `<button class="pick rang${x.price >= 40000 ? 3 : x.price >= 10000 ? 2 : x.price >= 2000 ? 1 : 0} ${x.id === try_ ? 'on' : ''} ${!o && save.coins < x.price ? 'poor' : ''}" data-hair="${x.id}" aria-pressed="${x.id === try_}"><img alt="" src="${view.thumb(x.id, p.hairColor, p.skin, p.figur)}">${x.name}<span class="price ${o ? 'own' : ''}">${o ? L('Gehört dir') : COIN + num(x.price)}</span></button>`; }).join('')}</div>
         <h3>${L('Haarfarbe')}</h3><div class="sw">${SUT.HAIR_COLORS.map((x) => `<button data-hc="${x}" class="${x === p.hairColor ? 'on' : ''}" style="--c:${x}" aria-label="${L`Haarfarbe ${x}`}"></button>`).join('')}</div><h3>${L('Hautfarbe')}</h3><div class="sw">${SUT.SKINS.map((x) => `<button data-skin="${x}" class="${x === p.skin ? 'on' : ''}" style="--c:${x}" aria-label="${L`Hautfarbe ${x}`}"></button>`).join('')}</div>
         <h3>${L('Name')}</h3><input type="text" id="pname" aria-label="${L('Name des Spielers')}" maxlength="12" value="${esc(p.name)}" autocomplete="off"><p class="sub" style="margin-top:8px">${L`${SUT.ROLES[sel.player]}, Nummer ${SUT.NUMBERS[sel.player]}${sel.player > 6 ? L(', sitzt auf der Bank') : ''}. Gekaufte Frisuren kannst du allen Spielern geben.`}</p></div><div class="foot">${btn}</div></div></div>`;
       $('.scrolly', ui).scrollTop = y; $('.squad', ui).scrollLeft = sx;
@@ -202,7 +202,7 @@
         return `<div class="wert"><div><b>${name}</b>${steps(lv, SUT.TRAIN_PRICE.length)}</div><strong>${sq[k]}</strong>${price === undefined ? `<button class="btn" disabled>${L('Voll')}</button>` : `<button class="btn ${save.coins >= price ? 'hot' : ''}" data-train="${k}" ${save.coins >= price ? '' : 'disabled'} aria-label="${L`${name} verbessern für ${num(price)} Münzen`}">${COIN}${num(price)}</button>`}</div>`;
       }).join('');
       const all = allPrice(p, i), oy = $('.scrolly', ui), y = oy && screenName === 'training' ? oy.scrollTop : 0;
-      ui.innerHTML = `<div class="screen mehr">${top(L('Upgrades'))}<div class="stage"></div><div class="panel">${upTabs('training')}<div class="squad">${save.players.map((q, n) => `<button class="pick ${n === i ? 'on' : ''}" data-trainee="${n}" aria-pressed="${n === i}"><img alt="" src="${view.thumb(q.hair, q.hairColor, q.skin)}">${esc(q.name)}</button>`).join('')}</div><div class="scrolly"><h3>${esc(p.name)} <span class="sub">${SUT.ROLES[i]}${i > 6 ? L(', Bank') : ''}</span></h3>${rows}<p class="sub" style="margin-top:10px">${L`Jede Stufe bringt 3 Punkte. ${i === 0 || i === 7 ? L('Mit besseren Paraden hält der Torwart mehr, beim Herauslaufen ist er schneller am Ball, und sein Abspiel wird seltener abgefangen.') : L('Schuss macht härter und genauer, Pässe werden seltener abgefangen, mit Dribbling verlierst du den Ball seltener, Abwehr hilft beim Ballklau, Ausdauer hält länger frisch.')}`}</p></div><div class="foot"><button class="btn" data-go="home">${L('Fertig')}</button>${all ? `<button class="btn ${save.coins >= all ? 'hot' : ''}" data-act="allestufe" ${save.coins >= all ? '' : 'disabled'} aria-label="${L`Alle Werte eine Stufe besser für ${num(all)} Münzen`}"><span>${L('Alles +1')}</span>${COIN}${num(all)}</button>` : ''}</div></div></div>`;
+      ui.innerHTML = `<div class="screen mehr">${top(L('Upgrades'))}<div class="stage"></div><div class="panel">${upTabs('training')}<div class="squad">${save.players.map((q, n) => `<button class="pick ${n === i ? 'on' : ''}" data-trainee="${n}" aria-pressed="${n === i}"><img alt="" src="${view.thumb(q.hair, q.hairColor, q.skin, q.figur)}">${esc(q.name)}</button>`).join('')}</div><div class="scrolly"><h3>${esc(p.name)} <span class="sub">${SUT.ROLES[i]}${i > 6 ? L(', Bank') : ''}</span></h3>${rows}<p class="sub" style="margin-top:10px">${L`Jede Stufe bringt 3 Punkte. ${i === 0 || i === 7 ? L('Mit besseren Paraden hält der Torwart mehr, beim Herauslaufen ist er schneller am Ball, und sein Abspiel wird seltener abgefangen.') : L('Schuss macht härter und genauer, Pässe werden seltener abgefangen, mit Dribbling verlierst du den Ball seltener, Abwehr hilft beim Ballklau, Ausdauer hält länger frisch.')}`}</p></div><div class="foot"><button class="btn" data-go="home">${L('Fertig')}</button>${all ? `<button class="btn ${save.coins >= all ? 'hot' : ''}" data-act="allestufe" ${save.coins >= all ? '' : 'disabled'} aria-label="${L`Alle Werte eine Stufe besser für ${num(all)} Münzen`}"><span>${L('Alles +1')}</span>${COIN}${num(all)}</button>` : ''}</div></div></div>`;
       $('.squad', ui).scrollLeft = sx; $('.scrolly', ui).scrollTop = y;
       room(false);
     },
@@ -387,6 +387,7 @@
     else if (d.player) { sel.player = +d.player; sel.hair = null; go('spieler'); }
     else if (d.hair) { sel.hair = d.hair; view.spin = 0.45; go('spieler'); }
     else if (d.hc) { save.players[sel.player].hairColor = d.hc; store(); go('spieler'); }
+    else if (d.figur) { save.players[sel.player].figur = d.figur; store(); view.spin = 0.45; go('spieler'); }
     else if (d.skin) { save.players[sel.player].skin = d.skin; store(); go('spieler'); }
     else if (d.award) { const c = SUT.awardClaim(save, d.award); if (c) { store(); SUT.sound.play('coin'); go('erfolge'); view.party(['#ffd23c', '#ffffff', '#ff4a1c']); } }
     else if (d.opp) { sel.opp = d.opp; go(screenName); }
@@ -459,7 +460,7 @@
         msg(e.value ? `+${num(e.value)}` : L('Daneben!'), e.row > 1 ? L`${e.row} Ziele in Folge` : '', 1.5, '', spruch(e.kind === 'gold' ? 'gold' : ring ? 'ziel' : e.value ? 'nurTor' : 'daneben'));
       }
       if (m.drill && e.type !== 'kick' && e.type !== 'end') { if (e.type === 'post') { FX.play('post'); view.shake = 0.35; } if (e.type === 'save') FX.play('save'); if (e.type === 'block') FX.play('tackle'); continue; }
-      if (e.type === 'kick') { if (e.fire) FX.play('feuer'); FX.play('kick', e.power); view.dirt(m.ball.x, m.ball.z, e.kind === 'shot' ? 11 : 5); }
+      if (e.type === 'kick') { if (e.fire) FX.play('feuer'); FX.play('kick', e.wurf ? 0.15 : e.power); if (!e.wurf) view.dirt(m.ball.x, m.ball.z, e.kind === 'shot' ? 11 : 5); }
       if (e.type === 'whistle') FX.play('whistle');
       if (e.type === 'chance') view.slow = 0.75;
       if (e.type === 'ring') { count('ring'); if (e.kind === 'gold') count('gold'); save.coins += e.value; save.stats.targets++; store(); game.ring = e; FX.play('coin'); }
@@ -502,6 +503,7 @@
       const learn = save.stats.played < 2 || (m.easy && game.drawn < 2), o = b.owner;
       if (o && o.team === 0) {
         if (m.free && o === m.setPiece) t = L('Freistoß: Zieh den Strich in einer Kurve um die Mauer ins Tor');
+        else if (m.wurf) t = m.wurf.spec ? '' : L('Einwurf: Zieh dorthin, wohin du werfen willst');
         else if (m.setPiece && b.z < -30) t = L('Ecke: Zieh eine Flanke vors Tor');
         else if (o.i === 0) t = learn ? L('Dein Torwart hat den Ball: Zieh einen Strich zu einem Mitspieler') : '';
         else if (learn && b.z < -12 && game.scored < 2) t = L('Jetzt schießen: Zieh einen Strich ins Tor. Die Ziele bringen Münzen');
@@ -537,7 +539,7 @@
     const m = game && game.m; if (!m || game.done || m.pen || m.drill || m.phase === 'end') return;
     const old = $('.box .scrolly'), y = old ? old.scrollTop : 0;
     if (dlg.hidden) sel.in = sel.out = null;
-    const face = (p) => `<img alt="" src="${view.thumb(p.hair, p.hairColor, p.skin)}">`;
+    const face = (p) => `<img alt="" src="${view.thumb(p.hair, p.hairColor, p.skin, p.figur)}">`;
     const bench = m.bench[0].map((p, i) => `<button class="pl ${sel.in === i ? 'on' : ''}" data-in="${i}" ${p.used ? 'disabled' : ''} aria-pressed="${sel.in === i}">${face(p)}<span>${esc(p.name)}<small>${p.used ? L('schon ausgewechselt') : p.role}</small></span></button>`).join('');
     const field = m.team(0).map((p, i) => `<button class="pl ${sel.out === i ? 'on' : ''}" data-out="${i}" aria-pressed="${sel.out === i}">${face(p.data)}<span>${esc(p.data.name)}<small>${SUT.ROLES[i]}</small><div class="bar" role="img" aria-label="${L`Ausdauer ${Math.round(p.stamina * 100)} Prozent`}"><i class="${p.stamina < 0.5 ? 'low' : ''}" style="width:${Math.round(p.stamina * 100)}%"></i></div></span></button>`).join('');
     const ok = sel.in !== null && sel.out !== null, n = m.subsLeft[0];
@@ -581,7 +583,7 @@
   function report(m) {
     const t = m.poss[0] + m.poss[1] || 1, p0 = Math.round((m.poss[0] / t) * 100), rows = [[L('Ballbesitz'), p0, 100 - p0, ' %'], [L('Schüsse'), m.shots[0], m.shots[1], ''], [L('Pässe'), m.passOk[0], m.passOk[1], '']], b = m.bestPlayer();
     const n = (k, one, many) => (k ? `${k} ${k === 1 ? one : many}` : ''), did = b && [n(b.goal, L('Tor'), L('Tore')), n(b.assist, L('Vorlage'), L('Vorlagen')), n(b.save, L('Parade'), L('Paraden')), n(b.steal, L('Ballgewinn'), L('Ballgewinne')), n(b.pass, L('Pass'), L('Pässe'))].filter(Boolean).slice(0, 3).join(', ')[SUT.lang === 'en' ? 'toLowerCase' : 'toString']();
-    return `<div class="bericht">${rows.map(([x, a, c, u]) => `<div><b>${a}${u}</b><span>${x}<i><u style="width:${Math.round((a / (a + c || 1)) * 100)}%"></u></i></span><b>${c}${u}</b></div>`).join('')}</div>${b ? `<div class="held"><img alt="" src="${view.thumb(b.data.hair, b.data.hairColor, b.data.skin)}"><span><small>${L('Spieler des Spiels')}</small><b>${esc(b.data.name)}</b><small>${did}</small></span></div>` : ''}`;
+    return `<div class="bericht">${rows.map(([x, a, c, u]) => `<div><b>${a}${u}</b><span>${x}<i><u style="width:${Math.round((a / (a + c || 1)) * 100)}%"></u></i></span><b>${c}${u}</b></div>`).join('')}</div>${b ? `<div class="held"><img alt="" src="${view.thumb(b.data.hair, b.data.hairColor, b.data.skin, b.data.figur)}"><span><small>${L('Spieler des Spiels')}</small><b>${esc(b.data.name)}</b><small>${did}</small></span></div>` : ''}`;
   }
   function finish() {
     if (game.duel) return duelEnd();

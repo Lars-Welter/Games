@@ -26,6 +26,7 @@ The name means “line and goal”. The game speaks English and German, with a b
 - **Draw ahead:** you can draw the next line while the ball is still rolling. It is played or headed first time.
 - **Easy or normal:** in easy mode the game waits whenever your player has the ball. “Run” lets it go on for a moment,
   and opponents are more careful. You can switch before the game and in the pause menu.
+- **Throw-ins:** the ball is held above the head and three team-mates come to help. Draw a line to where you want to throw.
 - **Fouls:** a foul gives a free kick, or a penalty inside the area. If there is a wall, only a curve helps.
 - **Substitutions:** five per game. Fresh players are faster and shoot straighter.
 - **Length:** two halves of two minutes each, 3 to 5 minutes with celebrations and breaks
@@ -69,7 +70,7 @@ The name means “line and goal”. The game speaks English and German, with a b
 <table>
 <tr>
 <td width="33%" valign="top"><img src="docs/pictures/club.jpg" alt="Choosing the shape and pattern of the crest"><br><b>Crest and kit:</b> mix shapes, patterns, symbols and colours as you like</td>
-<td width="33%" valign="top"><img src="docs/bilder/frisur.jpg" alt="A player tries on the rainbow mohawk"><br><b>Hairstyles:</b> trying them on is free</td>
+<td width="33%" valign="top"><img src="docs/bilder/frisur.jpg" alt="A player tries on the rainbow mohawk"><br><b>Players:</b> boy or girl, and trying on hairstyles is free</td>
 <td width="33%" valign="top"><img src="docs/bilder/tor.jpg" alt="Six players celebrate a goal together"><br><b>Celebrations:</b> from a jump to a somersault, the whole team joins in</td>
 </tr>
 </table>

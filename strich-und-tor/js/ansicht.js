@@ -110,12 +110,12 @@
     }
 
     // Kleines Kopfbild für Listen und Frisurenauswahl
-    thumb(hair, color, skin) {
+    thumb(hair, color, skin, figur = 'm') {
       this.thumbs = this.thumbs || {};
-      const key = hair + color + skin; if (this.thumbs[key]) return this.thumbs[key];
+      const key = hair + color + skin + figur; if (this.thumbs[key]) return this.thumbs[key];
       if (!this.tScene) { this.tScene = new T.Scene(); this.tScene.add(new T.HemisphereLight('#ffffff', '#b5c7b0', 2)); const l = new T.DirectionalLight('#fff3dd', 2.4); l.position.set(-2, 3, 4); this.tScene.add(l); this.tCam = new T.PerspectiveCamera(25.5, 1, 0.1, 10); this.tCam.position.set(0, 0.16, 1.95); this.tCam.lookAt(0, 0.055, 0); }
       const q = SUT.detail; SUT.detail = 1;
-      const g = new T.Group(), h = SUT.buildBust(hair, color, skin); g.add(h); g.rotation.y = 0.5; this.tScene.add(g);
+      const g = new T.Group(), h = SUT.buildBust(hair, color, skin, figur === 'w' ? 'w' : 'm'); g.add(h); g.rotation.y = 0.5; this.tScene.add(g);
       const S = 168; this.r.setPixelRatio(1); this.r.setSize(S, S, false); this.r.setClearColor(0, 0); this.r.render(this.tScene, this.tCam);
       const c = SUT.cv(S, S); c.getContext('2d').drawImage(this.canvas, 0, 0);
       this.tScene.remove(g); h.dispose(); SUT.detail = q;
@@ -222,12 +222,13 @@
       M.players.forEach((p, i) => {
         const m = this.models[i]; m.root.position.set(p.x, p.y, p.z); m.root.rotation.y = p.heading;
         if (p.act) p.act.flip = p.team || M.duel ? 1 : -1;
-        this.speeds[i] = lerp(this.speeds[i] || 0, wait ? 0 : Math.hypot(p.vx, p.vz), wait ? Math.min(1, dt * 9) : 1); m.pose(wait ? dt : gdt, this.speeds[i], p.act, this.time);
+        m.wurf = !!M.wurf && M.wurf.p === p; this.speeds[i] = lerp(this.speeds[i] || 0, wait ? 0 : Math.hypot(p.vx, p.vz), wait ? Math.min(1, dt * 9) : 1); m.pose(wait ? dt : gdt, this.speeds[i], p.act, this.time);
         m.root.visible = !p.off && (!P || p === P.shooter || p === P.keeper || Math.abs(p.z) < 3);
         this.blob(i, p.x, p.z, m.root.visible ? p.y : 9);
       });
       const B = this.ball, dx = b.x - B.position.x, dz = b.z - B.position.z;
       B.position.set(b.x, b.y + 0.04, b.z);
+      if (M.wurf) this.models[M.players.indexOf(M.wurf.p)].handPlatz(B.position);
       this.blob(14, b.x, b.z, Math.min(2.4, b.y), 0.5); this.blob(15, 0, 0, 9);
       const dist = Math.hypot(dx, dz);
       // Lichtschweif hinter schnellen Bällen
@@ -317,7 +318,7 @@
         }
         if (M.phase === 'restart' || M.setPiece) k = 4.5; // bei Einwurf und Abstoß schneller da sein
         // von der Ecke bis zum Ende der Flanke
-        const q = M.phase === 'restart' && M.pending && M.pending.kind === 'corner' ? M.pending : M.setPiece && Math.abs(b.z) > L - 1 && Math.abs(b.x) > W - 1 ? b : null;
+        const q = M.phase === 'restart' && M.pending && M.pending.kind === 'corner' ? M.pending : M.setPiece && !M.wurf && Math.abs(b.z) > L - 1 && Math.abs(b.x) > W - 1 ? b : null;
         if (q) { this.corner = { x: Math.sign(q.x) * (W - 0.4), z: Math.sign(q.z) * (L - 0.4), path: null }; }
         else if (this.corner) { if (!this.corner.path) this.corner.path = b.path; if (!b.path || b.path !== this.corner.path || M.phase !== 'play') this.corner = null; }
         if (this.corner) { const c = this.cornerCam(this.corner.x, this.corner.z, vf); [px, py, pz] = c.p; [lx, ly, lz] = c.l; k = 5; }
@@ -468,7 +469,7 @@
           const pts = guard ? d.pts : [b.path && !b.owner ? this.project(b.path.end.x, 0.2, b.path.end.z) : this.project(b.x, b.y, b.z), ...d.pts.slice(1)];
           this.chalk(pts, s && s.kind === 'shot' ? '#ff4a1c' : '#ffffff', 1, 7);
           if (s) {
-            const t = SUT.L({ shot: 'Schuss', pass: 'Pass', cross: 'Flanke' }[s.kind]), e = pts[pts.length - 1]; g.font = '22px "Changa One", sans-serif'; g.textAlign = 'center';
+            const t = SUT.L(this.match.wurf ? 'Einwurf' : { shot: 'Schuss', pass: 'Pass', cross: 'Flanke' }[s.kind]), e = pts[pts.length - 1]; g.font = '22px "Changa One", sans-serif'; g.textAlign = 'center';
             const x = clamp(e.x, 50, this.w - 50), y = Math.max(96, e.y - 34); g.lineWidth = 6; g.strokeStyle = 'rgba(6,40,20,.85)'; g.lineJoin = 'round'; g.strokeText(t, x, y); g.fillStyle = '#fff'; g.fillText(t, x, y);
           }
         }
