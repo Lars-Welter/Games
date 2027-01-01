@@ -74,6 +74,7 @@
     root.querySelectorAll('canvas[data-ball]').forEach((c) => c.getContext('2d').drawImage(SUT.ballIcon(c.dataset.ball, c.width), 0, 0));
   }
   const data = (o) => esc(JSON.stringify(o));
+  const langBtn = () => `<button class="icon lang" data-act="lang" lang="${SUT.lang === 'en' ? 'de' : 'en'}" aria-label="${SUT.lang === 'en' ? 'Deutsch' : 'English'}">${SUT.lang === 'en' ? 'DE' : 'EN'}</button>`;
   const top = (title) => `<div class="top"><button class="icon" data-go="home" aria-label="${L('Zurück')}">${I.back}</button><h2>${title}</h2>${coins()}</div>`;
   // Kleine Zeichnungen für Wetter, Ausrüstung und Kacheln
   const W_ICON = {
@@ -129,7 +130,7 @@
   const S = {
     home() {
       const star = save.players[6], open = SUT.awardsOpen(save);
-      ui.innerHTML = `<div class="home"><header><span class="club">${crest(me())}<span>${esc(me().name)}</span></span><button class="icon lang" data-act="lang" lang="${SUT.lang === 'en' ? 'de' : 'en'}" aria-label="${SUT.lang === 'en' ? 'Deutsch' : 'English'}">${SUT.lang === 'en' ? 'DE' : 'EN'}</button><button class="icon" data-act="sound" aria-label="${L('Ton ein oder aus')}">${save.sound ? I.on : I.off}</button>${coins()}</header>
+      ui.innerHTML = `<div class="home"><header><span class="club">${crest(me())}<span>${esc(me().name)}</span></span>${langBtn()}<button class="icon" data-act="sound" aria-label="${L('Ton ein oder aus')}">${save.sound ? I.on : I.off}</button>${coins()}</header>
         <div class="logo"><h1 aria-label="Strich und Tor"><span>Strich</span><span>und T<canvas class="o" width="160" height="160" data-ball="${save.ball}"></canvas>r</span></h1><svg viewBox="0 0 400 46" fill="none" aria-hidden="true"><path d="M4 34C90 6 214 2 372 20" stroke="#0b3a22" stroke-width="15" stroke-linecap="round" opacity=".5"/><path class="zug" pathLength="1" d="M4 32C90 4 214 0 372 18" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path class="spitze" d="M358-2l40 21-46 17z" fill="#ff4a1c" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></div>
         <div class="stage"></div>
         <nav class="menu"><button class="karte spiel" data-go="freund"><span class="bild">${crest(me(), 150)}${crest(SUT.teamById(sel.opp), 150)}</span><b>${L('Freundschafts&shy;spiel')}</b><small>${L('Gegner selbst wählen')}</small></button>
@@ -154,7 +155,7 @@
         trikot: () => `<h3>${L('Design')}</h3>${picks('kit.design', SUT.KITS, k.design, (x) => kj({ design: x }))}<h3>${L('Hauptfarbe')}</h3>${sw('kit.c1', k.c1)}<h3>${L('Zweite Farbe')}</h3>${sw('kit.c2', k.c2)}<h3>${L('Hose')}</h3>${sw('kit.shorts', k.shorts)}<h3>${L('Stutzen')}</h3>${sw('kit.socks', k.socks)}`,
       }[tab]();
       const old = $('.scrolly', ui), y = old && screenName === 'verein' && old.dataset.tab === tab ? old.scrollTop : 0;
-      ui.innerHTML = `<div class="screen">${first ? `<div class="top"><h2>${L('Gründe deine Mannschaft')}</h2></div>` : top(L('Wappen & Trikot'))}<div class="stage"></div><div class="panel"><div class="tabs" role="tablist">${[['wappen', L('Wappen')], ['trikot', L('Trikot')], ['name', L('Name')]].map(([i, n]) => `<button role="tab" data-tab="${i}" aria-selected="${i === tab}">${n}</button>`).join('')}</div><div class="scrolly" data-tab="${tab}">${body}</div><div class="foot"><button class="btn" data-act="zufall">${L('Zufall')}</button><button class="btn hot" data-act="fertig">${first ? L('Los geht’s') : L('Fertig')}</button></div></div></div>`;
+      ui.innerHTML = `<div class="screen">${first ? `<div class="top"><h2>${L('Gründe deine Mannschaft')}</h2>${langBtn()}</div>` : top(L('Wappen & Trikot'))}<div class="stage"></div><div class="panel"><div class="tabs" role="tablist">${[['wappen', L('Wappen')], ['trikot', L('Trikot')], ['name', L('Name')]].map(([i, n]) => `<button role="tab" data-tab="${i}" aria-selected="${i === tab}">${n}</button>`).join('')}</div><div class="scrolly" data-tab="${tab}">${body}</div><div class="foot"><button class="btn" data-act="zufall">${L('Zufall')}</button><button class="btn hot" data-act="fertig">${first ? L('Los geht’s') : L('Fertig')}</button></div></div></div>`;
       $('.scrolly', ui).scrollTop = y;
       if (tab === 'name') {
         $('#tname').oninput = (e) => { me().name = e.target.value.trim() || L('Meine Elf'); store(); };
@@ -336,7 +337,7 @@
   // ---------- Klicks in den Menüs ----------
   const rnd = (a) => a[Math.floor(Math.random() * a.length)];
   const ACT = {
-    lang() { SUT.setLang(SUT.lang === 'en' ? 'de' : 'en', true); SUT.langNames(save); store(); pageLang(); go('home'); },
+    lang() { SUT.setLang(SUT.lang === 'en' ? 'de' : 'en', true); SUT.langNames(save); store(); pageLang(); go(save.setup ? 'home' : 'verein'); },
     sound() { save.sound = !save.sound; SUT.sound.set(save.sound); store(); go('home'); },
     fertig() { save.setup = true; store(); go('home'); },
     zufall() {

@@ -5,6 +5,7 @@
 ![Die Auswahl mit Bild, Beschreibung und Knopf für jedes Spiel](../docs/bilder/startseite.jpg)
 
 Eine schlichte Liste, getrennt nach Spielen und Programmen. Eine Rubrik ohne Einträge erscheint nicht.
+Der Knopf oben rechts wechselt zwischen Deutsch und Englisch.
 
 ```
 index.html, projekte.js, bilder/, icon.png             die Auswahl
@@ -27,7 +28,11 @@ programme/<name>/                                      Programme
 Alle Spiele teilen sich den Speicher des Browsers. Jedes braucht deshalb einen eigenen Namen für seinen
 Spielstand, zum Beispiel `mein-spiel-save`. `blue-world`, `strich-und-tor`, `tierhof-save` und `friseursalon` sind vergeben.
 
-Steht der Fortschritt unter `lerex:<ordnername>` im `localStorage`, zeigt ihn die Auswahl auf dem Knopf.
+Steht der Fortschritt unter `lerex:<ordnername>` im `localStorage`, zeigt ihn die Auswahl neben dem Knopf. Der Text steht dort auf Deutsch, für Englisch
+übersetzt `index.html` die Wörter aus der Liste `WORDS`.
+
+Die gewählte Sprache liegt als `de` oder `en` unter `lerex:lang` und für Blue World zusätzlich unter `blue-world-lang`. Neue Spiele
+können `lerex:lang` lesen und gleich in der richtigen Sprache starten.
 
 `packen.sh <ziel>` baut die Auswahl und Blue World in einen leeren Ordner. Andere Spiele packt er nicht mit, ihre Ordner auf
 lerex.org bleiben beim Hochladen einfach liegen.
