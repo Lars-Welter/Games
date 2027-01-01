@@ -44,6 +44,7 @@ Every day there are three little tasks. Finish them all and you may unwrap a pre
 
 Patients wait in Doctor Paula's surgery, and you help: examine them, find out what is wrong, treat them and praise them.
 There are eight cases: a thorn in the paw, a cold, tummy ache, fleas, a broken bone, dirty teeth, a dirty ear and a check-up.
+The X-ray button works without any injury too: look for the skull, lungs, heart and stomach, find out what is hiding in the tummy and finish with a bone dance.
 With every patient you work your way up from trainee to super doctor.
 
 ## This is me
@@ -53,7 +54,7 @@ With every patient you work your way up from trainee to super doctor.
 Your character looks the way you want. Six ready-made characters get you going, then you can change everything: nine hairstyles,
 hair, skin and eye colour, a T-shirt with a ball, dinosaur, rocket or heart, shoes, a cap and glasses.
 
-There are also 44 stickers, a photo album, baby animals that grow a little every day, four seasons, day and night, three levels
+There are also 45 stickers, a photo album, baby animals that grow a little every day, four seasons, day and night, three levels
 of difficulty, three farms for brothers and sisters, and hints that are read aloud.
 
 ## Getting started

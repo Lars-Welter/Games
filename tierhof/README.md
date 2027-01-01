@@ -83,6 +83,10 @@ Im Wartezimmer von Doktor Paula sitzen Patienten, und du hilfst: erst untersuche
 </tr>
 </table>
 
+![Der Röntgenschirm zeigt Rippen, Magen und einen verschluckten Ball im Hund](docs/bilder/durchblick.jpg)
+
+**Durchleuchten** geht auch ohne Verletzung, bei den eigenen Tieren und bei den Patienten im Wartezimmer. Suche Schädel, Lunge, Herz und Magen und finde heraus, was sich im Bauch versteckt. Zum Schluss gibt es einen Knochentanz.
+
 Mit jedem Patienten steigst du auf: Praktikum, Helferteam, Tierdoktor, Oberdoktor und nach 28 Patienten Superdoktor.
 
 ## Das bin ich
@@ -97,7 +101,7 @@ neun Frisuren, Haarfarbe, Hautfarbe, Augen, T-Shirt mit Ball, Dino, Rakete oder 
 <table>
 <tr>
 <td width="33%" valign="top"><img src="docs/bilder/fohlen.jpg" alt="Ein Fohlen steht neben dem Pferd im Stall"><br><b>Tierkinder</b> kommen ab Freundschaftsstufe 3 und wachsen jeden Tag ein Stück.</td>
-<td width="33%" valign="top"><img src="docs/bilder/sticker.jpg" alt="Das Album mit bunten Stickern"><br><b>44 Sticker</b> für alles, was du schaffst, dazu ein Album für deine Fotos</td>
+<td width="33%" valign="top"><img src="docs/bilder/sticker.jpg" alt="Das Album mit bunten Stickern"><br><b>45 Sticker</b> für alles, was du schaffst, dazu ein Album für deine Fotos</td>
 <td width="33%" valign="top"><img src="docs/bilder/kleider.jpg" alt="Auswahl von Fell, Hüten und Halstüchern"><br><b>Verkleiden:</b> Fellfarben, Hüte, Halstücher und mehr. Zimmer und Ställe lassen sich einrichten.</td>
 </tr>
 </table>
