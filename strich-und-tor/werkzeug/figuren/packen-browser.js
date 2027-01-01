@@ -23,4 +23,10 @@ window.FIGUR=async(b64,art,bild,haarbild)=>{const T=THREE,g=await new Promise((o
  // Gebaute Frisur aus dem Paket, in Kopfmaßen
  const hk=Object.keys(M).find(x=>/^Hair/.test(x)),ha=M[hk].geometry,hp=[],hn=[],hs=[];for(let i=0;i<ha.attributes.position.count;i++){v3.fromBufferAttribute(ha.attributes.position,i);hp.push((v3.x-C[0])/S[0],(v3.y-C[1])/S[1],(v3.z-C[2])/S[2]);v3.fromBufferAttribute(ha.attributes.normal,i);v3.set(v3.x*S[0],v3.y*S[1],v3.z*S[2]).normalize();hn.push(v3.x,v3.y,v3.z);const c=haar(ha.attributes.uv.getX(i),ha.attributes.uv.getY(i));hs.push((c[0]+c[1]+c[2])/3)}
  out.haar={p:hp,n:hn,s:hs,I:[...ha.index.array]};out.kopf={C,S,nu,nv,schaedel};out.masse={...MA};
- out.knochen=src.bones.map(b=>({n:b.name,e:src.bones.indexOf(b.parent),p:b.position.toArray().map(x=>+x.toFixed(5)),q:b.quaternion.toArray().map(x=>+x.toFixed(5))}));out.inv=src.boneInverses.map(m=>m.elements.map(x=>+x.toFixed(5)));return out};
+ out.knochen=src.bones.map(b=>({n:b.name,e:src.bones.indexOf(b.parent),p:b.position.toArray().map(x=>+x.toFixed(5)),q:b.quaternion.toArray().map(x=>+x.toFixed(5))}));out.inv=src.boneInverses.map(m=>m.elements.map(x=>+x.toFixed(5)));
+ // Arme kürzen: Ober- und Unterarm werden gestaucht, die Hand rückt nur nach. Dicke und Handgröße bleiben
+ const kurz=window.ARM||1;if(kurz<1){const wp=src.bones.map(b=>b.getWorldPosition(new T.Vector3())),wq=src.bones.map(b=>b.getWorldQuaternion(new T.Quaternion())),ix=n=>BN.indexOf(n),x0=Math.abs(wp[ix('upperarm_l')].x)+.015,x1=Math.abs(wp[ix('hand_l')].x),y0=wp[ix('pelvis')].y+.15;
+  const dx=(x,y)=>{const a=Math.abs(x);return a<x0||y<y0?0:-Math.sign(x)*(Math.min(a,x1)-x0)*(1-kurz)},netz=n=>{for(let i=0;i<n.p.length;i+=3)n.p[i]+=dx(n.p[i],n.p[i+1])};
+  [...Object.values(out.haut),...out.trikot,...out.stoff,...out.kurz,...out.lang].forEach(netz);
+  const d=wp.map(p=>new T.Vector3(dx(p.x,p.y),0,0));src.bones.forEach((b,i)=>{const e=src.bones.indexOf(b.parent);if(e>=0){const q=d[i].clone().sub(d[e]).applyQuaternion(wq[e].clone().invert()),k=out.knochen[i];k.p=k.p.map((x,j)=>+(x+q.getComponent(j)).toFixed(5))}out.inv[i]=src.boneInverses[i].clone().multiply(new T.Matrix4().makeTranslation(-d[i].x,0,0)).elements.map(x=>+x.toFixed(5))})}
+ return out};
