@@ -35,7 +35,7 @@ Sechs Tiere füttern, putzen, trösten und mit ihnen spielen. Wer sich gut kümm
 <td width="50%"><a href="friseursalon/"><img src="startseite/bilder/friseursalon.jpg" alt="Kundin mit Regenbogenlocken im Spiegel, daneben Fotos von einem Irokesen und einer Löwin in Pink"></a></td>
 <td width="50%" valign="top"><h3><a href="friseursalon/">Friseursalon</a></h3>
 Waschen, schneiden, färben, flechten, rasieren. Jede Strähne ist einzeln beweglich, und jeder Kunde hat einen Wunsch.
-<ul><li>rund 40 Wunschfrisuren</li><li>Gäste wie Löwe, Yeti und Weihnachtsmann</li><li>bis zu 16 Farben, auch Regenbogen</li><li>frei frisieren ohne Auftrag</li></ul>
+<ul><li>50 Wunschfrisuren und Gäste vom Löwen bis zum Roboter</li><li>Salon umbauen: Haistuhl, Krake, Tapeten, Ausblicke</li><li>acht Geschichten zum Vorlesen</li><li>Deutsch und Englisch</li></ul>
 <b><a href="https://lerex.org/spiele/friseursalon/">Jetzt spielen</a></b> · <a href="friseursalon/">Bilder und Infos</a></td>
 </tr>
 </table>
@@ -48,7 +48,7 @@ Waschen, schneiden, färben, flechten, rasieren. Jede Strähne ist einzeln beweg
 | **Steuerung** | Tasten, Gamepad oder Knöpfe auf dem Bildschirm | Finger oder Maus | Finger oder Maus | Finger oder Maus |
 | **Eine Runde** | ein Level | 3 bis 5 Minuten | so lange du willst | ein Tag mit fünf Kunden |
 | **Zu zweit** | ja, mit Lotte Langohr | Elfmeterschießen an einem Gerät | nacheinander, mit drei Spielständen | allein |
-| **Sprachen** | Deutsch, Englisch | Deutsch | Deutsch | Deutsch |
+| **Sprachen** | Deutsch, Englisch | Deutsch | Deutsch | Deutsch, Englisch |
 
 ## Ohne Internet spielen
 

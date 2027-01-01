@@ -2,12 +2,12 @@
 
 # Friseursalon
 
-[Alle Spiele](../README.md) · **[Jetzt spielen: lerex.org/spiele/friseursalon](https://lerex.org/spiele/friseursalon/)**
+**Deutsch** · [English](README.en.md) · [Alle Spiele](../README.md) · **[Jetzt spielen: lerex.org/spiele/friseursalon](https://lerex.org/spiele/friseursalon/)**
 
 Dein eigener Salon. Immer neue Kundinnen und Kunden setzen sich auf den Stuhl und wünschen sich eine Frisur: waschen, schneiden,
-färben, flechten, rasieren. Manche kommen von weit her, einer sogar vom Mars.
+färben, flechten, rasieren. Manche kommen von weit her, einer sogar vom Mars. Und der Hai am Stuhl ist satt, versprochen. Auf Deutsch und Englisch.
 
-![Der Salon mit Spiegel, Regalen, Radio und schlafender Katze](docs/bilder/start.jpg)
+![Ein Einhorn sitzt in einem rosa Salon mit Regenbogenspiegel, daneben Krake, Papagei, Faultier und Flamingo](docs/bilder/start.jpg)
 
 ## So läuft ein Besuch
 
@@ -47,6 +47,15 @@ Nach den ersten drei Kunden kann jemand Ungewöhnliches zur Tür hereinkommen. H
 <td width="33%" valign="top"><img src="docs/bilder/gaeste/pudel-pauline.jpg" alt="Pudel Pauline vorher und nachher"><br><b>Pudel Pauline</b><br>„Wuff! Morgen ist Hundeschau.“</td>
 <td width="33%" valign="top"><img src="docs/bilder/gaeste/alpaka-alfredo.jpg" alt="Alpaka Alfredo vorher und nachher"><br><b>Alpaka Alfredo</b><br>„Mööh. Ich sehe nichts mehr.“</td>
 </tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/bilder/gaeste/einhorn-elfriede.jpg" alt="Einhorn Elfriede vorher und nachher"><br><b>Einhorn Elfriede</b><br>„Und bitte nichts ans Horn hängen, es ist kein Kleiderhaken!“</td>
+<td width="33%" valign="top"><img src="docs/bilder/gaeste/mumie-mumpitz.jpg" alt="Mumie Mumpitz vorher und nachher"><br><b>Mumie Mumpitz</b><br>„Ich war 3000 Jahre eingewickelt und habe überall Sand.“</td>
+<td width="33%" valign="top"><img src="docs/bilder/gaeste/roboter-robert.jpg" alt="Roboter Robert vorher und nachher"><br><b>Roboter Robert</b><br>„Meine Frisur ist Version 1.0. Bitte aktualisieren.“</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/bilder/gaeste/meerjungfrau-mareike.jpg" alt="Meerjungfrau Mareike vorher und nachher"><br><b>Meerjungfrau Mareike</b><br>„In meinen Haaren wohnt ein Krebs, und er zahlt keine Miete!“</td>
+<td width="33%" valign="top"><img src="docs/bilder/gaeste/uli-urzeit.jpg" alt="Uli Urzeit vorher und nachher"><br><b>Uli Urzeit</b><br>„Uli haben Haare wie Mammut.“</td>
+</tr>
 </table>
 
 ## Ein paar der Wunschfrisuren
@@ -74,7 +83,7 @@ Nach den ersten drei Kunden kann jemand Ungewöhnliches zur Tür hereinkommen. H
 
 ## Die Werkzeuge
 
-![Die Haare einer Kundin werden mit dem Pinsel türkis gefärbt, rechts die Farbpalette](docs/bilder/farbe.jpg)
+![Ein Kind mit zwei Dutts und aufgemaltem Katzengesicht, rechts die Schminksachen](docs/bilder/schminken.jpg)
 
 | Bereich | Was du damit machst |
 | --- | --- |
@@ -84,23 +93,43 @@ Nach den ersten drei Kunden kann jemand Ungewöhnliches zur Tür hereinkommen. H
 | **Styling** | Kamm gegen Knoten, Lockenstab, Glätteisen, Kreppeisen, Gel, Haarspray und Glitzer. Gel hält nur in kurzen Haaren steil nach oben. |
 | **Zöpfe** | Zopf, Flechtzopf und Dutt, links, rechts oder oben |
 | **Schmuck** | Schleifen, Spangen, Blumen, Sterne, Herzen, Falter, Haarreif, Brille, Hut und Krone. Noch einmal antippen entfernt sie. |
-| **Service** | Kakao, Kekse und Kopfmassage für gute Laune, der Besen für die Haare auf dem Boden |
+| **Schminken** | Tiger, Kätzchen, Schnurrbart, Clown, Schmetterling, Superheld und Sternchen, dazu Lippenstift, Lidschatten, Rouge und die Gurkenmaske |
+| **Service** | Kakao, Kekse, Witze und Kopfmassage für gute Laune, der Besen für die Haare auf dem Boden |
 
 Verschnitten? „Rückgängig“ nimmt die letzten 60 Schritte zurück. Ein langer Strich zählt als mehrere Schritte.
 
-## Laden und freies Frisieren
+## Umbauen
+
+![Der Salon beim Umbau, auf Probe steht ein Dinostuhl mit Glubschaugen](docs/bilder/umbau.jpg)
+
+Hier wird der Salon so, wie du ihn willst. Alles lässt sich ansehen, bevor du es kaufst.
+
+- **31 Stücke zum Aufstellen**, vom Papagei bis zum goldenen Klo. Mit dem Finger schiebst du sie, wohin du willst. Wer sie auf der Startseite antippt, bekommt eine Antwort.
+- **10 Wandfarben, 13 Tapeten, 11 Stühle, 7 Spiegel, 6 Lampen, 6 Theken und 6 Ausblicke**, vom Strand bis zur Urzeit
+- **Dein eigener Name am Salon:** selbst schreiben, würfeln oder aussuchen, zum Beispiel „Haarspalterei“ oder „Vier Haareszeiten“
+
+## Lesestunde
+
+![Eine Seite aus der Geschichte von Graf Zahnlos: Der Vampir trägt zwei regenbogenbunte Dutts](docs/bilder/lesen.jpg)
+
+- **Acht Bildergeschichten** zum Selbstlesen, Vorlesen oder Vorlesenlassen. Der gelesene Satz leuchtet, die Seiten blättern von selbst um, und auf jedes Bild darf man tippen.
+- **24 Witze** in der Witzekiste. Man kann sie auch der Kundschaft erzählen.
+- **Vorlesen im ganzen Salon:** Wünsche, Sprüche und die Abendzeitung „Der Haarige Bote“. Das Spiel nimmt dafür die Stimme, die dein Gerät mitbringt. Der Knopf mit der Sprechblase schaltet es ab. Gibt es keine passende Stimme, fehlen die Knöpfe zum Vorlesen.
+
+## Laden, Album und freies Frisieren
 
 ![Der Laden mit Farben, Werkzeugen und Schmuck](docs/bilder/laden.jpg)
 
-- **Laden:** neue Farben, Werkzeuge, Schmuck, Wände, Umhänge und Einrichtung, zum Beispiel Salonkatze, Radio und Discokugel
-- **Frei frisieren:** ohne Auftrag, mit allen Werkzeugen und allen Gästen zur Auswahl
+- **Laden:** neue Farben, Werkzeuge, Schmuck, Schminke und Umhänge
 - **Album:** Platz für 24 Fotos deiner besten Frisuren
+- **Frisurenbuch:** sammelt alle 67 Frisuren und Gäste. Die ersten fünf Sterne bringen jeweils 15 Taler extra.
+- **Frei frisieren:** ohne Auftrag, mit allen Werkzeugen und allen Gästen zur Auswahl
 
 ## Starten
 
-Online auf [lerex.org](https://lerex.org/spiele/friseursalon/) oder `index.html` im Browser öffnen. Das Spiel läuft auf Computer, Tablet und Handy, auch ohne Internet.
+Online auf [lerex.org](https://lerex.org/spiele/friseursalon/) oder `index.html` im Browser öffnen. Das Spiel läuft auf Computer, Tablet und Handy, auch ohne Internet. Der Knopf „EN“ auf der Startseite schaltet auf Englisch um, beim ersten Mal richtet sich das Spiel nach der Sprache des Browsers.
 
-<img src="docs/bilder/handy.jpg" width="260" alt="Hexe Wurzel auf dem Handy, mit Spinne und Pilz im Haar">
+<img src="docs/bilder/handy.jpg" width="260" alt="Meerjungfrau Mareike auf dem Handy, mit einem Krebs im Haar">
 
 ## Technik
 
@@ -112,14 +141,18 @@ Reines HTML, CSS und JavaScript ohne Bauschritt, alles ist im Code gezeichnet.
 | `js/werkzeug.js` | Wirkung der Werkzeuge, Zöpfe, Wunschfrisuren und Bewertung |
 | `js/daten.js` | Kundschaft, Wünsche, Laden, Spielstand |
 | `js/malen.js` | Haare, Gesichter, Kleidung, Schmuck, Fotos |
-| `js/salon.js` | Einrichtung des Salons |
+| `js/moebel.js` | Stücke zum Aufstellen, samt Sprüchen und Preisen |
+| `js/salon.js` | Wände, Tapeten, Stühle, Spiegel, Lampen und Ausblicke |
+| `js/geschichten.js` | Geschichten, Witze, Salonnamen und Abendzeitung |
+| `js/vorlesen.js` | Vorlesen mit der Stimme des Geräts |
+| `js/englisch.js` | englische Fassung: tauscht jeden Text kurz vor dem Anzeigen aus |
 | `js/symbole.js` | Symbole für Werkzeuge und Knöpfe |
 | `js/ton.js` | im Browser erzeugte Töne und Musik |
 | `js/app.js` | Menüs, Bedienung, Ablauf |
 
-Tests: `node --test friseursalon/test/*.test.js`. Sie prüfen auch, dass jede Wunschfrisur mit den Werkzeugen erreichbar ist.
+Tests: `node --test friseursalon/test/*.test.js`. Sie prüfen auch, dass jede Wunschfrisur mit den Werkzeugen erreichbar ist, dass alte Spielstände weiterlaufen und dass auf Englisch kein Text fehlt.
 
-Ein neuer Wunsch braucht nur eine Zeile in `LOOKS` in `js/daten.js`, ein neuer Gast eine in `GAESTE`.
+Ein neuer Wunsch braucht nur eine Zeile in `LOOKS` in `js/daten.js`, ein neuer Gast eine in `GAESTE`. Dazu gehört jeweils die Übersetzung in `js/englisch.js`, sonst schlägt ein Test fehl.
 
 ### Auf lerex.org
 
