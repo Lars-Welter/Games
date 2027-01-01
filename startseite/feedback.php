@@ -78,7 +78,13 @@ fflush($g); flock($g, LOCK_UN); fclose($g);
 if (!$gesichert) antwort(500, 'speicher');
 
 // Und verschicken. Klappt das nicht, liegt die Nachricht trotzdem im Ordner
-$e = is_file(__DIR__ . '/feedback-einstellungen.php') ? include __DIR__ . '/feedback-einstellungen.php' : [];
+$e = [];
+ob_start(); // Text, der versehentlich vor <?php steht, darf die Antwort nicht stören
+try { if (is_file(__DIR__ . '/feedback-einstellungen.php')) $e = include __DIR__ . '/feedback-einstellungen.php'; }
+catch (Throwable $fehler) { // Tippfehler in der Datei: Hinweis zu den Nachrichten legen, das Formular läuft weiter
+	@file_put_contents($datei, "(Nicht per E-Mail verschickt: Tippfehler in feedback-einstellungen.php, Zeile " . $fehler->getLine() . ")\n", FILE_APPEND | LOCK_EX);
+}
+ob_end_clean();
 $an = is_array($e) ? trim((string) ($e['an'] ?? '')) : ''; $von = is_array($e) ? trim((string) ($e['von'] ?? '')) : '';
 if (filter_var($an, FILTER_VALIDATE_EMAIL) && function_exists('mail')) {
 	if (!filter_var($von, FILTER_VALIDATE_EMAIL)) $von = $an;
