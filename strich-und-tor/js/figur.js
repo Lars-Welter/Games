@@ -220,6 +220,14 @@
       scalp(190, hairline).forEach((v, i) => { const l = 0.14 + v.y * 0.13 + jit(i, 0.07), b = headPoint(v, 0.98), o = V(v.x, 0, v.z); out.push(strand((s) => V(b.x + o.x * 0.09 * Math.sin(s * 2.4) + Math.sin(s * 5 + i) * 0.012 * s, b.y + l * s * (0.5 + 0.5 * s) + 0.03 * s, b.z + o.z * 0.09 * Math.sin(s * 2.4) - 0.05 * s * s), () => V(v.x, 0.1, v.z), 0.036, 0.75, i % 2 ? '#d3140f' : '#f04a08', i % 3 ? '#ffd21f' : '#ff9a10', 0.03, 6)); });
       return out;
     },
+    ente: () => {
+      // Kurzes Haar mit Schaumkrone, obendrauf sitzt eine Badeente
+      const y = '#ffd21f', o = [0, 0.3, -0.02], out = [...HAIR.kurz('#6a4526', '#4a2e18', '#8a6038')];
+      scalp(60, (v) => v.y > 0.72).forEach((v, i) => { const b = headPoint(v, 1.05); out.push(part(sph(0.032 + (i % 3) * 0.011, 8, 6), i % 4 ? '#ffffff' : '#dff2fb', { p: [b.x, b.y, b.z] })); });
+      out.push(part(sph(0.105, 18, 12), y, { p: o, s: [0.92, 0.72, 1.2] }), part(new T.ConeGeometry(0.05, 0.1, 10), y, { p: [0, o[1] + 0.05, o[2] - 0.135], r: [-0.9, 0, 0] }), part(sph(0.07, 16, 12), y, { p: [0, o[1] + 0.118, o[2] + 0.07] }), part(sph(0.034, 12, 8), '#ff7a1a', { p: [0, o[1] + 0.106, o[2] + 0.142], s: [1.15, 0.45, 1] }));
+      for (const s of [-1, 1]) out.push(part(sph(0.013, 8, 6), '#15181b', { p: [s * 0.034, o[1] + 0.143, o[2] + 0.125] }), part(sph(0.055, 12, 8), '#f4b90c', { p: [s * 0.088, o[1] + 0.012, o[2] - 0.02], s: [0.35, 0.65, 1.15] }));
+      return out;
+    },
     krone: () => {
       const g = '#ffc21a', out = HAIR.kurz('#f7c93c', '#c98a08', '#ffe98a');
       out.push(part(new T.CylinderGeometry(R * 1.2, R * 1.15, 0.07, 32, 1, true), g, { p: [0, 0.128, -0.018] }), part(new T.CylinderGeometry(R * 1.13, R * 1.08, 0.07, 32, 1, true).scale(-1, 1, 1), '#b87a00', { p: [0, 0.128, -0.018] }));
@@ -402,6 +410,13 @@
         const q = act.t * 7, a = Math.sin(q), h = Math.abs(Math.cos(q)); B.position.y = 0.8 + h * 0.07 - 0.03; B.position.x = a * 0.09; B.rotation.y = a * 0.35; U.rotation.z = -a * 0.16; this.head.rotation.set(0, 0, a * 0.2);
         lL.g.rotation.set(-0.35 * Math.max(0, a), 0, -0.14); lR.g.rotation.set(-0.35 * Math.max(0, -a), 0, 0.14); lL.shin.rotation.x = 0.25 + 0.7 * Math.max(0, a); lR.shin.rotation.x = 0.25 + 0.7 * Math.max(0, -a);
         const up = Math.floor(act.t / 0.9) % 2; [[aL, -1, a], [aR, 1, -a]].forEach(([m, d, e]) => { m.g.rotation.set(up ? -0.3 : -0.9 + e * 0.5, 0, d * (up ? 2.5 + e * 0.35 : 0.5)); m.fore.rotation.set(up ? -0.3 : -1.7, 0, 0); });
+      } else if (act.type === 'cheer' && act.style === 'ente') {
+        // Ententanz: schnattern, flattern, mit dem Po wackeln, klatschen
+        const n = Math.floor(act.t / 0.8) % 4, a = Math.sin(act.t * 15.7), q = Math.sin(act.t * 7.85); B.position.y = 0.8; lL.g.rotation.z = -0.16; lR.g.rotation.z = 0.16;
+        if (n === 0) { aL.g.rotation.set(-1.25, 0, -0.45); aR.g.rotation.set(-1.25, 0, 0.45); aL.fore.rotation.set(-1.5 - a * 0.25, 0, 0); aR.fore.rotation.set(-1.5 - a * 0.25, 0, 0); this.head.rotation.set(-0.08 + a * 0.06, q * 0.35, 0); }
+        else if (n === 1) { aL.g.rotation.set(0, 0, -1.05 - a * 0.4); aR.g.rotation.set(0, 0, 1.05 + a * 0.4); aL.fore.rotation.set(-2.1, 0, 0); aR.fore.rotation.set(-2.1, 0, 0); this.head.rotation.set(0.05, 0, q * 0.15); }
+        else if (n === 2) { B.position.y = 0.62; B.rotation.z = a * 0.1; U.rotation.set(0.5, 0, -a * 0.22); lL.g.rotation.x = lR.g.rotation.x = -0.75; lL.shin.rotation.x = lR.shin.rotation.x = 1.2; aL.g.rotation.set(0.5, 0, -0.8); aR.g.rotation.set(0.5, 0, 0.8); this.head.rotation.set(-0.45, 0, a * 0.1); }
+        else { const k = Math.abs(a); aL.g.rotation.set(-1.45, 0, 0.22 - k * 0.45); aR.g.rotation.set(-1.45, 0, -0.22 + k * 0.45); aL.fore.rotation.set(-0.3, 0, 0); aR.fore.rotation.set(-0.3, 0, 0); B.position.y = 0.8 + k * 0.05; }
       } else if (act.type === 'cheer' && act.style === 'robo') {
         // Ruckartige Bewegung: von Stellung zu Stellung mit kurzem Halt
         const P = [[-1.57, 0.12, 0, 0.12, -1.57, 0.12, 0.35], [0, 1.57, -1.57, 1.57, 0, 0, -0.35], [-1.57, 0.12, -1.57, 0.12, -1.57, 0, 0.35], [0, 1.57, 0, 1.57, -1.57, -1.57, 0]], n = act.t / 0.42, i = Math.floor(n), e = Math.min(1, (n - i) * 3.5), g = (j) => P[i % 4][j] * e + P[(i + 3) % 4][j] * (1 - e);

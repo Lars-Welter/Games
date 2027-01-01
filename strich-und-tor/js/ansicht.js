@@ -38,7 +38,7 @@
     }
     setBall(id) { if (this.ballId === id) return; this.ballId = id; if (this.ball) { this.scene.remove(this.ball); this.ball.geometry.dispose(); this.ball.material.map.dispose(); this.ball.material.dispose(); } this.ball = SUT.ballMesh(id); this.scene.add(this.ball); }
     clearModels() { this.models.forEach((m) => m && m.dispose()); this.models = []; }
-    setStadium(home, away, level = this.level || 0, big = 0, title = '') { this.level = level; const wet = this.wx === 'abend' ? '' : this.wx, k = home + away + wet + level + big + title; if (this.stKey === k) return; this.stKey = k; if (this.stadium) this.stadium.dispose(); this.stadium = SUT.buildStadium(this.scene, home, away, this.small, this.wx, level, big, title); }
+    setStadium(home, away, level = this.level || 0, big = 0, title = '') { this.level = level; const wet = this.wx === 'abend' ? '' : this.wx, k = SUT.lang + home + away + wet + level + big + title; if (this.stKey === k) return; this.stKey = k; if (this.stadium) this.stadium.dispose(); this.stadium = SUT.buildStadium(this.scene, home, away, this.small, this.wx, level, big, title); }
     // Tageszeit und Wetter: Himmel, Licht, Dunst und was vom Himmel fällt
     setWeather(id) {
       if (this.wx === id) return; this.wx = id;
@@ -71,7 +71,7 @@
 
     // ---------- Umkleide: ein Spieler groß im freien Bereich des Menüs ----------
     showroom(o) {
-      this.mode = 'room'; this.match = null; this.roomO = o;
+      this.mode = 'room'; this.match = null; this.ducksAway(); this.roomO = o;
       this.clearModels();
       SUT.detail = 1;
       const m = new SUT.PlayerModel(o.player, o.team, o.keeper ? SUT.keeperKit(o.team) : null);
@@ -92,11 +92,15 @@
       m.root.position.set(0, 0, 14); m.root.rotation.y = this.spin;
       m.hold = !o.showBall && !o.cheer && !o.focus; m.pose(dt, 0, this.roomAct && this.roomAct.t < this.roomAct.dur ? this.roomAct : null, this.time);
       m.root.updateMatrixWorld(true);
-      if (o.cheer || o.focus) this.ball.position.set(0, -2, 14); else if (o.showBall) { this.ball.position.set(0.62, 0.24, 14.3); this.ball.rotation.set(0.3, this.time * 0.9, 0); } else { m.upper.localToWorld(this.ball.position.set(0.405, 0.05, 0.03)); this.ball.rotation.set(0.3, this.spin + 0.6, 0); }
+      if (o.focus === 'trail') {
+        // Der Ball kreist mit dem gewählten Schweif um den Spieler
+        const a = this.time * 4.2, x = Math.cos(a) * 1.05, z = 14 + Math.sin(a) * 1.05, y = 1.25 + Math.sin(a * 0.5) * 0.45; this.ball.position.set(x, y, z); this.ball.rotation.x += dt * 9; this.tailC = this.trailO.fx ? this.trailO.c : ['#ffffff'];
+        this.tail.push([x, y, z]); if (this.tail.length > 16) this.tail.shift(); if (dt > 0.001) this.crumbs(x, y, z, this.trailO.fx, this.trailO.c);
+      } else if (o.cheer || o.focus) this.ball.position.set(0, -2, 14); else if (o.showBall) { this.ball.position.set(0.62, 0.24, 14.3); this.ball.rotation.set(0.3, this.time * 0.9, 0); } else { m.upper.localToWorld(this.ball.position.set(0.405, 0.05, 0.03)); this.ball.rotation.set(0.3, this.spin + 0.6, 0); }
       this.mCarrier.visible = true; this.mCarrier.position.set(0, 0.03, 14); this.mCarrier.scale.setScalar(1.15);
       this.blob(0, 0, 14, 0); for (let i = 1; i < 16; i++) this.blob(i, 0, 0, 9); if (o.showBall) this.blob(15, 0.62, 14.3, 0, 0.6);
       // Kamera so verschieben, dass die Figur in der Mitte der freien Fläche steht
-      const s = o.stage(), [H, cy] = o.head ? [0.95, 1.88] : o.cheer ? [3.5, 1.4] : o.focus === 'boots' ? [1.05, 0.36] : o.focus === 'gloves' ? [1.95, 1.62] : [2.75, 1.1];
+      const s = o.stage(), [H, cy] = o.head ? [0.95, 1.88] : o.cheer ? [3.5, 1.4] : o.focus === 'boots' ? [1.05, 0.36] : o.focus === 'trail' ? [3, 1.25] : o.focus === 'gloves' ? [1.95, 1.62] : [2.75, 1.1];
       const fov = 32; this.cam.fov = fov;
       const d = (H / 2 / Math.tan((fov * Math.PI) / 360)) * (this.h / Math.max(60, s.height)), wNeed = (o.head || o.focus === 'boots' ? 0.95 : 1.75) / 2 / Math.tan((fov * Math.PI) / 360) * (this.h / Math.max(60, s.width));
       const D = Math.min(Math.max(d, wNeed), 15); // nie hinter das Tor zurück
@@ -124,12 +128,13 @@
       clearTimeout(this.deckT); this.mode = 'match'; this.match = match; this.teams = teams;
       this.cam.clearViewOffset(); this.setWeather(match.wx.id);
       this.clearModels(); this.setBall(ball); this.setStadium(teams[0].kit.c1, teams[1].kit.c1, this.level, ...(match.event || [0, ''])); this.show = 0; if (this.stadium.big) { this.stadium.cheer = 1.5; if (this.stadium.big > 1) { this.stadium.unroll(11); this.show = 4.2; } } this.sparks.clear(); this.fire = 0;
+      this.ducksAway(); this.duckAt = match.duel || match.drill || Math.random() > (match.duckRate ?? 0.45) ? 1e9 : match.duration * (0.12 + Math.random() * 0.68);
       const k0 = SUT.keeperKit(teams[0], teams[1]); teams[0].keeperC = k0.c1;
       const k1 = SUT.keeperKit(teams[1], teams[0]);
       this.kk = [k0, k1];
       SUT.detail = 0.62;
       this.models = match.players.map((p) => this.addModel(p));
-      this.draw = null; this.trail = []; this.tail = []; this.camInit = false; this.slow = 0; this.intro = match.duel ? 0.8 : 1.7; this.confetti = []; this.fkick = null;
+      this.draw = null; this.trail = []; this.tail = []; this.camInit = false; this.slow = 0; this.intro = match.duel || match.drill ? 0.8 : 1.7; this.confetti = []; this.fkick = null;
       this.tape = []; this.tapeT = 0; this.goalAt = null; this.replay = null; this.speeds = [];
     }
     addModel(p) { const m = new SUT.PlayerModel(p.data, this.teams[p.team], p.i === 0 ? this.kk[p.team] : null); this.scene.add(m.root); return m; }
@@ -137,11 +142,31 @@
 
     // Zeitfaktor: beim Zeichnen läuft das Spiel in Zeitlupe
     timeScale() {
+      if (this.match.drill) return this.draw && this.match.canDraw() ? 0.35 : 1;
       if (this.show > 0) return 0; // Choreo vor dem Finale: Der Anpfiff wartet
       if (this.draw && this.match.canDraw() && !this.match.pen) return this.draw.t < 3 + (this.match.club.zeit || 0) ? 0.13 : 0.5;
       return this.slow > 0 ? 0.32 : 1;
     }
     blob(i, x, z, y, k = 1) { const s = Math.max(0.001, k * (1 - y / 3)); this.bm.makeScale(s, 1, s).setPosition(x, 0.02, z); this.blobs.setMatrixAt(i, this.bm); this.blobs.instanceMatrix.needsUpdate = true; }
+
+    // ---------- Entenfamilie ----------
+    // Manchmal watschelt sie quer über den Platz. Sie läuft in echter Zeit, also auch, wenn das Spiel wartet
+    waddle(dt) {
+      const M = this.match, b = M.ball;
+      if (!this.ducks) { if (M.clock < this.duckAt || M.phase !== 'play' || this.draw || M.setPiece) return; this.duckAt = 1e9; const dir = b.x > 0 ? -1 : 1; this.ducks = { ...SUT.buildDucks(), dir, x: b.x - dir * 15, z: clamp(b.z - 4, -L + 5, L - 9), t: 0, hop: 0, tapped: false }; { const D = this.ducks; for (let o = 4; o < 24; o += 0.5) { D.x = b.x - dir * o; const q = this.project(D.x, 0.5, D.z); if (q.x < -25 || q.x > this.w + 25) break; } } this.scene.add(this.ducks.root); if (this.onDucks) this.onDucks(); }
+      const D = this.ducks; D.t += dt; D.hop = Math.max(0, D.hop - dt); D.x += D.dir * dt * (D.tapped ? 4.6 : 2.7);
+      D.all.forEach((d, i) => {
+        const x = D.x - D.dir * (i ? 0.95 + i * 0.72 : 0), q = D.t * (i ? 17 : 12) + i, hop = D.hop > 0 ? Math.abs(Math.sin(D.hop * 9 + i)) * 0.5 : 0;
+        d.g.position.set(x, hop, D.z + Math.sin(x * 0.55) * 0.5); d.g.rotation.y = (D.dir > 0 ? 0 : Math.PI) - Math.cos(x * 0.55) * 0.25 * D.dir; d.b.rotation.x = Math.sin(q) * 0.13; d.feet[0].rotation.z = Math.sin(q) * 0.7; d.feet[1].rotation.z = -Math.sin(q) * 0.7;
+      });
+      if (Math.abs(D.x) > W + 9 || D.t > 30 || M.pen) this.ducksAway();
+    }
+    ducksAway() { if (this.ducks) { this.ducks.dispose(); this.ducks = null; } }
+    tapDucks(p) {
+      const D = this.ducks; if (!D || D.tapped) return false;
+      for (const d of D.all) { const g = d.g.position, q = this.project(g.x, g.y + 0.4, g.z); if (Math.hypot(q.x - p.x, q.y - p.y) < 44) { D.tapped = true; D.hop = 1.05; if (this.onQuak) this.onQuak(); return true; } }
+      return false;
+    }
 
     // ---------- Torwiederholung ----------
     // Mitschnitt der letzten Sekunden: 30 Bilder je Sekunde Spielzeit, alte Bilder werden wiederverwendet
@@ -164,8 +189,9 @@
       this.replay = { t: t0, t1: end, i: 0, cam, sz }; this.draw = null; this.tail = [];
       return true;
     }
-    stopReplay() { this.replay = null; this.goalAt = null; this.tape = []; this.tail = []; this.camInit = false; }
+    stopReplay() { if (this.ducks) this.ducks.root.visible = true; this.replay = null; this.goalAt = null; this.tape = []; this.tail = []; this.camInit = false; }
     frameReplay(dt) {
+      if (this.ducks) this.ducks.root.visible = false;
       const R = this.replay, F = this.tape, near = this.goalAt - R.t, sp = near < 0.5 && near > -0.2 ? 0.3 : 0.6, gdt = dt * sp;
       R.t += gdt; if (R.t >= R.t1) { R.done = true; return; }
       while (R.i < F.length - 2 && F[R.i + 1].t < R.t) R.i++;
@@ -176,7 +202,7 @@
         m.pose(gdt, a.p[k + 4], A && { ...A.a, t: A.t + (R.t - a.t), flip: p.team ? 1 : -1 }, this.time); this.blob(i, x, z, y);
       });
       const B = this.ball, x = lerp(a.b[0], c.b[0], far), y = lerp(a.b[1], c.b[1], far), z = lerp(a.b[2], c.b[2], far); B.position.set(x, y + 0.04, z); B.rotation.x += gdt * 9; this.blob(14, x, z, Math.min(2.4, y), 0.5);
-      if (near < 1.2) { this.tail.push([x, y + 0.04, z]); if (this.tail.length > 26) this.tail.shift(); } this.tailC = '255,210,60';
+      if (near < 1.2) { this.tail.push([x, y + 0.04, z]); if (this.tail.length > 26) this.tail.shift(); } this.tailC = ['#ffd23c'];
       [this.mCarrier, this.mTarget, this.arrow, this.mHint, ...this.mTeam].forEach((q) => (q.visible = false));
       this.mRings.forEach((q) => (q.visible = R.cam[2] * R.sz < L)); // von hinten verdecken sie das Bild
       const tall = this.w / this.h < 0.85, gz = R.sz * L, k = clamp(1 - near / 1.6, 0, 1) * 0.55;
@@ -188,7 +214,8 @@
     frameMatch(dt, gdt) {
       if (this.replay) return this.frameReplay(dt);
       const M = this.match, b = M.ball, P = M.pen, wait = M.waiting(); // beim Warten stehen alle locker da
-      if (!P) this.record(gdt);
+      if (!P && !M.drill) this.record(gdt);
+      this.waddle(dt);
       this.scoreboard();
       this.slow = Math.max(0, this.slow - dt);
       if (this.draw) this.draw.t += dt;
@@ -196,7 +223,7 @@
         const m = this.models[i]; m.root.position.set(p.x, p.y, p.z); m.root.rotation.y = p.heading;
         if (p.act) p.act.flip = p.team || M.duel ? 1 : -1;
         this.speeds[i] = lerp(this.speeds[i] || 0, wait ? 0 : Math.hypot(p.vx, p.vz), wait ? Math.min(1, dt * 9) : 1); m.pose(wait ? dt : gdt, this.speeds[i], p.act, this.time);
-        m.root.visible = !P || p === P.shooter || p === P.keeper || Math.abs(p.z) < 3;
+        m.root.visible = !p.off && (!P || p === P.shooter || p === P.keeper || Math.abs(p.z) < 3);
         this.blob(i, p.x, p.z, m.root.visible ? p.y : 9);
       });
       const B = this.ball, dx = b.x - B.position.x, dz = b.z - B.position.z;
@@ -206,13 +233,18 @@
       // Lichtschweif hinter schnellen Bällen
       if (dist > 3) this.tail = []; else if (gdt > 0.0005 && !b.owner && dist / gdt > 10) this.tail.push([b.x, b.y + 0.04, b.z]); else this.tail.shift();
       if (this.tail.length > 16) this.tail.shift();
-      this.tailC = b.path && b.path.kind === 'shot' ? '255,122,48' : '255,255,255';
+      // Eigene Bälle ziehen den gekauften Schweif hinter sich her, der Feuerschuss brennt immer
+      const shot = b.path && b.path.kind === 'shot', fire = b.path && b.path.fire, mine = b.lastTeam === 0 && !M.duel, tr = this.trailO, own2 = mine && tr && tr.fx;
+      if (fire) { this.tailC = ['#fff3a0', '#ff9a14', '#ff3b12']; if (gdt > 0.0005) this.crumbs(b.x, b.y, b.z, 'funken', ['#ffe14a', '#ff8a14', '#ff3b12'], 3); }
+      else if (b.path) { this.tailC = own2 ? tr.c : shot ? ['#ff7a30'] : ['#ffffff']; if (own2 && gdt > 0.0005 && dist / gdt > 10) this.crumbs(b.x, b.y, b.z, tr.fx, tr.c); }
+      // Fünf Pässe in Folge: Der Ball glüht schon am Fuß
+      if (M.hot && b.owner && b.owner.team === 0 && dt > 0.001 && Math.random() < dt * 40) this.crumbs(b.x, b.y + 0.1, b.z, 'funken', ['#ffe14a', '#ff8a14', '#ff3b12']);
       if (dist > 0.001 && dist < 3) B.rotateOnWorldAxis(this.v.set(dz / dist, 0, -dx / dist), dist / 0.24);
       // Markierungen
       const own = b.owner && b.owner.team === 0 ? b.owner : null, can = M.canDraw();
       this.mCarrier.visible = !!own && !P; if (own) { this.mCarrier.position.set(own.x, 0.03, own.z); this.mCarrier.scale.setScalar((wait ? 1.12 : 1) + Math.sin(this.time * 6) * (wait ? 0.1 : 0.05)); this.mCarrier.rotation.y = this.time * 1.4; this.mCarrier.material.color.set(wait ? '#ffe27a' : '#ffffff'); }
       this.arrow.visible = !!own && !P && !this.draw; if (own) this.arrow.position.set(own.x, 2.85 + Math.sin(this.time * 6) * 0.1 + own.y, own.z);
-      const c = this.teams[0].kit.c1; this.mTeam.forEach((r, i) => { const p = M.players[i]; r.visible = !P && p !== own; r.position.set(p.x, 0.025, p.z); r.material.color.set(c); r.material.opacity = 0.75; r.scale.setScalar(1); });
+      const c = this.teams[0].kit.c1; this.mTeam.forEach((r, i) => { const p = M.players[i]; r.visible = !P && !M.drill && p !== own; r.position.set(p.x, 0.025, p.z); r.material.color.set(c); r.material.opacity = 0.75; r.scale.setScalar(1); });
       // Einfacher Modus: Wer frei steht, leuchtet
       if (wait && own) M.team(0).forEach((p, i) => { if (!i || p === own || M.lane(b, p, 1) < 1.5) return; const r = this.mTeam[i]; r.material.color.set('#ffe23c'); r.material.opacity = 1; r.scale.setScalar(1.45 + Math.sin(this.time * 5 + i) * 0.12); });
       const rec = this.draw && this.draw.receiver; this.mTarget.visible = !!rec; if (rec) this.mTarget.position.set(rec.x, 0.04, rec.z);
@@ -291,7 +323,8 @@
         if (this.corner) { const c = this.cornerCam(this.corner.x, this.corner.z, vf); [px, py, pz] = c.p; [lx, ly, lz] = c.l; k = 5; }
         // Freistoß: von der Vorbereitung bis der Ball angekommen ist
         const f = M.phase === 'restart' && M.pending && M.pending.kind === 'freekick' && M.pending.team === 0 && M.shootable(0, M.pending.x, M.pending.z) ? M.pending : M.free && M.free.team === 0 ? M.free : null;
-        if (f) this.fkick = { x: f.x, z: f.z, path: null };
+        if (M.drill) this.fkick = { x: M.drill.x, z: M.drill.z, path: null };
+        else if (f) this.fkick = { x: f.x, z: f.z, path: null };
         else if (this.fkick) { if (!this.fkick.path) this.fkick.path = b.path; if (!b.path || b.path !== this.fkick.path || M.phase !== 'play') this.fkick = null; }
         if (this.fkick) { const c = this.freeCam(this.fkick.x, this.fkick.z, vf); [px, py, pz] = c.p; [lx, ly, lz] = c.l; k = 5; }
         if (M.phase === 'goal' && M.goalBy && M.phaseT < 3) { const g = M.goalBy; px = g.x * 0.86; py = 2.7; pz = g.z + (tall ? 7.4 : 6.6); lx = g.x; ly = tall ? 1.35 : 2; lz = g.z; k = 4; }
@@ -315,7 +348,7 @@
     scoreboard(goal) {
       const M = this.match, P = M.pen, k = M.duel || (P && !P.single);
       if (goal) this.goalT = this.time + 3.4;
-      if (this.stadium) this.stadium.show({ teams: this.teams, big: this.goalT > this.time, text: this.goalT > this.time ? 'TOR!' : k ? P.kicks.map((q) => q.filter(Boolean).length).join(':') : M.score.join(':'), small: this.goalT > this.time ? '' : P ? 'Elfmeter' : `${M.half}. Halbzeit` });
+      if (this.stadium) this.stadium.show({ teams: this.teams, big: this.goalT > this.time, text: this.goalT > this.time ? SUT.L('TOR!') : M.drill ? String(M.drill.points) : k ? P.kicks.map((q) => q.filter(Boolean).length).join(':') : M.score.join(':'), small: this.goalT > this.time ? '' : M.drill ? SUT.L('Zielschießen') : P ? SUT.L('Elfmeter') : SUT.L`${M.half}. Halbzeit` });
     }
     // Was beim Schießen und Grätschen vom Boden aufspritzt: Halme, Wasser oder Schnee
     dirt(x, z, n, up = 2.2) {
@@ -399,11 +432,12 @@
       if (this.onStroke) this.onStroke();
       const d = this.draw, M = this.match; d.spec = null; d.receiver = null;
       if (!M.canDraw()) return;
-      const s = (d.spec = this.interpret(d));
+      let s = this.interpret(d); if (M.drill && s && s.kind !== 'shot') s = null; d.spec = s;
       if (s && s.kind !== 'shot' && !M.pen) d.receiver = M.findReceiver({ end: s }, M.ball.owner || (M.ball.path && M.ball.path.receiver) || M.players[0]);
     }
     release(d) {
       const M = this.match, P = M.pen;
+      if (d.pts.length < 4 && this.tapDucks(d.pts[0])) return;
       if (M.duel && P && P.state === 'hide') { const g = this.planeZ(d.pts[d.pts.length - 1], -L); if (g) M.duelDive(g.x, g.y); return; }
       if (P && P.turn === 1 && !M.duel) { const g = this.planeZ(d.pts[d.pts.length - 1], L); if (g && M.userDive(g.x, g.y)) this.trail.push({ pts: d.pts, a: 1, c: '#ffd23c' }); return; }
       if (!M.canDraw()) { if (M.userPress() && this.onPress) this.onPress(); return; }
@@ -425,7 +459,7 @@
     }
     drawInk(dt, can) {
       const g = this.g, d = this.draw, b = this.match.ball; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.clearRect(0, 0, this.w, this.h);
-      for (let i = 1; i < this.tail.length; i++) { const p = this.project(...this.tail[i - 1]), q = this.project(...this.tail[i]), k = i / this.tail.length, r = Math.abs(this.project(this.tail[i][0] + 0.2, this.tail[i][1], this.tail[i][2]).x - q.x); g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y); g.lineCap = 'round'; g.lineWidth = clamp(r * 2 * k, 1, 30); g.strokeStyle = `rgba(${this.tailC},${(k * 0.5).toFixed(2)})`; g.stroke(); }
+      this.drawTail();
       this.trail = this.trail.filter((t) => (t.a -= dt * 2.2) > 0); this.trail.forEach((t) => this.chalk(t.pts, t.c, t.a, 6));
       const guard = this.match.pen && this.match.pen.turn === 1 && !this.match.duel;
       if (d && (can || guard)) {
@@ -434,12 +468,31 @@
           const pts = guard ? d.pts : [b.path && !b.owner ? this.project(b.path.end.x, 0.2, b.path.end.z) : this.project(b.x, b.y, b.z), ...d.pts.slice(1)];
           this.chalk(pts, s && s.kind === 'shot' ? '#ff4a1c' : '#ffffff', 1, 7);
           if (s) {
-            const t = { shot: 'Schuss', pass: 'Pass', cross: 'Flanke' }[s.kind], e = pts[pts.length - 1]; g.font = '22px "Changa One", sans-serif'; g.textAlign = 'center';
+            const t = SUT.L({ shot: 'Schuss', pass: 'Pass', cross: 'Flanke' }[s.kind]), e = pts[pts.length - 1]; g.font = '22px "Changa One", sans-serif'; g.textAlign = 'center';
             const x = clamp(e.x, 50, this.w - 50), y = Math.max(96, e.y - 34); g.lineWidth = 6; g.strokeStyle = 'rgba(6,40,20,.85)'; g.lineJoin = 'round'; g.strokeText(t, x, y); g.fillStyle = '#fff'; g.fillText(t, x, y);
           }
         }
       }
       this.snips(dt);
+    }
+    // Lichtschweif: von außen nach innen übereinander gezeichnet, jede Farbe etwas schmaler
+    drawTail() {
+      const g = this.g, n = this.tail.length, C = this.tailC || ['#ffffff'], bow = C.length > 4; if (n < 2) return;
+      const P = this.tail.map((t) => { const q = this.project(...t); return { x: q.x, y: q.y, r: 0 }; }); P.forEach((q, i) => { q.r = Math.abs(this.project(this.tail[i][0] + 0.2, this.tail[i][1], this.tail[i][2]).x - q.x); });
+      g.lineCap = bow ? 'butt' : 'round';
+      for (let c = C.length - 1; c >= 0; c--) for (let i = 1; i < n; i++) {
+        const k = i / n, p = P[i - 1], q = P[i], w = clamp(q.r * 2 * k * (C.length > 1 ? 1.35 : 1), 1, 38); let ox = 0, oy = 0, lw = w * (bow ? 1.15 / C.length : 1 - (C.length - 1 - c === 0 ? 0 : (C.length - 1 - c) * 0.3));
+        if (bow) { const l = Math.hypot(q.x - p.x, q.y - p.y) || 1, o = ((c + 0.5) / C.length - 0.5) * w; ox = (-(q.y - p.y) / l) * o; oy = ((q.x - p.x) / l) * o; lw = Math.max(1, lw); }
+        g.globalAlpha = k * (C.length > 1 ? 0.72 : 0.5); g.strokeStyle = C[c]; g.lineWidth = lw; g.beginPath(); g.moveTo(p.x + ox, p.y + oy); g.lineTo(q.x + ox, q.y + oy); g.stroke();
+      }
+      g.globalAlpha = 1;
+    }
+    drawRoomTail() { this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld(); this.drawTail(); }
+    // Was vom Schweif herunterfällt
+    crumbs(x, y, z, fx, cols, n = 1) {
+      if (!fx || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const o = { funken: { glow: 1, g: -1.5, life: 0.5, size: 0.3 }, flocken: { glow: 0, g: 1.2, life: 0.9, size: 0.13 }, blasen: { glow: 0, g: -1.1, life: 1.3, size: 0.24 }, tropfen: { glow: 0, g: 9, life: 0.6, size: 0.16 }, sterne: { glow: 1, g: 2, life: 0.7, size: 0.2 }, gold: { glow: 1, g: 3, life: 0.8, size: 0.17 } }[fx];
+      for (let i = 0; i < n; i++) { const r = () => Math.random() - 0.5; this.sparks.add({ x: x + r() * 0.3, y: y + r() * 0.3, z: z + r() * 0.3, vx: r() * 1.4, vy: r() * 1.2 + 0.4, vz: r() * 1.4, drag: 0.6, ...o, life: o.life * (0.6 + Math.random() * 0.7), size: o.size * (0.6 + Math.random() * 0.8), c: cols[Math.floor(Math.random() * cols.length)] }); }
     }
     snips(dt) {
       const g = this.g;
@@ -458,7 +511,7 @@
       if (this.stadium) this.stadium.animate(this.time, dt);
       this.fall.tick(this.time, this.look); this.sky.tick(this.time);
       if (this.fire > 0 && dt > 0.001) this.fountains(dt); if (this.stadium && dt > 0.001) this.flashes(dt); this.sparks.tick(this.mode === 'match' && !this.replay ? gdt : dt, this.r.domElement.height);
-      if (this.mode === 'match') this.frameMatch(dt, gdt); else { this.g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); this.g.clearRect(0, 0, this.w, this.h); this.frameRoom(dt); this.snips(dt); }
+      if (this.mode === 'match') this.frameMatch(dt, gdt); else { this.g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); this.g.clearRect(0, 0, this.w, this.h); this.frameRoom(dt); if (this.roomO && this.roomO.focus === 'trail') this.drawRoomTail(); this.snips(dt); }
       this.cam.updateProjectionMatrix();
       this.r.render(this.scene, this.cam);
       // Auflösung senken, wenn das Gerät nicht mitkommt

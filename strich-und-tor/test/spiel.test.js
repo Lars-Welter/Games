@@ -1,6 +1,8 @@
 // Start: node --test strich-und-tor/test/
 const test = require('node:test');
 const assert = require('node:assert');
+require('../js/sprache.js');
+require('../js/englisch.js');
 require('../js/daten.js');
 require('../js/spiel.js');
 const SUT = globalThis.SUT;

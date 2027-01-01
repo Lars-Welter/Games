@@ -103,6 +103,19 @@
     };
   };
   // Funken, Grashalme, Tropfen: ein Vorrat an Teilchen mit eigener Farbe, Größe und Leuchtkraft
+  // Entenmama mit drei Küken. Blickt nach +x
+  SUT.buildDucks = function () {
+    const duck = (body, wing, k) => {
+      const y = 0.34, L = [[sph(0.27, 18, 12), body, { p: [0, y, 0], s: [1.25, 0.86, 0.95] }], [new T.ConeGeometry(0.13, 0.26, 10), body, { p: [-0.36, y + 0.13, 0], r: [0, 0, 0.95] }], [new T.CylinderGeometry(0.085, 0.13, 0.26, 12), body, { p: [0.22, y + 0.26, 0], r: [0, 0, -0.25] }], [sph(0.155, 16, 12), body, { p: [0.28, y + 0.45, 0] }], [sph(0.075, 12, 8), '#ff8a1a', { p: [0.45, y + 0.42, 0], s: [1.3, 0.42, 1] }]];
+      for (const d of [-1, 1]) L.push([sph(0.17, 14, 10), wing, { p: [-0.03, y + 0.04, d * 0.235], s: [1.25, 0.75, 0.3] }], [sph(0.03, 10, 8), '#15181b', { p: [0.36, y + 0.5, d * 0.105] }]);
+      const g = new T.Group(), b = mesh(L.map(([a, c, o]) => part(a, c, o))), feet = [-1, 1].map((d) => { const f = mesh([part(new T.CylinderGeometry(0.022, 0.022, 0.16, 6), '#ff8a1a', { p: [0, -0.07, 0] }), part(new T.BoxGeometry(0.17, 0.025, 0.13), '#ff8a1a', { p: [0.045, -0.145, 0] })]); f.position.set(0, 0.16, d * 0.1); g.add(f); return f; });
+      g.add(b); g.scale.setScalar(k); return { g, b, feet };
+    };
+    const root = new T.Group(), all = [duck('#fdfdf8', '#dfe6ea', 1.5), ...[0, 1, 2].map(() => duck('#ffd93b', '#f5bb16', 0.78))];
+    all.forEach((d) => root.add(d.g));
+    return { root, all, dispose() { root.traverse((o) => o.geometry && o.geometry.dispose()); if (root.parent) root.parent.remove(root); } };
+  };
+
   SUT.buildSparks = function (scene) {
     const N = 640, P = new Float32Array(N * 3), C = new Float32Array(N * 4), S = new Float32Array(N), list = Array.from({ length: N }, () => ({ life: 0 })), g = new T.BufferGeometry(); let at = 0;
     g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('tint', new T.BufferAttribute(C, 4)); g.setAttribute('size', new T.BufferAttribute(S, 1));
@@ -172,7 +185,7 @@
     g.add(mesh([...dugout(strong, -7), ...dugout(awayC, 7)]));
     // Leuchtbanden: laufen langsam weiter
     const leds = [], bt = (n) => { const t = new T.CanvasTexture(SUT.boardCanvas(n, [['#ff4a1c', '#ffffff'], ['#fbfdf7', '#0b3a22'], ['#0b3a22', '#ffffff'], ['#ffc21a', '#0b3a22']])); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; t.wrapS = T.RepeatWrapping; leds.push(t); return new T.MeshBasicMaterial({ map: t }); };
-    const m1 = bt(['STRICH UND TOR', 'ZIEH DEN STRICH', 'TOR!', 'FAIR PLAY']), m2 = bt(['STRICH UND TOR', 'FLANKE', 'TOR!', 'FAIR PLAY', 'ZIEH DEN STRICH', 'DOPPELPASS']);
+    const m1 = bt(['STRICH UND TOR', SUT.L('ZIEH DEN STRICH'), SUT.L('TOR!'), 'FAIR PLAY']), m2 = bt(['STRICH UND TOR', SUT.L('FLANKE'), SUT.L('TOR!'), 'FAIR PLAY', SUT.L('ZIEH DEN STRICH'), SUT.L('DOPPELPASS')]);
     const board = (w, x, z, ry, m) => { const b = new T.Mesh(new T.PlaneGeometry(w, 1.05), m); b.position.set(x, 0.62, z); b.rotation.y = ry; g.add(b); };
     board(24, -16.4, -L - 4.6, 0, m1); board(24, 16.4, -L - 4.6, 0, m1); board(9, 0, -L - 4.7, 0, bt(['STRICH UND TOR']));
     board((L + 4) * 2, -W - 4.6, 0, Math.PI / 2, m2); board((L + 4) * 2, W + 4.6, 0, -Math.PI / 2, m2);
@@ -211,7 +224,7 @@
       S.band = [bw, bo];
     }
     g.add(mesh([...steps, ...gates, ...rails], false));
-    const ribbon = bt(big > 1 ? [title, 'STRICH UND TOR', title] : ['TOR!', 'STRICH UND TOR', 'ZIEH DEN STRICH']), rib = ribbon.map;
+    const ribbon = bt(big > 1 ? [title, 'STRICH UND TOR', title] : [SUT.L('TOR!'), 'STRICH UND TOR', SUT.L('ZIEH DEN STRICH')]), rib = ribbon.map;
     for (const S of sides) { const [bw, bo] = S.band, geo = new T.PlaneGeometry(bw, 0.62), uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * bw / 26); const b = new T.Mesh(geo, ribbon); b.position.set(...S.at(0, yr(split) + 0.12, bo - 0.13)); b.rotation.y = S.ry; g.add(b); }
     // Sitzschalen
     const chair = merge([part(new T.BoxGeometry(0.72, 0.46, 0.07), '#ffffff', { p: [0, 0.36, -0.36], r: [-0.12, 0, 0] }), part(new T.BoxGeometry(0.72, 0.07, 0.4), '#d8d8d8', { p: [0, 0.16, -0.17] })]);
@@ -219,7 +232,7 @@
     seats.forEach((s, i) => { cm.makeRotationY(s[3]); cm.setPosition(s[0], s[1], s[2]); chairs.setMatrixAt(i, cm); const v = s[3] ? s[2] : s[0], row = Math.round((s[1] - 0.9) / 0.85); chairs.setColorAt(i, cc0.set((((v + row * 1.35) % 23) + 23) % 23 < 5 ? pat : strong)); });
     chairs.frustumCulled = false; g.add(chairs);
     // Banner der Fans am Zaun
-    const pale = SUT.lum(strong) > 0.6 ? '#15181b' : '#ffffff', bm = [['IMMER WEITER', strong, pale], ['LAUT FÜR EUCH', pale === '#ffffff' ? '#fbfdf7' : '#15181b', pale === '#ffffff' ? dark(strong, 0.15) : strong], ['EIN TEAM', dark(strong, 0.5), '#ffffff'], ['WIR SIND DA', '#ffc21a', '#0b3a22']].map((a) => { const t = new T.CanvasTexture(SUT.bannerCanvas(...a)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return new T.MeshLambertMaterial({ map: t }); });
+    const pale = SUT.lum(strong) > 0.6 ? '#15181b' : '#ffffff', bm = [[SUT.L('IMMER WEITER'), strong, pale], [SUT.L('LAUT FÜR EUCH'), pale === '#ffffff' ? '#fbfdf7' : '#15181b', pale === '#ffffff' ? dark(strong, 0.15) : strong], [SUT.L('EIN TEAM'), dark(strong, 0.5), '#ffffff'], [SUT.L('WIR SIND DA'), '#ffc21a', '#0b3a22']].map((a) => { const t = new T.CanvasTexture(SUT.bannerCanvas(...a)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return new T.MeshLambertMaterial({ map: t }); });
     const cloth = (k, w, x, z, ry) => { const b = new T.Mesh(new T.PlaneGeometry(w, 1.25), bm[k]); b.position.set(x, 1.5, z); b.rotation.y = ry; g.add(b); };
     [[0, 8, -17], [3, 6, -8.5], [1, 8, 0.5], [2, 6, 9.5], [0, 8, 18.5]].forEach(([k, w, x]) => cloth(k, w, x, -L - 6.42, 0));
     [[1, 8, -20], [0, 8, -8], [2, 6, 3], [3, 6, 13], [1, 8, 24]].forEach(([k, w, z]) => { cloth(k, w, -W - 6.42, z, Math.PI / 2); cloth((k + 1) % 4, w, W + 6.42, z, -Math.PI / 2); });

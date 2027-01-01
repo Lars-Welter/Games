@@ -27,7 +27,7 @@
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-text-size-adjust: 100%; }
 header, main, footer { max-width: 1080px; margin: auto; padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); }
-header { padding-top: max(28px, env(safe-area-inset-top)); padding-bottom: 28px; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding-top: max(28px, env(safe-area-inset-top)); padding-bottom: 28px; }
 h1, h2, h3, p, ul { margin: 0; padding: 0; }
 h1 { font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
 header p { color: var(--soft); margin-top: 4px; }
@@ -43,36 +43,52 @@ li p { margin-top: 8px; max-width: 34em; }
 .far { display: inline-block; margin-left: 14px; color: var(--soft); }
 a:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 a:focus-visible { outline: 3px solid #0b62d6; outline-offset: 4px; border-radius: 4px; }
+#lang { flex: none; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 4px; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+#lang:hover { background: var(--ink); color: var(--bg); }
+#lang:focus-visible { outline: 3px solid #0b62d6; outline-offset: 4px; }
 footer { color: var(--soft); padding-bottom: 40px; }
 @media (max-width: 600px) { header { padding-top: max(18px, env(safe-area-inset-top)); padding-bottom: 20px; } h1 { font-size: 28px; } li a { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 18px 0 22px; } h3 { font-size: 23px; } .go { margin-top: 14px; } }
 </style>
 </head>
 <body>
-<header><h1>lerex.org</h1><p id="claim">Spiele und Programme für den Browser</p></header>
+<header><div><h1>lerex.org</h1><p id="claim">Spiele und Programme für den Browser</p></div><button id="lang" lang="en">English</button></header>
 <main id="list"><p><a href="spiele/blue-world/">Blue World</a></p></main>
 <footer id="foot">Weitere Spiele und Programme folgen.</footer>
-<script src="projekte.js?v=4"></script>
+<script src="projekte.js?v=5"></script>
 <script>
 {
-	const en = !/^de/i.test(navigator.language || "de"), t = (de, e) => (en ? e : de);
-	const read = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
+	const read = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* no storage: only until the next visit */ } };
+	// The chosen language also counts for the games: Blue World keeps it under its own name
+	const wish = read("lerex:lang") || read("blue-world-lang");
+	let en = wish ? wish === "en" : !/^de/i.test(navigator.language || "de");
+	const t = (de, e) => (en ? e : de);
+	// The games note their progress in German, for example "12 Siege, 2 Pokale"
+	const WORDS = { Sieg: "win", Siege: "wins", Pokal: "cup", Pokale: "cups", Sticker: "stickers", Kunde: "customer", Kunden: "customers" };
 	const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
-	const list = document.getElementById("list"); list.textContent = "";
-	for (const [kind, head] of [["Spiel", t("Spiele", "Games")], ["Programm", t("Programme", "Programs")]]) {
-		const mine = PROJEKTE.filter((q) => q.art === kind);
-		if (!mine.length) continue;
-		const part = el("section"), ul = el("ul");
-		for (const q of mine) {
-			const li = el("li"), a = el("a"), img = el("img"), info = el("div");
-			const far = read("lerex:" + q.ordner.split("/")[1]).replace(/^"|"$/g, "").slice(0, 40);
-			a.href = q.ordner; img.src = "bilder/" + q.bild; img.alt = ""; img.width = 1200; img.height = 620;
-			info.append(el("h3", "", q.name), el("p", "", t(q.text, q.en || q.text)), el("span", "go", kind === "Programm" ? t("Öffnen", "Open") : far || (q.stand && read(q.stand)) ? t("Weiterspielen", "Continue") : t("Spielen", "Play")));
-			if (far) info.append(el("span", "far", far));
-			a.append(img, info); li.append(a); ul.append(li);
+	const list = document.getElementById("list"), lang = document.getElementById("lang");
+	function draw() {
+		list.textContent = "";
+		for (const [kind, head] of [["Spiel", t("Spiele", "Games")], ["Programm", t("Programme", "Programs")]]) {
+			const mine = PROJEKTE.filter((q) => q.art === kind);
+			if (!mine.length) continue;
+			const part = el("section"), ul = el("ul");
+			for (const q of mine) {
+				const li = el("li"), a = el("a"), img = el("img"), info = el("div");
+				const far = read("lerex:" + q.ordner.split("/")[1]).replace(/^"|"$/g, "").slice(0, 40).replace(/\p{L}+/gu, (w) => (en && WORDS[w]) || w);
+				a.href = q.ordner; img.src = "bilder/" + q.bild; img.alt = ""; img.width = 1200; img.height = 620;
+				info.append(el("h3", "", q.name), el("p", "", t(q.text, q.en || q.text)), el("span", "go", kind === "Programm" ? t("Öffnen", "Open") : far || (q.stand && read(q.stand)) ? t("Weiterspielen", "Continue") : t("Spielen", "Play")));
+				if (far) info.append(el("span", "far", far));
+				a.append(img, info); li.append(a); ul.append(li);
+			}
+			part.append(el("h2", "", head), ul); list.append(part);
 		}
-		part.append(el("h2", "", head), ul); list.append(part);
+		document.documentElement.lang = t("de", "en");
+		document.getElementById("claim").textContent = t("Spiele und Programme für den Browser", "Games and programs for the browser");
+		document.getElementById("foot").textContent = t("Weitere Spiele und Programme folgen.", "More games and programs will follow.");
+		lang.textContent = t("English", "Deutsch"); lang.lang = t("en", "de");
 	}
-	if (en) { document.documentElement.lang = "en"; document.getElementById("claim").textContent = "Games and programs for the browser"; document.getElementById("foot").textContent = "More games and programs will follow."; }
+	lang.onclick = () => { en = !en; for (const k of ["lerex:lang", "blue-world-lang"]) write(k, t("de", "en")); draw(); };
+	draw();
 }
 </script>
 </body>
