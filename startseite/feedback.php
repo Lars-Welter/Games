@@ -88,8 +88,9 @@ ob_end_clean();
 $an = is_array($e) ? trim((string) ($e['an'] ?? '')) : ''; $von = is_array($e) ? trim((string) ($e['von'] ?? '')) : '';
 if (filter_var($an, FILTER_VALIDATE_EMAIL) && function_exists('mail')) {
 	if (!filter_var($von, FILTER_VALIDATE_EMAIL)) $von = $an;
-	$betreff = '=?UTF-8?B?' . base64_encode("lerex.org: $art zu $spiel") . '?=';
+	$worum = $spiel === 'Neues Spiel' ? "$art für ein neues Spiel" : "$art zu $spiel";
+	$betreff = '=?UTF-8?B?' . base64_encode("lerex.org: $worum") . '?=';
 	$kopf = "From: $von\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64";
-	@mail($an, $betreff, chunk_split(base64_encode("$text\n\n$art zu $spiel, Seite auf $sprache, " . date('d.m.Y, H:i') . ' Uhr')), $kopf);
+	@mail($an, $betreff, chunk_split(base64_encode("$text\n\n$worum, Seite auf $sprache, " . date('d.m.Y, H:i') . ' Uhr')), $kopf);
 }
 antwort(200, 'danke');

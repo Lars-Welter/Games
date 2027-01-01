@@ -242,16 +242,24 @@ footer img { width: 84px; height: auto; margin-top: -62px; }
 	// Ideen und Fehler: geht an feedback.php auf demselben Webspace
 	const $ = (id) => document.getElementById(id), post = $("post"), form = post.querySelector("form"), text = $("text"), melde = $("melde"), ab = $("ab");
 	let seit = 0, laeuft = false;
+	const wahl = (n) => (form.querySelector(`[name=${n}]:checked`) || {}).value;
+	const halt = (id, name, werte, vor) => {
+		const alt = wahl(name), war = werte.some((w) => w[0] === alt) ? alt : vor || werte[0][0]; $(id).textContent = "";
+		for (const [wert, wort] of werte) { const l = el("label"), i = el("input"); i.type = "radio"; i.name = name; i.value = wert; i.checked = wert === war; l.append(i, el("span", "", wort)); $(id).append(l); }
+	};
+	/* „Neues Spiel“ gibt es nur bei Ideen, dann fragt auch das Textfeld danach */
+	function themen() {
+		halt("spiele", "spiel", [...(wahl("art") === "idee" ? [["Neues Spiel", t("Neues Spiel", "New game")]] : []), ...PROJEKTE.map((q) => [q.name, name(q)]), ["Startseite", t("Startseite", "Start page")]], (PROJEKTE.find((q) => q.ordner === read("lerex:zuletzt")) || PROJEKTE[0]).name);
+		frage();
+	}
+	const frage = () => { $("l3").textContent = wahl("spiel") === "Neues Spiel" ? t("Was soll man in dem Spiel machen?", "What do you do in the game?") : t("Deine Nachricht", "Your message"); };
+	$("arten").onchange = themen; $("spiele").onchange = frage;
 	function texte() {
-		const halt = (id, name, werte, vor) => {
-			const war = (form.querySelector(`[name=${name}]:checked`) || {}).value || vor || werte[0][0]; $(id).textContent = "";
-			for (const [wert, wort] of werte) { const l = el("label"), i = el("input"); i.type = "radio"; i.name = name; i.value = wert; i.checked = wert === war; l.append(i, el("span", "", wort)); $(id).append(l); }
-		};
 		$("idee").textContent = t("Idee oder Fehler?", "Idea or bug?"); $("posth").textContent = t("Schreib uns!", "Write to us!"); $("zu").setAttribute("aria-label", t("Schließen", "Close"));
-		$("l1").textContent = t("Was ist es?", "What is it?"); $("l2").textContent = t("Worum geht es?", "What is it about?"); $("l3").textContent = t("Deine Nachricht", "Your message");
+		$("l1").textContent = t("Was ist es?", "What is it?"); $("l2").textContent = t("Worum geht es?", "What is it about?");
 		$("tipp").textContent = t("Bitte schreib keinen Namen, keine Adresse und keine Telefonnummer hinein.", "Please leave out names, addresses and phone numbers.");
 		halt("arten", "art", [["idee", t("Idee", "Idea")], ["fehler", t("Fehler", "Bug")], ["lob", t("Lob", "Praise")]]);
-		halt("spiele", "spiel", [...PROJEKTE.map((q) => [q.name, name(q)]), ["Startseite", t("Startseite", "Start page")]], (PROJEKTE.find((q) => q.ordner === read("lerex:zuletzt")) || {}).name);
+		themen();
 		ab.textContent = post.classList.contains("fertig") ? t("Fertig", "Done") : t("Abschicken", "Send");
 	}
 	const sagen = (s, nein) => { melde.textContent = s; melde.classList.toggle("nein", !!nein); if (s) melde.scrollIntoView({ block: "nearest" }); };
@@ -266,8 +274,8 @@ footer img { width: 84px; height: auto; margin-top: -62px; }
 		laeuft = ab.disabled = true; sagen(t("Wird geschickt …", "Sending …"));
 		let was = "";
 		try {
-			const wert = (n) => form.querySelector(`[name=${n}]:checked`).value, stopp = new AbortController(), uhr = setTimeout(() => stopp.abort(), 15000);
-			const r = await fetch("feedback.php", { method: "POST", signal: stopp.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ art: wert("art"), spiel: wert("spiel"), text: text.value, sprache: t("de", "en"), falle: $("falle").value, dauer: (Date.now() - seit) / 1000 }) });
+			const stopp = new AbortController(), uhr = setTimeout(() => stopp.abort(), 15000);
+			const r = await fetch("feedback.php", { method: "POST", signal: stopp.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ art: wahl("art"), spiel: wahl("spiel"), text: text.value, sprache: t("de", "en"), falle: $("falle").value, dauer: (Date.now() - seit) / 1000 }) });
 			const a = await r.json(); clearTimeout(uhr); was = a.ok === true ? "ok" : a.was;
 		} catch { /* kein Netz oder kein PHP */ }
 		laeuft = ab.disabled = false;
