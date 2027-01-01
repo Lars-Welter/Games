@@ -30,7 +30,7 @@ Football, seven a side. The players run by themselves, you draw passes, crosses 
 <td width="50%"><a href="tierhof/README.en.md"><img src="startseite/bilder/tierhof.jpg" alt="Cat, dog, parrot, rabbit, horse and hen with their babies in front of the barn"></a></td>
 <td width="50%" valign="top"><h3><a href="tierhof/README.en.md">My Pet Farm</a> (Mein Tierhof)</h3>
 Feed, wash and comfort six animals and play with them. Take good care of them and they will have babies.
-<ul><li>more than 20 mini games</li><li>vet practice with eight treatments</li><li>44 stickers, photo album and costumes</li><li>for children from about seven</li><li>English and German</li></ul>
+<ul><li>more than 20 mini games</li><li>vet practice with eight treatments</li><li>45 stickers, photo album and costumes</li><li>for children from about seven</li><li>English and German</li></ul>
 <b><a href="https://lerex.org/spiele/tierhof/">Play now</a></b> · <a href="tierhof/README.en.md">Pictures and details</a></td>
 </tr>
 <tr>

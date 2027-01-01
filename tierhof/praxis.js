@@ -26,7 +26,11 @@ function newGuest(){
   const k=pick(KINDS),used=PX.wait.map(g=>g.p.name),name=pick(GN.filter(n=>!used.includes(n))),p=freshPet(name);p.fur=Math.floor(rnd(0,FUR[k].length));if(Math.random()<.35)p.neck=pick(['tuch','glocke','herz']);
   const last=PX.wait.map(g=>g.c),ok=Object.keys(CASES).filter(c=>!CASES[c].not?.includes(k)&&!last.includes(c)&&c!==PX.last);return{k,p,c:pick(ok),own:false}}
 function enterPraxis(){DOK.satz=0;DOK.wink=2.4;DOK.sagt=2.2;DOK.froh=0;while(PX.wait.length<3)PX.wait.push(newGuest())}
-const praxisDock=()=>[actBtn('ask','Neue Patienten',()=>{PX.wait=[];enterPraxis();snd.star()},{id:'neu'}),...KINDS.filter(open_).map(k=>actBtn(()=>at(0,k==='horse'?52:46,()=>pet(k,POSEOF(k),S.pets[k],{t:0,eye:'open',look:[0,0]},k==='horse'?-6:0,0,{horse:.21,hen:.29}[k]||.24)),S.pets[k].name,()=>{const own=Object.keys(CASES).filter(c=>!CASES[c].not?.includes(k)&&!['bruch','floehe'].includes(c));visitVet({k,p:S.pets[k],own:true,c:Math.random()<.45?'vorsorge':pick(own)})},{id:'own-'+k}))];
+const tierKnopf=(k,fn,id)=>actBtn(()=>at(0,k==='horse'?52:46,()=>pet(k,POSEOF(k),S.pets[k],{t:0,eye:'open',look:[0,0]},k==='horse'?-6:0,0,{horse:.21,hen:.29}[k]||.24)),S.pets[k].name,fn,{id:id+k});
+/* menu==='blick': Der Röntgenschirm ist gewählt, jetzt fehlt noch das Tier. Auch die Patienten im Wartezimmer gehen */
+const praxisDock=()=>menu==='blick'?[...KINDS.filter(open_).map(k=>tierKnopf(k,()=>visitVet({k,p:S.pets[k],own:true,c:'vorsorge'},'blick'),'blick-')),actBtn('back','Zurück',()=>{menu=null;dock()},{id:'back'})]
+  :[actBtn('ask','Neue Patienten',()=>{PX.wait=[];enterPraxis();snd.star()},{id:'neu'}),actBtn('xray','Durch\u00adleuchten',()=>{menu='blick';DOK.sagt=2;dock()},{id:'blick'}),
+    ...KINDS.filter(open_).map(k=>tierKnopf(k,()=>{const own=Object.keys(CASES).filter(c=>!CASES[c].not?.includes(k)&&!['bruch','floehe'].includes(c));visitVet({k,p:S.pets[k],own:true,c:Math.random()<.45?'vorsorge':pick(own)})},'own-'))];
 /* Doktor Paula: winkt, erklärt, freut sich mit */
 const DOK={wink:0,froh:0,satz:0,sagt:0,x:0,y:0,s:1};
 const SAETZE=['Wem soll ich helfen?|Tippe auf ein Tier!','Hallo! Ich bin|Doktor Paula.','Sprich leise. Das|beruhigt die Tiere.','Tiere brauchen immer|frisches Wasser.','Du bist eine|tolle Hilfe!','Ein Fisch mit Husten?|Blub, blub!','Eine Giraffe mit|Halsweh? Das dauert!','Mein Stethoskop hört|auch Bauchgrummeln.'];
@@ -84,7 +88,7 @@ function drawPraxis(){
   /* Wartebank */
   at(V.w*(n?.5:.6),by,()=>moebel(()=>{const w=n?V.w*.96:V.w*.66;E(0,30,w/2,16,'#4b2a3d22');umriss(()=>{for(const x of[-w/2+26,w/2-40])R(x,-18,15,50,5,'#c98648');R(-w/2,-20,w,12,6,'#d99a63');R(-w/2+4,-38,w-8,22,11,'#7fc9f2')});R(-w/2+12,-35,w-24,6,3,'#c2e8fb');for(let i=1;i<(n?6:12);i++)E(-w/2+i*w/(n?6:12),-24,3,3,'#4f9fd0')}));
   /* Sprechblase */
-  const eng=n&&!voll,L=tr(SAETZE[DOK.satz]).split('|');at(eng?V.w/2:n?V.w*.69:V.w*.2,eng?topH+44:n?DESK()-168:G-372,()=>{const b=n&&!eng?112:126;moebel(()=>umriss(()=>{R(-b,-38,b*2,66,24,'#fff');if(!eng)D(n?'M-94,4 L-132,34 L-70,24Z':'M-26,24 L-14,54 L16,24Z','#fff')}));if(!eng)D(n?'M-92,8 L-100,12 L-72,20Z':'M-24,22 L-18,30 L12,22Z','#fff');c.fillStyle=INK;c.textBaseline='alphabetic';c.font='700 19px "Baloo 2",system-ui,sans-serif';c.textAlign='center';c.fillText(L[0],0,-10);c.fillText(L[1],0,14)},n&&!eng?.96:lesbar());
+  const eng=n&&!voll,L=tr(menu==='blick'?'Wen wollen wir|durchleuchten?':SAETZE[DOK.satz]).split('|');at(eng?V.w/2:n?V.w*.69:V.w*.2,eng?topH+44:n?DESK()-168:G-372,()=>{const b=n&&!eng?112:126;moebel(()=>umriss(()=>{R(-b,-38,b*2,66,24,'#fff');if(!eng)D(n?'M-94,4 L-132,34 L-70,24Z':'M-26,24 L-14,54 L16,24Z','#fff')}));if(!eng)D(n?'M-92,8 L-100,12 L-72,20Z':'M-24,22 L-18,30 L12,22Z','#fff');c.fillStyle=INK;c.textBaseline='alphabetic';c.font='700 19px "Baloo 2",system-ui,sans-serif';c.textAlign='center';c.fillText(L[0],0,-10);c.fillText(L[1],0,14)},n&&!eng?.96:lesbar());
   PX.wait.forEach((g,i)=>{const s=WS(g.k),x=WX(i),q=T*1+i*2,sneeze=g.c==='erkaeltung'&&sin(T*1.7+i)>.93,px=x-(g.k==='horse'?18*s:0),b=n?.66:.86,hx=KOPF[POSEOF(g.k)]?.[g.k]?.[0]||0;
     pet(g.k,POSEOF(g.k),g.p,{t:T+i,eye:'open',blink:mod(q,3.7)<.13||sneeze,look:[0,0],sad:g.c!=='vorsorge',nostand:false,tilt:g.c==='ohr'?sin(T*14)*.05*(sin(T)>0):sneeze?.12:0},px,by-32,s);
     /* Blase über dem Kopf, das Gesicht bleibt frei */
@@ -92,8 +96,8 @@ function drawPraxis(){
 }
 /* Tippen auf Doktor Paula: sie winkt und sagt etwas */
 function dokTipp(){const n=V.w<=760;if(n&&(mode||G-520<=topH))return false;if(abs(ptr.x-DOK.x)<62*DOK.s&&ptr.y<DOK.y-(n?84:0)&&ptr.y>DOK.y-280*DOK.s){DOK.wink=1.6;DOK.sagt=1.6;if(!mode)DOK.satz=1+DOK.satz%(SAETZE.length-1);snd.pop();hearts(DOK.x+30,DOK.y-250*DOK.s,2);return true}return false}
-cv.addEventListener('pointerdown',()=>{if(scene!=='praxis'||busy||dokTipp()||mode)return;PX.wait.forEach((g,i)=>{if(abs(ptr.x-WX(i))<V.w*(V.w>760?.09:.15)&&ptr.y<G+20&&ptr.y>G-330){snd.pop();visitVet(g)}})});
-function visitVet(g){swap(()=>{kind=g.k;guest=g.own?null:g.p;place(kind);start('vet',g);layout()})}
+cv.addEventListener('pointerdown',()=>{if(scene!=='praxis'||busy||dokTipp()||mode)return;PX.wait.forEach((g,i)=>{if(abs(ptr.x-WX(i))<V.w*(V.w>760?.09:.15)&&ptr.y<G+20&&ptr.y>G-330){snd.pop();visitVet(g,menu==='blick'?'blick':'vet')}})});
+function visitVet(g,was='vet'){swap(()=>{kind=g.k;guest=g.own?null:g.p;place(kind);start(was,g);layout()})}
 
 /* gemeinsame Bausteine */
 const pt=n=>toW(...VP[kind][n]);
@@ -157,6 +161,15 @@ function bones(k,broke){figur('#132250',()=>{
     schaedel(hx,hy+4,hs*76);crack(23,-52*y)}
 })}
 
+/* Der Röntgenschirm an der Stelle p: dahinter sieht man durch das Tier. ring = wie weit die Stelle schon untersucht ist */
+function schirm(p,innen,ring,name){
+  const w=92,h=w*.84,rand=()=>{c.beginPath();c.roundRect(p[0]-w,p[1]-h,w*2,h*2,16)};
+  c.save();rand();c.clip();box(p[0]-w,p[1]-w,w*2,w*2,'#1d2f5c');alpha(.2,()=>drawPet({}));at(A.x,A.y,innen,A.s);box(p[0]-w,p[1]-h+mod(T*90,h*2),w*2,3,'#7fd0ff66');c.restore();
+  rand();c.strokeStyle='#e4eef5';c.lineWidth=13;c.stroke();c.strokeStyle='#8fa3b8';c.lineWidth=3;c.stroke();
+  if(name)schild(clamp(p[0],90,V.w-90),p[1]+h+32,name);
+  if(ring>0){c.beginPath();c.arc(p[0],p[1],30,-1.57,-1.57+TAU*ring);c.strokeStyle='#ffc933';c.lineWidth=8;c.stroke()}
+}
+
 /* ---------- Die einzelnen Schritte ---------- */
 const STEP={
   waage:{ic:'scale',
@@ -190,7 +203,8 @@ const STEP={
   roentgen:{ic:'xray',
     enter(m){m.h=0},
     update(m,dt){const[x,y]=pt('leg');if(ptr.down&&near(x,y,60*A.s)){m.h+=dt*.9;if(m.h>=1){snd.star();$('flash').classList.add('on');setTimeout(()=>$('flash').classList.remove('on'),120);m.next()}}else m.h=max(0,m.h-dt*.5);if(ptr.down&&(m.k=(m.k||0)+dt)>.6){m.k=0;tone(140,.3,{type:'sawtooth',v:.03,q:300})}hint('Schiebe den Röntgenschirm über das Tier. Wo ist der Knochen kaputt?',m.h)},
-    draw(m){const p=ptr.down?[ptr.x,ptr.y]:[A.x+sin(T)*70*A.s,A.y-190*A.s+sin(T*1.4)*60*A.s],w=92;c.save();c.beginPath();c.roundRect(p[0]-w,p[1]-w*.84,w*2,w*1.68,16);c.clip();box(p[0]-w,p[1]-w,w*2,w*2,'#1d2f5c');alpha(.2,()=>drawPet({}));at(A.x,A.y,()=>bones(kind,true),A.s);m.seh=null;for(const o in ORGANE[kind]){const[x,y]=toW(...ORGANE[kind][o]);if(Math.hypot(x-p[0],y-p[1])<44*A.s)m.seh=m.seh||o}const g=mod(T*90,w*1.68);box(p[0]-w,p[1]-w*.84+g,w*2,3,'#7fd0ff66');c.restore();c.beginPath();c.roundRect(p[0]-w,p[1]-w*.84,w*2,w*1.68,16);c.strokeStyle='#e4eef5';c.lineWidth=13;c.stroke();c.strokeStyle='#8fa3b8';c.lineWidth=3;c.stroke();if(m.seh)schild(p[0],p[1]+w*.84+32,ORGANNAME[m.seh]);if(m.h>0){c.beginPath();c.arc(p[0],p[1],30,-1.57,-1.57+TAU*m.h);c.strokeStyle='#ffc933';c.lineWidth=8;c.stroke()}}},
+    draw(m){const p=ptr.down?[ptr.x,ptr.y]:[A.x+sin(T)*70*A.s,A.y-190*A.s+sin(T*1.4)*60*A.s];m.seh=null;for(const o in ORGANE[kind]){const[x,y]=toW(...ORGANE[kind][o]);if(Math.hypot(x-p[0],y-p[1])<44*A.s)m.seh=m.seh||o}
+      schirm(p,()=>bones(kind,true),m.h,m.seh&&ORGANNAME[m.seh])}},
   mund:{ic:'lupe',
     enter(m){m.h=0},update(m,dt){const[x,y]=toW(...MOUTH[kind]);if(ptr.down&&near(x,y,70*A.s)){m.h+=dt*.8;face.look=[0,0]}hint('Sag mal Aaah! Halte die Lampe an das Maul.',m.h);if(m.h>=1){snd.star();m.next()}},
     draw(m){const[x,y]=toW(...MOUTH[kind]),p=ptr.down?[ptr.x,ptr.y]:[x+90,y+60+sin(T*4)*12],on=ptr.down&&near(x,y,70*A.s);m.open=on?1:0;if(on)glow(x,y,90,'#fff3a0');at(p[0]+34,p[1]+34,()=>{at(0,0,()=>{R(-10,-8,20,64,8,'#4b8fd0');D('M-15,-30 L15,-30 L10,-6 L-10,-6Z','#8fa3b8');E(0,-30,15,5,'#fff3a0')},1,1,-.75)})}},
@@ -266,6 +280,12 @@ const STEP={
 };
 function vtool(ic,m,where){const[x,y]=pt(where);if(ptr.down)at(ptr.x+20,ptr.y-18,I[ic],1.05,undefined,sin(T*18)*.1);else at(x+30+sin(T*5)*26,y-20+cos(T*5)*8,I[ic],1.05)}
 
+/* Der Behandlungsraum mit Doktor Paula, dem Menschen zum Tier und dem Tisch */
+function raum(g,th,froh,sorge){
+  backdrop('praxis',SC*DPR);const n=V.w<=760,blick={look:[.8,froh?0:.35],neig:.03};if(!n){station();doktor(V.w*.165,G+24,1.42,blick);const wer=besitzer(g);person(wer,V.w*.745,G+24,1.2*(LEUTE[wer].gr||1),{winter:false,pose:froh?'jubel':sorge?'sorge':'ruh',sorge,look:[-.9,.1]})}else if(G-520>topH)tresen(blick);else if(kind!=='horse'&&kind!=='hen')doktor(V.w*.2,G-36,1.1,blick);
+  if(th)at(V.w/2,G,()=>moebel(()=>{E(0,26,170,16,'#4b2a3d22');umriss(()=>{R(-17,-50,34,66,6,'#a9c0cf');R(-74,8,148,18,9,'#ff9dbb');R(-172,-66,344,30,13,'#ffffff');R(-162,-80,324,20,10,'#7fc9f2')});R(-166,-48,332,8,4,'#cfdfe9');R(-150,-77,300,5,2.5,'#c2e8fb');at(0,-51,()=>D(HEART,'#ff7fa8'),.2);for(const q of[-120,-60,60,120])at(q,-52,()=>{E(0,3,6,5,'#a9d9ec');for(const v of[-6,0,6])E(v,v?-3:-6,2.4,3,'#a9d9ec')})}));
+}
+
 /* ---------- Behandlung als Spielmodus ---------- */
 MODES.vet={
   world:true,
@@ -286,9 +306,8 @@ MODES.vet={
     if(this.intro>0){this.intro-=dt;hint(CASES[this.c].klage(this.g.p),0);if(this.intro<=0)this.next();return}
     $('bar').firstElementChild.style.width=(this.i/this.steps.length*100)+'%';STEP[this.cur]?.update(this,dt)},
   draw(){
-    backdrop('praxis',SC*DPR);const n=V.w<=760,blick={look:[.8,this.over?0:.35],neig:.03};if(!n){station();doktor(V.w*.165,G+24,1.42,blick);const wer=besitzer(this.g);person(wer,V.w*.745,G+24,1.2*(LEUTE[wer].gr||1),{winter:false,pose:this.over?'jubel':this.c==='vorsorge'||this.i>=this.steps.length-1?'ruh':'sorge',sorge:!this.over&&this.c!=='vorsorge'&&this.i<this.steps.length-1,look:[-.9,.1]})}else if(G-520>topH)tresen(blick);else if(kind!=='horse'&&kind!=='hen')doktor(V.w*.2,G-36,1.1,blick);
-    if(this.th)at(V.w/2,G,()=>moebel(()=>{E(0,26,170,16,'#4b2a3d22');umriss(()=>{R(-17,-50,34,66,6,'#a9c0cf');R(-74,8,148,18,9,'#ff9dbb');R(-172,-66,344,30,13,'#ffffff');R(-162,-80,324,20,10,'#7fc9f2')});R(-166,-48,332,8,4,'#cfdfe9');R(-150,-77,300,5,2.5,'#c2e8fb');at(0,-51,()=>D(HEART,'#ff7fa8'),.2);for(const q of[-120,-60,60,120])at(q,-52,()=>{E(0,3,6,5,'#a9d9ec');for(const v of[-6,0,6])E(v,v?-3:-6,2.4,3,'#a9d9ec')})}));
-    const st=this.cur,sick=!this.over&&this.i<this.steps.length-1&&this.c!=='vorsorge';
+    const sorge=!this.over&&this.c!=='vorsorge'&&this.i<this.steps.length-1;raum(this.g,this.th,this.over,sorge);
+    const st=this.cur,sick=sorge;
     drawPet({sad:sick,mouth:st==='mund'&&this.open?.95:st==='saft'&&this.go>.6?.3+abs(sin(T*9))*.2:0,tongue:kind==='dog'&&!sick,...(this.over?{eye:'happy'}:{})});
     if(this.g.blanket>0){const b=this.g.blanket;at(A.x,A.y,()=>{const[x,y0,w,hh]={horse:[-16,-262,122,150],hen:[-14,-172,108,130],parrot:[0,-236,84,130],dog:[-8,-178,98,104],rabbit:[-18,-150,96,118],cat:[-14,-186,92,150]}[kind],h=hh*b;D(`M${x-w*.72},${y0} Q${x},${y0+22} ${x+w*.72},${y0} L${x+w},${(y0+h).toFixed(0)} Q${x+w*.5},${(y0+h+14).toFixed(0)} ${x},${(y0+h+4).toFixed(0)} Q${x-w*.5},${(y0+h+14).toFixed(0)} ${x-w},${(y0+h).toFixed(0)}Z`,ball(x,y0+40,w,120,'#ff9fc0','#d95c93'));for(let i=0;i<5;i++)if(h>30+i*26)for(let j=-2;j<3;j++)at(x+j*36+(i%2)*14-6,y0+34+i*26,()=>D(HEART,'#ffffff90'),.16)},A.s)}
     drawCare(this);if(st)STEP[st].draw(this);
@@ -296,4 +315,44 @@ MODES.vet={
     const L=this.steps,g=min(56,(V.w-20)/L.length),y=topH+30;R(V.w/2-L.length*g/2-8,y-28,L.length*g+16,56,28,'#ffffffe8');
     L.forEach((s,i)=>{const x=V.w/2+(i-(L.length-1)/2)*g,on=i===this.i;if(on)E(x,y,g*.47,g*.47,'#ffe48a');alpha(i>this.i?.4:1,()=>at(x,y,I[STEP[s].ic],on?.42:.34));if(i<this.i||this.over)at(x+13,y+14,I.check,.2)});
   }
+};
+
+/* ---------- Durchleuchten: ohne Verletzung, einfach zum Stöbern ---------- */
+/* Was im Bauch steckt: [Bild, Name, Satz]. Bei jedem Besuch etwas anderes, und nichts davon tut weh */
+const BAUCHFUND={
+  cat:[['yarn','Ein Wollknäuel','Ein Wollknäuel! Kommt daher das Schnurren?'],['fish','Ein Fisch','Ein Fisch! Der wundert sich, wo das Meer ist.'],['bow','Eine Schleife','Eine Schleife! So ist der Bauch auch innen schick.']],
+  dog:[['ball','Ein Ball','Ein Ball! Den haben wir doch überall gesucht.'],['boot','Ein Stiefel','Ein Gummistiefel! Und wo ist der zweite?'],['bone','Noch ein Knochen','Noch ein Knochen! Aber der gehört da nicht hin.']],
+  horse:[['apple','Ein Apfel','Ein ganzer Apfel! Kauen? Viel zu anstrengend.'],['hoof','Ein Hufeisen','Ein Hufeisen! Als Glücksbringer für den Bauch.'],['wecker','Ein Wecker','Ein Wecker! Darum ist immer pünktlich Hunger.']],
+  rabbit:[['carrot','Eine Möhre','Eine Möhre, am Stück! Da hatte es jemand eilig.'],['clover','Ein Glücksklee','Ein Glücksklee! Der bringt dem Bauch Glück.'],['moon','Ein Mond','Ein Mond! Ach so, das war wohl ein Keks.']],
+  hen:[['egg','Ein Ei','Ein Ei! Das kommt morgen von ganz allein heraus.'],['worm','Ein Wurm','Ein Wurm! Er sagt Hallo.'],['corn','Viele Körner','So viele Körner! Da wollte jemand Vorrat sammeln.']],
+  parrot:[['note','Eine Note','Eine Musiknote! Das Lied muss noch heraus.'],['banana','Eine Banane','Eine Banane! Sogar mit Schale.'],['wecker','Ein Wecker','Ein Wecker! Darum plappert hier jemand so früh.']]};
+const BAUCH={cat:[-58,-50],dog:[-58,-98],horse:[-84,-164],rabbit:[-58,-40],hen:[-46,-112],parrot:[-22,-122]};
+const BLICKE=[['kopf','schaedel','Der Schädel','Der Schädel ist ein harter Helm für das Gehirn.'],['lunge','lunge','Die Lunge','Mit der Lunge holt {a} Luft.'],['herz','heart','Das Herz','Das Herz pumpt Blut durch den ganzen Körper.'],['magen','tummy','Der Magen','Im Magen wird aus Futter ein weicher Brei.']];
+MODES.blick={
+  world:true,resize(){MODES.vet.resize.call(this)},leave(){if(!this.lohn&&this.l.every(o=>o.da))this.fertig();MODES.vet.leave()}, /* wer sofort auf Fertig tippt, bekommt die Sterne trotzdem */
+  enter(g){
+    this.g=g;const l=BAUCHFUND[g.k],f=pick(l.filter(a=>a[1]!==PX.fund));PX.fund=f[1];this.f=f;this.p=null;this.h=0;this.sagt=0;this.ganz=0;this.takt=0;
+    this.l=[...BLICKE.map(([id,ic,n,t])=>({id,ic,n,t:t.replace('{a}',g.p.name),r:id==='kopf'?58:44,xy:id==='kopf'?HEADPOS[g.k]:ORGANE[g.k][id]})),{id:'fund',ic:f[0],n:f[1],t:f[2],r:38,xy:BAUCH[g.k]}]},
+  down(){if(!this.ganz)this.p=[ptr.x,ptr.y]},
+  /* alles gefunden: Belohnung, danach darf weiter gestöbert werden */
+  fertig(){
+    this.lohn=1;S.stars+=5;if(this.g.own)this.g.p.needs.spass=min(100,this.g.p.needs.spass+10);bump('durchblick');DOK.froh=2.6;topBar();confetti();snd.win();toast('Alles entdeckt! +5 Sterne',2300);save();
+    trayBtns([['note','Knochentanz',()=>{if(this.ganz)return;this.ganz=.01;this.takt=0;snd.star()}]])},
+  innen(){bones(kind,false);const[x,y]=BAUCH[kind];E(x,y,27,27,'#ffe48a55');at(x,y+sin(T*2.4)*2,I[this.f[0]],kind==='horse'?.62:.48)},
+  update(dt){
+    const n=this.l.filter(o=>o.da).length,alle=n===this.l.length;
+    if(this.ganz){this.ganz+=dt;const i=Math.floor(this.ganz/.24);if(i>=this.takt){this.takt=i+1;const k=TUNE[i%24];if(NOTE[k])tone(NOTE[k]*2,.16,{type:'triangle',v:.1});hiss(.04,i%2?2600:1500,.35)}hint('Klapper, klapper! Jetzt tanzen alle Knochen.',1);if(this.ganz>5.8)this.ganz=0;return}
+    if(ptr.down&&this.p)this.p=[ptr.x,ptr.y];
+    this.seh=null;if(this.p){let b=9;for(const o of this.l){const[x,y]=toW(...o.xy),d=Math.hypot(x-this.p[0],y-this.p[1])/(o.r*A.s)+(o.da?.25:0);if(d<1+(o.da?.25:0)&&d<b){b=d;this.seh=o}}}
+    const o=this.seh;if(o&&!o.da){if(this.auf!==o){this.auf=o;this.h=0}this.h+=dt*1.5;if(this.h>=1){this.h=0;o.da=1;this.txt=o.t;this.sagt=n+1===this.l.length?3.2:2.6;snd.star();puff(this.p[0]-80,this.p[1]-84,'star',2);puff(this.p[0]+80,this.p[1]-84,'star',2);if(o.id==='fund')tone([150,118,140,96],.4,{to:72,type:'sawtooth',v:.16,q:420,vib:23})}}else this.h=0;
+    if(this.sagt>0){this.sagt-=dt;hint(this.txt,n/this.l.length);if(this.sagt<=0&&alle&&!this.lohn)this.fertig();return}
+    hint(alle?`${this.g.p.name} ist von innen und außen kerngesund!`:this.p?`Was entdeckst du noch bei ${this.g.p.name}?`:`Schiebe den Röntgenschirm über ${this.g.p.name}!`,n/this.l.length)},
+  draw(){
+    raum(this.g,this.th,this.ganz>0||this.lohn&&DOK.froh>0,false);
+    if(this.ganz){const a=min(1,this.ganz*3,(5.8-this.ganz)*3),b=calm?0:this.ganz/.48*Math.PI;alpha(a,()=>box(0,0,V.w,V.h,'#16244ae8'));const auf=-abs(sin(b))*22*a,t=()=>at(A.x,A.y+auf*A.s,()=>this.innen(),A.s*(1-sin(b)*.02*a),A.s*(1+sin(b)*.03*a),sin(b)*.07*a);alpha(.16,()=>drawPet({eye:'happy'},auf*A.s));t()}
+    else{drawPet(this.sagt>0||this.lohn?{eye:'happy'}:{});
+      const p=this.p||[A.x+sin(T)*70*A.s,A.y-150*A.s+sin(T*1.4)*50*A.s];schirm(p,()=>this.innen(),this.h,this.seh&&(this.seh.da||this.h>.25)&&this.seh.n);if(!this.p)handAt(p[0]+20,p[1]+34)}
+    /* oben: was schon entdeckt ist. Der Bauchfund bleibt geheim */
+    const L=this.l,g=min(56,(V.w-20)/L.length),y=topH+30;R(V.w/2-L.length*g/2-8,y-28,L.length*g+16,56,28,'#ffffffe8');
+    L.forEach((o,i)=>{const x=V.w/2+(i-(L.length-1)/2)*g;if(this.seh===o)E(x,y,g*.47,g*.47,'#ffe48a');alpha(o.da?1:.35,()=>at(x,y,I[o.id==='fund'&&!o.da?'ask':o.ic],.36));if(o.da)at(x+13,y+14,I.check,.2)})}
 };

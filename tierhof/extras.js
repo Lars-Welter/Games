@@ -37,6 +37,7 @@ const STICKERS=[
   ['arzt1','vet','Erste Hilfe','Heile einen Patienten.','patienten',1,'#9fe0d0'],
   ['arzt10','stetho','Tierdoktor','Heile 10 Patienten.','patienten',10,'#7fd0f5'],
   ['roentgen','xray','Knochenpuzzler','Setz 2 Knochen zusammen.','knochenpuzzle',2,'#8f9df0'],
+  ['blick','schaedel','Röntgenblick','Durchleuchte 3 Tiere ganz.','durchblick',3,'#7fd0f5'],
   ['flohjagd','flea','Flohjäger','Fange 14 Flöhe.','floehe_n',14,'#e0b48a'],
   ['pups','poo','Pups-Alarm','Erwische ein Tier beim Pupsen.','pupse',1,'#b9d977'],
   ['stups','hand','Nasenstupser','Stupse 10-mal eine Nase.','stups',10,'#ffb98f'],
