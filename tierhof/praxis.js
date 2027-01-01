@@ -329,7 +329,7 @@ const BAUCHFUND={
 const BAUCH={cat:[-58,-50],dog:[-58,-98],horse:[-84,-164],rabbit:[-58,-40],hen:[-46,-112],parrot:[-22,-122]};
 const BLICKE=[['kopf','schaedel','Der Schädel','Der Schädel ist ein harter Helm für das Gehirn.'],['lunge','lunge','Die Lunge','Mit der Lunge holt {a} Luft.'],['herz','heart','Das Herz','Das Herz pumpt Blut durch den ganzen Körper.'],['magen','tummy','Der Magen','Im Magen wird aus Futter ein weicher Brei.']];
 MODES.blick={
-  world:true,resize(){MODES.vet.resize.call(this)},leave(){MODES.vet.leave()},
+  world:true,resize(){MODES.vet.resize.call(this)},leave(){if(!this.lohn&&this.l.every(o=>o.da))this.fertig();MODES.vet.leave()}, /* wer sofort auf Fertig tippt, bekommt die Sterne trotzdem */
   enter(g){
     this.g=g;const l=BAUCHFUND[g.k],f=pick(l.filter(a=>a[1]!==PX.fund));PX.fund=f[1];this.f=f;this.p=null;this.h=0;this.sagt=0;this.ganz=0;this.takt=0;
     this.l=[...BLICKE.map(([id,ic,n,t])=>({id,ic,n,t:t.replace('{a}',g.p.name),r:id==='kopf'?58:44,xy:id==='kopf'?HEADPOS[g.k]:ORGANE[g.k][id]})),{id:'fund',ic:f[0],n:f[1],t:f[2],r:38,xy:BAUCH[g.k]}]},
