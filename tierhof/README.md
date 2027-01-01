@@ -39,3 +39,7 @@ Die Reihenfolge der Skripte in `index.html` ist wichtig, sie teilen sich ihre Na
 
 Der Spielstand liegt unter `tierhof-save` im Browser, der Fortschritt für die Startseite unter `lerex:tierhof`.
 Die Schrift Baloo 2 steht unter der SIL Open Font License, siehe `fonts/OFL.txt`.
+
+## Lizenz
+
+© 2026 Lars Welter. Mein Tierhof steht unter der Lizenz [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.de), der ganze Text liegt in [LICENSE](LICENSE). Du darfst das Spiel weitergeben und verändern, wenn du den Namen nennst und kein Geld damit verdienst. Mitgelieferte Schriften behalten ihre eigene Lizenz.
