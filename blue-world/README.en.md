@@ -2,7 +2,7 @@
 
 # Blue World
 
-[Deutsch](README.md) · **English** · [All games (German)](../README.md)
+[Deutsch](README.md) · **English** · [All games](../README.en.md)
 
 A jump and fight game with **200 levels in 40 worlds**, right in your browser. Nothing to install,
 no sign-in, for computers, tablets and phones. In English and German.
@@ -139,7 +139,12 @@ Prices and special features are in the [player's guide](docs/GUIDE.en.md#weapons
 - **Ghost race:** send your best run as a link, and others race against your ghost
 - **Lever rooms** to puzzle over, **twin guards** who quarrel and **rabbit children** who want to go home
 - **Rudi's postcards:** 30 cards to his granny lie in the levels and tell what really happened
-- **Hat shop** with 16 hats of no use at all, for mounts too
+- **Companions:** there is an egg in ten of the levels. After three levels somebody hatches who walks along and
+  helps, from a chick to a baby dragon
+- **Grandpa's endless cellar:** every floor is different, your hearts stay as they are, and after every floor you
+  take one of three things along
+- **Trophy shelf** with 26 trophies, from the Fire Extinguisher to the Money Sock
+- **Hat shop** with 17 hats of no use at all, for mounts too
 - **Fishing** in the village pond, from the stickleback to a boss with a swim ring
 - **Seasons:** snow in December, Easter eggs, beach balls in summer and pumpkins in autumn
 - **Daily level:** a new one every day, the same for everyone, with your own best run as a pale Lars

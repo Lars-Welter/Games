@@ -2,6 +2,8 @@
 
 # Spiele für den Browser
 
+**Deutsch** · [English](README.en.md)
+
 Vier Spiele für Computer, Tablet und Handy: ein Abenteuer, ein Fußballspiel, ein Tierhof und ein Friseursalon.
 Ohne Installation, ohne Anmeldung, ohne Werbung.
 
@@ -21,7 +23,7 @@ Springen, kämpfen, Hasen retten: Lars zieht gegen Flamm Grudo, einen Dämonenk�
 <td width="50%"><a href="strich-und-tor/"><img src="startseite/bilder/strich-und-tor.jpg" alt="Ein Spieler in Rot und Weiß schießt, der Torwart fliegt, die Ränge sind voll"></a></td>
 <td width="50%" valign="top"><h3><a href="strich-und-tor/">Strich und Tor</a></h3>
 Fußball, sieben gegen sieben. Die Spieler laufen von selbst, du zeichnest Pässe, Flanken und Schüsse mit dem Finger.
-<ul><li>Freundschaftsspiel, Turnier, Liga und Elfmeter zu zweit</li><li>eigenes Wappen und Trikot, 17 Frisuren</li><li>Regen, Schnee und Flutlicht</li><li>einfacher Modus mit Zeit zum Nachdenken</li></ul>
+<ul><li>Turnier, Liga, Zielschießen und Elfmeter zu zweit</li><li>eigenes Wappen und Trikot, 18 Frisuren</li><li>einfacher Modus mit Zeit zum Nachdenken</li><li>Deutsch und Englisch</li></ul>
 <b><a href="https://lerex.org/spiele/strich-und-tor/">Jetzt spielen</a></b> · <a href="strich-und-tor/">Bilder und Infos</a></td>
 </tr>
 <tr>
@@ -48,7 +50,7 @@ Waschen, schneiden, färben, flechten, rasieren. Jede Strähne ist einzeln beweg
 | **Steuerung** | Tasten, Gamepad oder Knöpfe auf dem Bildschirm | Finger oder Maus | Finger oder Maus | Finger oder Maus |
 | **Eine Runde** | ein Level | 3 bis 5 Minuten | so lange du willst | ein Tag mit fünf Kunden |
 | **Zu zweit** | ja, mit Lotte Langohr | Elfmeterschießen an einem Gerät | nacheinander, mit drei Spielständen | allein |
-| **Sprachen** | Deutsch, Englisch | Deutsch | Deutsch | Deutsch, Englisch |
+| **Sprachen** | Deutsch, Englisch | Deutsch, Englisch | Deutsch | Deutsch, Englisch |
 
 ## Ohne Internet spielen
 

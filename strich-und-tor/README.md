@@ -2,10 +2,13 @@
 
 # Strich und Tor
 
-[Alle Spiele](../README.md) · **[Jetzt spielen: lerex.org/spiele/strich-und-tor](https://lerex.org/spiele/strich-und-tor/)**
+**Deutsch** · [English](README.en.md) · [Alle Spiele](../README.md)
+
+**[Jetzt spielen: lerex.org/spiele/strich-und-tor](https://lerex.org/spiele/strich-und-tor/)**
 
 Fußball, sieben gegen sieben. Die Spieler laufen von selbst, und du bestimmst mit dem Finger, wohin der Ball geht:
 Ein Strich zum Mitspieler ist ein Pass, ein Strich ins Tor ein Schuss. Eine Kurve im Strich wird eine Kurve in der Luft.
+Das Spiel spricht Deutsch und Englisch, umschalten geht oben im Startmenü.
 
 ![Freistoß: Eine orange Linie führt an der Mauer vorbei ins Tor, darin hängen drei Münzziele](docs/bilder/freistoss.jpg)
 
@@ -27,8 +30,9 @@ Ein Strich zum Mitspieler ist ein Pass, ein Strich ins Tor ein Schuss. Eine Kurv
 - **Auswechseln:** fünfmal pro Spiel. Frische Spieler sind schneller und schießen genauer.
 - **Dauer:** zwei Halbzeiten zu je zwei Minuten, mit Jubel und Pausen 3 bis 5 Minuten
 - **Wiederholung:** Jedes Tor läuft noch einmal in Zeitlupe. Ein Tipp überspringt sie.
+- **Nach dem Abpfiff:** „Das Rasenblatt“ berichtet über dein Spiel.
 
-## Vier Arten zu spielen
+## Fünf Arten zu spielen
 
 <table>
 <tr>
@@ -38,6 +42,10 @@ Ein Strich zum Mitspieler ist ein Pass, ein Strich ins Tor ein Schuss. Eine Kurv
 <tr>
 <td width="50%" valign="top"><img src="docs/bilder/elfer.jpg" alt="Ein Spieler steht bei Flutlicht am Elfmeterpunkt"><br><b>Elfmeter zu zweit:</b> Wer im Tor steht, tippt heimlich eine Ecke an. Dann zieht der andere den Schuss.</td>
 <td width="50%" valign="top"><img src="docs/bilder/schnee.jpg" alt="Spiel auf verschneitem Rasen mit blauen Linien"><br><b>Freundschaftsspiel:</b> Gegner und Wetter aussuchen. Im Schnee wird der Ball langsam, im Regen schnell und rutschig.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/bilder/ziel.jpg" alt="Ein oranger Strich führt auf das goldene Ziel im Tor"><br><b>Zielschießen:</b> zehn Bälle, drei Ziele. Erst ist das Tor leer, dann kommt eine Mauer und am Ende der Torwart.</td>
+<td width="50%" valign="top"><img src="docs/bilder/feuer.jpg" alt="Der Ball fliegt mit Feuerschweif ins Tor, der Torwart streckt sich vergeblich"><br><b>Feuerschuss:</b> Fünf Pässe am Stück, dann brennt der nächste Schuss. Er fliegt schneller und ist schwerer zu halten.</td>
 </tr>
 </table>
 
@@ -52,6 +60,8 @@ Ein Strich zum Mitspieler ist ein Pass, ein Strich ins Tor ein Schuss. Eine Kurv
 | starker Gegner besiegt | 200 je Stärkepunkt |
 | Siege in Folge | bis 1000 |
 | tägliches Geschenk | 1000 |
+| Zielschießen | 200 für je 1000 Punkte |
+| Erfolge: Medaillen in Bronze, Silber und Gold | 500, 1500 und 5000 |
 | drei Tagesaufgaben, Prämien in Turnier und Liga | dazu |
 
 ## Deine Mannschaft
@@ -64,13 +74,13 @@ Ein Strich zum Mitspieler ist ein Pass, ein Strich ins Tor ein Schuss. Eine Kurv
 </tr>
 </table>
 
-Alle 17 Frisuren im Shop, von 500 bis 100.000 Münzen, Kurzhaar und Glatze sind umsonst:
+Alle 18 Frisuren im Shop, von 500 bis 100.000 Münzen, Kurzhaar und Glatze sind umsonst:
 
 ![Frisuren von Kurzhaar über Afro und Dreadlocks bis Flammenkopf, Regenbogen-Iro und Goldkrone](docs/bilder/frisuren.jpg)
 
 - **Training für jeden Spieler:** Tempo, Schuss, Pass, Dribbling, Abwehr und Ausdauer in acht Stufen, beim Torwart Paraden, Herauslaufen und Abspiel
 - **Ausbau des Vereins:** Sponsor, Stadion, Große Ziele, Kraftraum, Pressing und Ruhiger Blick in je fünf Stufen
-- **Dazu im Shop:** Schuhe, Torwarthandschuhe und acht Bälle
+- **Dazu im Shop:** Schuhe, Torwarthandschuhe, Ballschweife von Kreide bis Goldstaub und zehn Bälle
 
 ## Starten
 
@@ -84,7 +94,9 @@ Reines HTML, CSS und JavaScript ohne Bauschritt, die 3D-Ansicht zeichnet three.j
 
 | Datei | Inhalt |
 |---|---|
-| `js/daten.js` | Mannschaften, Preise, Bälle, Wetter, Spielstand, Turnier, Liga, Tagesaufgaben |
+| `js/sprache.js`, `js/englisch.js` | Umschalten zwischen Deutsch und Englisch, alle englischen Texte |
+| `js/witz.js` | Sprüche des Kommentators und Schlagzeilen |
+| `js/daten.js` | Mannschaften, Preise, Bälle, Wetter, Spielstand, Turnier, Liga, Tagesaufgaben, Erfolge |
 | `js/spiel.js` | Spiellogik ohne Grafik (Laufwege, Schüsse, Torwart, Standards, Fouls, Mauer, Elfmeter) |
 | `js/malen.js` | Wappen, Trikots, Bälle, Rasen, Himmel |
 | `js/modell.js` | Hilfen zum Bauen, Ball, Tore, Stadion mit zwei Rängen, Fans, Choreo, Blockfahne, Videowand und Flutlicht, Funken, Regen und Schnee |

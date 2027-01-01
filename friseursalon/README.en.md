@@ -2,7 +2,7 @@
 
 # Hair Salon
 
-[Deutsch](README.md) · **English** · [All games (German)](../README.md) · **[Play now: lerex.org/spiele/friseursalon](https://lerex.org/spiele/friseursalon/)**
+[Deutsch](README.md) · **English** · [All games](../README.en.md) · **[Play now: lerex.org/spiele/friseursalon](https://lerex.org/spiele/friseursalon/)**
 
 Your very own salon. New customers keep sitting down in the chair and wishing for a hairstyle: wash, cut, dye, braid, shave.
 Some come from far away, one even from Mars. And the shark on the chair is full, promise. In English and German.
@@ -127,7 +127,7 @@ Make the salon your own. You can look at everything before you buy it.
 
 ## Getting started
 
-Play online at [lerex.org](https://lerex.org/spiele/friseursalon/) or open `index.html` in your browser. The game runs on computers, tablets and phones, even without internet. It starts in your browser’s language; the button “DE” or “EN” on the start page switches over.
+Play online at [lerex.org](https://lerex.org/spiele/friseursalon/) or open `index.html` in your browser. The game runs on computers, tablets and phones, even without internet. It starts in the language chosen on lerex.org, otherwise in your browser’s; the button “DE” or “EN” on the start page switches over.
 
 <img src="docs/pictures/phone.jpg" width="260" alt="Mareike the Mermaid on a phone, with a crab in her hair">
 

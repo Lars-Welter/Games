@@ -27,6 +27,8 @@
     goal: () => swell(0.75, 3.6),
     task: () => { [659, 880, 1175, 1568].forEach((f, i) => tone(f, f, 0.15, 0.3, 'triangle', i * 0.09)); },
     replay: () => { tone(300, 900, 0.1, 0.22, 'triangle'); burst(2400, 0.6, 0.14, 0.25); },
+    quak: () => { for (const [d, f] of [[0, 430], [0.17, 400], [0.34, 370]]) { tone(f, f * 0.62, 0.2, 0.13, 'sawtooth', d); tone(f * 2.1, f * 1.3, 0.07, 0.11, 'square', d); } },
+    feuer: () => { tone(120, 420, 0.2, 0.4, 'sawtooth'); burst(900, 0.5, 0.35, 0.5); },
     ooh: () => swell(0.34, 1.2),
     win: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.17, 0.35, 'triangle', i * 0.13)); swell(0.6, 3); },
     lose: () => { [440, 392, 330].forEach((f, i) => tone(f, f * 0.98, 0.13, 0.4, 'triangle', i * 0.2)); },
@@ -45,6 +47,8 @@
   }
   SUT.sound = {
     unlock() { try { boot(); if (ac && ac.state !== 'running') ac.resume().catch(() => {}); } catch (e) { ac = null; } },
+    // Liegt das Spiel im Hintergrund, ist auch das Stadion still
+    sleep(v) { if (ac) (v ? ac.suspend() : ac.resume()).catch(() => {}); },
     set(v) { on = v; if (master) master.gain.value = v ? 0.8 : 0; },
     crowd(v) { level = v; if (crowd) crowd.g.gain.setTargetAtTime(v, ac.currentTime, 0.4); },
     rain(v) { rainy = v; if (wet) wet.gain.setTargetAtTime(v ? 0.05 : 0, ac.currentTime, 0.5); },

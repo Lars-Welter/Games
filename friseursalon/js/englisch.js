@@ -2,7 +2,7 @@
 // Listen stehen in derselben Reihenfolge wie das deutsche Original in daten.js, moebel.js und geschichten.js.
 // In {n} {m} {k} stehen Zahlen, in {f} {g} Farben (klein), in {F} {l} Texte, die selbst übersetzt werden, in {p} Namen.
 (function () {
-	const FS = globalThis.FS, KEY = 'friseursalon-lang';
+	const FS = globalThis.FS, KEY = 'lerex:lang'; // dieselbe Wahl gilt für die Auswahl auf lerex.org
 	let sprache = ''; try { sprache = localStorage.getItem(KEY) || ''; } catch { /* dann entscheidet der Browser */ }
 	if (sprache !== 'de' && sprache !== 'en') sprache = /^de/i.test((globalThis.navigator && navigator.language) || 'de') ? 'de' : 'en';
 

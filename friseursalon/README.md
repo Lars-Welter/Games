@@ -127,7 +127,7 @@ Hier wird der Salon so, wie du ihn willst. Alles lässt sich ansehen, bevor du e
 
 ## Starten
 
-Online auf [lerex.org](https://lerex.org/spiele/friseursalon/) oder `index.html` im Browser öffnen. Das Spiel läuft auf Computer, Tablet und Handy, auch ohne Internet. Der Knopf „EN“ auf der Startseite schaltet auf Englisch um, beim ersten Mal richtet sich das Spiel nach der Sprache des Browsers.
+Online auf [lerex.org](https://lerex.org/spiele/friseursalon/) oder `index.html` im Browser öffnen. Das Spiel läuft auf Computer, Tablet und Handy, auch ohne Internet. Der Knopf „EN“ auf der Startseite schaltet auf Englisch um, sonst gilt die auf lerex.org gewählte Sprache oder die des Browsers.
 
 <img src="docs/bilder/handy.jpg" width="260" alt="Meerjungfrau Mareike auf dem Handy, mit einem Krebs im Haar">
 
