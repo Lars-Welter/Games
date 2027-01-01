@@ -2,7 +2,7 @@
 
 # Blue World
 
-[Deutsch](README.md) · **English**
+[Deutsch](README.md) · **English** · [All games (German)](../README.md)
 
 A jump and fight game with **200 levels in 40 worlds**, right in your browser. Nothing to install,
 no sign-in, for computers, tablets and phones. In English and German.

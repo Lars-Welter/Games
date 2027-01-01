@@ -1,33 +1,86 @@
+<img src="icon.png" width="96" align="right" alt="Symbol von Strich und Tor">
+
 # Strich und Tor
 
-Fußballspiel für Tablet, Handy und Computer: sieben gegen sieben. Die Spieler laufen von selbst, Pässe, Flanken und Schüsse zeichnest du mit dem Finger.
+[Alle Spiele](../README.md) · **[Jetzt spielen: lerex.org/spiele/strich-und-tor](https://lerex.org/spiele/strich-und-tor/)**
+
+Fußball, sieben gegen sieben. Die Spieler laufen von selbst, und du bestimmst mit dem Finger, wohin der Ball geht:
+Ein Strich zum Mitspieler ist ein Pass, ein Strich ins Tor ein Schuss. Eine Kurve im Strich wird eine Kurve in der Luft.
+
+![Freistoß: Eine orange Linie führt an der Mauer vorbei ins Tor, darin hängen drei Münzziele](docs/bilder/freistoss.jpg)
+
+## So spielst du
+
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/bilder/pass.jpg" alt="Ein weißer Strich führt zu einem Mitspieler"><br><b>Pass:</b> Strich zum Mitspieler ziehen. Beim Zeichnen läuft alles in Zeitlupe.</td>
+<td width="33%" valign="top"><img src="docs/bilder/flanke.jpg" alt="Ein weißer Strich führt in den Strafraum"><br><b>Flanke:</b> Ab 17 Metern fliegt der Ball hoch, und vor dem Tor wird geköpft.</td>
+<td width="33%" valign="top"><img src="docs/bilder/regen.jpg" alt="Ein oranger Strich führt im Regen ins Tor"><br><b>Schuss:</b> Strich ins Tor ziehen. Die Ziele darin bringen 200, 500 oder 1000 Münzen.</td>
+</tr>
+</table>
+
+- **Gegner am Ball?** Antippen, dann greift dein nächster Spieler an.
+- **Schon unterwegs weiterzeichnen:** Solange der Ball rollt, darfst du den nächsten Strich ziehen. Er wird direkt gespielt oder geköpft.
+- **Einfach oder normal:** Im einfachen Modus wartet das Spiel, sobald dein Spieler den Ball hat. „Laufen“ lässt es kurz weitergehen,
+  und die Gegner sind vorsichtiger. Umschalten geht vor dem Spiel und im Pausenmenü.
+- **Fouls:** Nach einem Foul gibt es Freistoß, im Strafraum Elfmeter. Steht eine Mauer im Weg, hilft nur die Kurve.
+- **Auswechseln:** fünfmal pro Spiel. Frische Spieler sind schneller und schießen genauer.
+- **Dauer:** zwei Halbzeiten zu je zwei Minuten, mit Jubel und Pausen 3 bis 5 Minuten
+- **Wiederholung:** Jedes Tor läuft noch einmal in Zeitlupe. Ein Tipp überspringt sie.
+
+## Vier Arten zu spielen
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/bilder/choreo.jpg" alt="Im Finale halten die Fans Farbtafeln hoch, dazwischen hängt eine Blockfahne mit Pokalen"><br><b>Turnier:</b> 16 Mannschaften, K. o., Elfmeterschießen bei Gleichstand. Zum Finale zeigen die Fans eine Choreo. Der Pokal bringt 8000 Münzen.</td>
+<td width="50%" valign="top"><img src="docs/bilder/liga.jpg" alt="Spieltag in der Kreisliga mit Tabelle"><br><b>Liga:</b> fünf Ligen von der Kreisliga bis zur 1. Liga, sieben Spieltage. Die ersten zwei steigen auf, die letzten zwei ab.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/bilder/elfer.jpg" alt="Ein Spieler steht bei Flutlicht am Elfmeterpunkt"><br><b>Elfmeter zu zweit:</b> Wer im Tor steht, tippt heimlich eine Ecke an. Dann zieht der andere den Schuss.</td>
+<td width="50%" valign="top"><img src="docs/bilder/schnee.jpg" alt="Spiel auf verschneitem Rasen mit blauen Linien"><br><b>Freundschaftsspiel:</b> Gegner und Wetter aussuchen. Im Schnee wird der Ball langsam, im Regen schnell und rutschig.</td>
+</tr>
+</table>
+
+## Münzen verdienen
+
+| Wofür | Münzen |
+| --- | --- |
+| Sieg, Unentschieden, Niederlage | 1000, 600, 300 |
+| jedes Tor | 200 |
+| ohne Gegentor | 500 |
+| Ziel im Tor getroffen | 200, 500 oder 1000 |
+| starker Gegner besiegt | 200 je Stärkepunkt |
+| Siege in Folge | bis 1000 |
+| tägliches Geschenk | 1000 |
+| drei Tagesaufgaben, Prämien in Turnier und Liga | dazu |
+
+## Deine Mannschaft
+
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/bilder/verein.jpg" alt="Auswahl von Form und Muster des Wappens"><br><b>Wappen und Trikot:</b> Form, Muster, Symbol und Farben frei kombinieren</td>
+<td width="33%" valign="top"><img src="docs/bilder/frisur.jpg" alt="Ein Spieler probiert den Regenbogen-Iro an"><br><b>Frisuren:</b> anprobieren kostet nichts</td>
+<td width="33%" valign="top"><img src="docs/bilder/tor.jpg" alt="Sechs Spieler jubeln gemeinsam nach einem Tor"><br><b>Torjubel:</b> vom Luftsprung bis zum Salto, die ganze Mannschaft macht mit</td>
+</tr>
+</table>
+
+Alle 17 Frisuren im Shop, von 500 bis 100.000 Münzen, Kurzhaar und Glatze sind umsonst:
+
+![Frisuren von Kurzhaar über Afro und Dreadlocks bis Flammenkopf, Regenbogen-Iro und Goldkrone](docs/bilder/frisuren.jpg)
+
+- **Training für jeden Spieler:** Tempo, Schuss, Pass, Dribbling, Abwehr und Ausdauer in acht Stufen, beim Torwart Paraden, Herauslaufen und Abspiel
+- **Ausbau des Vereins:** Sponsor, Stadion, Große Ziele, Kraftraum, Pressing und Ruhiger Blick in je fünf Stufen
+- **Dazu im Shop:** Schuhe, Torwarthandschuhe und acht Bälle
 
 ## Starten
 
-`index.html` im Browser öffnen. Es gibt keinen Buildschritt, und das Spiel läuft auch ohne Internet.
+Online auf [lerex.org](https://lerex.org/spiele/strich-und-tor/) oder `index.html` im Browser öffnen. Das Spiel läuft auf Computer, Tablet und Handy, auch ohne Internet.
 
-## Regeln
+<img src="docs/bilder/handy.jpg" width="260" alt="Freistoß auf dem Handy im Hochformat">
 
-- **Strich zum Mitspieler:** Pass. Ab 17 Metern wird daraus eine Flanke. Kurven im Strich werden zu Kurven im Ballweg.
-- **Strich ins Tor:** Schuss. Wer eines der drei Ziele im Tor trifft, bekommt 200, 500 oder 1000 Münzen.
-- **Einfach oder normal:** Im einfachen Modus steht das Spiel, sobald der eigene Spieler den Ball hat, und wartet auf den Strich. „Laufen“ lässt es kurz weitergehen. Gegner fangen seltener ab und greifen vorsichtiger an. Umschalten geht vor dem Spiel und im Pausenmenü.
-- **Beim Zeichnen** läuft das Spiel in Zeitlupe. Man kann auch schon zeichnen, während der Ball unterwegs ist, dann wird direkt weitergespielt oder geköpft.
-- **Gegner am Ball:** Antippen lässt den nächsten eigenen Spieler angreifen.
-- **Spielzeit:** zwei Halbzeiten zu je zwei Minuten, mit Jubel und Pausen 3 bis 5 Minuten. Im einfachen Modus sind die Halbzeiten kürzer, weil das Nachdenken dazukommt.
-- **Fouls:** Wer beim Grätschen den Gegner trifft, verursacht einen Freistoß, im Strafraum einen Elfmeter. Vor dem Tor steht eine Mauer: Der Strich muss in einer Kurve außen herum.
-- **Wetter:** Abendsonne, Mittag, Flutlicht, Regen (schneller Ball, Torhüter halten schlechter fest) und Schnee (langsamer Ball). Im Freundschaftsspiel wählbar, sonst Zufall.
-- **Wiederholung:** Jedes Tor läuft noch einmal in Zeitlupe. Tippen überspringt sie, im Pausenmenü lässt sie sich abschalten.
-- **Auswechseln:** fünfmal pro Spiel, frische Spieler sind schneller und schießen genauer.
-- **Münzen:** Sieg 1000, Unentschieden 600, Niederlage 300, dazu 200 je Tor, 500 ohne Gegentor, 200 je Stärke des besiegten Gegners und bis zu 1000 für Siege in Folge. Im Turnier gibt es für jede gewonnene Runde eine Prämie, für den Pokal 8000. Frisuren kosten 500 bis 100.000 Münzen.
-- **Turnier:** 16 Mannschaften, vier K.-o.-Runden, zugeloste Gegner. Bei Gleichstand gibt es Elfmeterschießen. Turnierspiele, Spitzenspiele und der letzte Spieltag der Liga sind ausverkauft. Vor dem Finale zeigen die Fans eine Choreo mit Farbtafeln und Blockfahne, ein Tipp überspringt sie.
-- **Liga:** fünf Ligen, acht Mannschaften, sieben Spieltage. Platz 1 und 2 steigen auf, 7 und 8 ab. Für die Plätze 1 bis 3 gibt es eine Prämie.
-- **Aufgaben:** jeden Tag drei neue mit Extra-Münzen, für alle dieselben, dazu ein Geschenk mit 1000 Münzen.
-- **Upgrades für Spieler:** Tempo, Schuss, Pass, Dribbling, Abwehr und Ausdauer in acht Stufen, beim Torwart Paraden, Herauslaufen und Abspiel.
-- **Upgrades für den Verein:** Sponsor, Stadion, Große Ziele, Kraftraum, Pressing und Ruhiger Blick in je fünf Stufen.
-- **Shop:** Frisuren, Torjubel, Schuhe, Handschuhe und Bälle.
-- **Elfmeter zu zweit:** Wer im Tor steht, tippt heimlich die Ecke an, dann zieht der andere den Schuss.
+## Technik
 
-## Aufbau
+Reines HTML, CSS und JavaScript ohne Bauschritt, die 3D-Ansicht zeichnet three.js.
 
 | Datei | Inhalt |
 |---|---|
@@ -42,7 +95,7 @@ Fußballspiel für Tablet, Handy und Computer: sieben gegen sieben. Die Spieler 
 
 Tests: `node --test strich-und-tor/test/*.test.js`
 
-## Auf lerex.org
+### Auf lerex.org
 
 Das Spiel liegt dort in `spiele/strich-und-tor/`, neben den anderen Spielen der Auswahl.
 
