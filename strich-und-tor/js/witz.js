@@ -16,7 +16,6 @@
     schnee: ['Der Schneemann ist Ersatztorwart', 'Der Ball trägt heute Mütze', 'Bitte keine Schneebälle verwechseln'],
     einwurf: ['Der Ball wollte kurz an die Luft', 'Hände erlaubt, nur kurz!', 'Der Ball war im Aus einkaufen'],
     ente: ['Ententor! Zählt leider nicht', 'Ohne Spielerpass, aber mit Stil', 'Sie haben ihr Brot selbst dabei', 'Die Kleinste will Kapitänin werden', 'Im Gänsemarsch, obwohl sie Enten sind'],
-    enteKommt: ['Eine Entenfamilie nimmt die Abkürzung', 'Wer hat das Gatter offen gelassen?', 'Die neue Abwehrkette ist da'],
     gold: ['Das Ziel hat Kopfschmerzen', 'Mitten ins Goldige!', 'Zahnstocher trifft Erbse!'],
     ziel: ['Bitte ein Eis für diesen Fuß', 'Getroffen! Das Ziel gibt es zu', 'Der Ball hat ein Navi', 'Sitzt, passt, wackelt'],
     nurTor: ['Drin ist drin', 'Das Ziel war schüchtern', 'Knapp am Ziel, mitten im Tor'],
@@ -34,6 +33,16 @@
   // Schlagzeile im „Rasenblatt“. r: Ergebnis 0 Sieg, 1 Niederlage, -1 unentschieden
   SUT.schlagzeile = function ({ r, a, b, me, opp, pens, title, champion, posts = 0, saves = 0, wx = '', ducks = false, fire = 0, star = '' }, rand = Math.random) {
     const L = SUT.L, out = [], add = (...x) => out.push(...x);
+    // Meist schreibt das Blatt sachlich, nur ab und zu kann es sich nicht zurückhalten
+    if (rand() < 0.6) {
+      if (title) add(L`${me} holt den Pokal`, L('Der Pokal hat ein neues Zuhause'));
+      else if (champion) add(L`${me} ist Meister`, L('Eine Saison zum Einrahmen'));
+      else if (pens) add(r === 0 ? L`${me} gewinnt im Elfmeterschießen` : L`${opp} hat vom Punkt das bessere Ende`);
+      else if (r === 0) add(a - b >= 3 ? L`Klare Sache: ${me} lässt ${opp} keine Chance` : a - b === 1 ? L`Knapper Sieg für ${me}` : L`Verdienter Sieg für ${me}`, star ? L`${star} macht den Unterschied` : L`Starker Auftritt von ${me}`);
+      else if (r === 1) add(b - a >= 3 ? L`${opp} war heute zu stark` : L`${me} unterliegt ${opp}`, L`Kopf hoch, ${me}: Das nächste Spiel kommt bestimmt`);
+      else add(a ? L`${me} und ${opp} trennen sich ${a}:${b}` : L('Keine Tore, aber zwei starke Torhüter'), L('Ein Punkt für jeden'));
+      return out[Math.floor(rand() * out.length)];
+    }
     if (title) add(L('Pokal passt nicht in den Bus: Mannschaft läuft nach Hause'), L`${me} trinkt Apfelschorle aus dem Pokal`, L('Pokal gewonnen! Die Vitrine bekommt eine Vitrine'));
     else if (champion) add(L`${me} ist Meister! Konfetti bis Dienstag ausverkauft`, L('Meister! Auch die Eckfahne weint vor Glück'));
     else if (pens) add(r === 0 ? L('Elferkrimi! Im ganzen Stadion sind die Fingernägel weg') : L('Elferpech! Der Punkt lag heute irgendwie schief'), r === 0 ? L`Nerven wie Gummibärchen: ${me} gewinnt vom Punkt` : L('Vom Punkt verloren, aber sehr schön angelaufen'));

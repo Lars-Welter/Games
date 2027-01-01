@@ -1,4 +1,4 @@
-![Lars with a wooden sword, a footballer with a rubber duck on his head taking a fire shot, a horse, foal and rabbits on the farm, a customer with rainbow curls](docs/bilder/spiele.jpg)
+![Lars with a wooden sword, a footballer taking a shot, a horse, foal and rabbits on the farm, a customer with rainbow curls](docs/bilder/spiele.jpg)
 
 # Games for the browser
 
@@ -20,10 +20,10 @@ Jump, fight, rescue rabbits: Lars takes on Flamm Grudo, a demon king, a raccoon 
 <b><a href="https://lerex.org/spiele/blue-world/">Play now</a></b> · <a href="blue-world/README.en.md">Pictures and details</a></td>
 </tr>
 <tr>
-<td width="50%"><a href="strich-und-tor/README.en.md"><img src="startseite/bilder/strich-und-tor.jpg" alt="A player with a rubber duck on his head shoots a burning ball while a duck family waddles past"></a></td>
+<td width="50%"><a href="strich-und-tor/README.en.md"><img src="startseite/bilder/strich-und-tor.jpg" alt="A player in red and white shoots, the goalkeeper dives, the stands are full"></a></td>
 <td width="50%" valign="top"><h3><a href="strich-und-tor/README.en.md">Strich und Tor</a></h3>
 Football, seven a side. The players run by themselves, you draw passes, crosses and shots with your finger.
-<ul><li>cup, league, target practice and penalties for two</li><li>your own crest and kit, 18 hairstyles including a rubber duck</li><li>easy mode with time to think</li><li>English and German</li></ul>
+<ul><li>cup, league, target practice and penalties for two</li><li>your own crest and kit, 18 hairstyles</li><li>easy mode with time to think</li><li>English and German</li></ul>
 <b><a href="https://lerex.org/spiele/strich-und-tor/">Play now</a></b> · <a href="strich-und-tor/README.en.md">Pictures and details</a></td>
 </tr>
 <tr>

@@ -336,8 +336,9 @@
     A('zielschiessen', 'Zielwasser getrunken', 'Punkte beim Zielschießen', [2000, 4000, 7000], (s) => s.best.drill),
     A('fleiss', 'Fleißiges Bienchen', 'Tage mit allen drei Aufgaben', [1, 7, 30], (s) => s.stats.days),
     A('shop', 'Kleiderschrank klemmt', 'Sachen aus dem Shop besitzen', [3, 12, 30], (s) => s.owned.length - 2 + s.gear.length),
-    A('ente', 'Entenflüsterer', 'Enten auf dem Rasen antippen', [1, 10, 30], tot('duck')),
+    A('ente', 'Entenflüsterer', 'Enten auf dem Rasen antippen', [1, 5, 15], tot('duck')),
   ];
+  SUT.AWARDS.at(-1).hidden = true; // steht erst in der Liste, wenn die erste Ente angetippt wurde
   // Stand eines Erfolgs: value, erreichte Stufen (0 bis 3), schon abgeholte, nächste Marke
   SUT.award = function (save, a) {
     const value = a.val(save) || 0, reached = a.steps.filter((n) => value >= n).length, got = save.awards[a.id] || 0;

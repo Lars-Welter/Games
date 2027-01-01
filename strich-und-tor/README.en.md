@@ -30,6 +30,7 @@ The name means “line and goal”. The game speaks English and German, with a b
 - **Substitutions:** five per game. Fresh players are faster and shoot straighter.
 - **Length:** two halves of two minutes each, 3 to 5 minutes with celebrations and breaks
 - **Replay:** every goal is shown again in slow motion. Tap to skip it.
+- **After the final whistle:** “The Daily Turf” reports on your game.
 
 ## Five ways to play
 
@@ -43,17 +44,8 @@ The name means “line and goal”. The game speaks English and German, with a b
 <td width="50%" valign="top"><img src="docs/bilder/schnee.jpg" alt="Game on a snowy pitch with blue lines"><br><b>Friendly:</b> choose your opponent and the weather. Snow slows the ball down, rain makes it fast and slippery.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/pictures/target.jpg" alt="An orange line leads onto the golden target in the goal"><br><b>Target practice:</b> ten balls, three targets, no excuses. First the goal is empty, then there is a wall, and finally a goalkeeper.</td>
-<td width="50%" valign="top"><img src="docs/bilder/feuer.jpg" alt="The ball flies into the goal with a trail of fire while the goalkeeper stretches in vain"><br><b>Fire shot:</b> five passes in a row and your next shot is on fire. The barbecue chef at the hot dog stand is delighted.</td>
-</tr>
-</table>
-
-## Silly things on the sideline
-
-<table>
-<tr>
-<td width="50%" valign="top"><img src="docs/bilder/ente.jpg" alt="A mother duck walks across the pitch with her ducklings"><br>Sometimes a duck family takes a short cut across the pitch. Do tap them, they quack back.</td>
-<td width="50%" valign="top"><img src="docs/pictures/newspaper.jpg" alt="Newspaper The Daily Turf with a headline about the game"><br>After the final whistle “The Daily Turf” reports, and the commentator has something to say about every goal, post and rain cloud.</td>
+<td width="50%" valign="top"><img src="docs/pictures/target.jpg" alt="An orange line leads onto the golden target in the goal"><br><b>Target practice:</b> ten balls, three targets. First the goal is empty, then there is a wall, and finally a goalkeeper.</td>
+<td width="50%" valign="top"><img src="docs/bilder/feuer.jpg" alt="The ball flies into the goal with a trail of fire while the goalkeeper stretches in vain"><br><b>Fire shot:</b> five passes in a row and your next shot is on fire. It flies faster and is harder to save.</td>
 </tr>
 </table>
 
@@ -69,7 +61,7 @@ The name means “line and goal”. The game speaks English and German, with a b
 | wins in a row | up to 1000 |
 | daily present | 1000 |
 | target practice | 200 for every 1000 points |
-| 20 medals in bronze, silver and gold | 500, 1500 and 5000 |
+| medals in bronze, silver and gold | 500, 1500 and 5000 |
 | three daily tasks, prizes in cup and league | on top |
 
 ## Your team
@@ -78,17 +70,17 @@ The name means “line and goal”. The game speaks English and German, with a b
 <tr>
 <td width="33%" valign="top"><img src="docs/pictures/club.jpg" alt="Choosing the shape and pattern of the crest"><br><b>Crest and kit:</b> mix shapes, patterns, symbols and colours as you like</td>
 <td width="33%" valign="top"><img src="docs/bilder/frisur.jpg" alt="A player tries on the rainbow mohawk"><br><b>Hairstyles:</b> trying them on is free</td>
-<td width="33%" valign="top"><img src="docs/bilder/tor.jpg" alt="Six players celebrate a goal together"><br><b>Celebrations:</b> from a jump to the duck dance and a somersault, the whole team joins in</td>
+<td width="33%" valign="top"><img src="docs/bilder/tor.jpg" alt="Six players celebrate a goal together"><br><b>Celebrations:</b> from a jump to a somersault, the whole team joins in</td>
 </tr>
 </table>
 
 All 18 hairstyles in the shop, from 500 to 100,000 coins. Short hair and bald are free:
 
-![Hairstyles from short hair, afro and dreadlocks to rubber duck, flame head, rainbow mohawk and golden crown](docs/pictures/hairstyles.jpg)
+![Hairstyles from short hair, afro and dreadlocks to flame head, rainbow mohawk and golden crown](docs/pictures/hairstyles.jpg)
 
 - **Training for every player:** pace, shooting, passing, dribbling, defending and stamina in eight levels, for goalkeepers saves, rushing out and throws
 - **Club upgrades:** sponsor, stadium, big targets, gym, pressing and calm eye in five levels each
-- **Also in the shop:** boots, goalkeeper gloves, ball trails from chalk to gold dust and ten balls, one of them a cheese
+- **Also in the shop:** boots, goalkeeper gloves, ball trails from chalk to gold dust and ten balls
 
 ## Getting started
 

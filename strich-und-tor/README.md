@@ -30,6 +30,7 @@ Das Spiel spricht Deutsch und Englisch, umschalten geht oben im Startmenü.
 - **Auswechseln:** fünfmal pro Spiel. Frische Spieler sind schneller und schießen genauer.
 - **Dauer:** zwei Halbzeiten zu je zwei Minuten, mit Jubel und Pausen 3 bis 5 Minuten
 - **Wiederholung:** Jedes Tor läuft noch einmal in Zeitlupe. Ein Tipp überspringt sie.
+- **Nach dem Abpfiff:** „Das Rasenblatt“ berichtet über dein Spiel.
 
 ## Fünf Arten zu spielen
 
@@ -43,17 +44,8 @@ Das Spiel spricht Deutsch und Englisch, umschalten geht oben im Startmenü.
 <td width="50%" valign="top"><img src="docs/bilder/schnee.jpg" alt="Spiel auf verschneitem Rasen mit blauen Linien"><br><b>Freundschaftsspiel:</b> Gegner und Wetter aussuchen. Im Schnee wird der Ball langsam, im Regen schnell und rutschig.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/bilder/ziel.jpg" alt="Ein oranger Strich führt auf das goldene Ziel im Tor"><br><b>Zielschießen:</b> zehn Bälle, drei Ziele, keine Ausreden. Erst ist das Tor leer, dann kommt eine Mauer und am Ende der Torwart.</td>
-<td width="50%" valign="top"><img src="docs/bilder/feuer.jpg" alt="Der Ball fliegt mit Feuerschweif ins Tor, der Torwart streckt sich vergeblich"><br><b>Feuerschuss:</b> Fünf Pässe am Stück, dann brennt der nächste Schuss. Der Grillmeister am Würstchenstand ist begeistert.</td>
-</tr>
-</table>
-
-## Unsinn am Spielfeldrand
-
-<table>
-<tr>
-<td width="50%" valign="top"><img src="docs/bilder/ente.jpg" alt="Eine Entenmutter läuft mit ihren Küken über den Rasen"><br>Manchmal nimmt eine Entenfamilie die Abkürzung über den Platz. Antippen lohnt sich: Sie quakt zurück.</td>
-<td width="50%" valign="top"><img src="docs/bilder/zeitung.jpg" alt="Zeitung mit der Schlagzeile: Meine Elf schießt Polar Kickers bis zum Würstchenstand"><br>Nach dem Abpfiff berichtet „Das Rasenblatt“, und zu Toren, Pfosten und Regenwetter hat der Kommentator immer einen Spruch.</td>
+<td width="50%" valign="top"><img src="docs/bilder/ziel.jpg" alt="Ein oranger Strich führt auf das goldene Ziel im Tor"><br><b>Zielschießen:</b> zehn Bälle, drei Ziele. Erst ist das Tor leer, dann kommt eine Mauer und am Ende der Torwart.</td>
+<td width="50%" valign="top"><img src="docs/bilder/feuer.jpg" alt="Der Ball fliegt mit Feuerschweif ins Tor, der Torwart streckt sich vergeblich"><br><b>Feuerschuss:</b> Fünf Pässe am Stück, dann brennt der nächste Schuss. Er fliegt schneller und ist schwerer zu halten.</td>
 </tr>
 </table>
 
@@ -69,7 +61,7 @@ Das Spiel spricht Deutsch und Englisch, umschalten geht oben im Startmenü.
 | Siege in Folge | bis 1000 |
 | tägliches Geschenk | 1000 |
 | Zielschießen | 200 für je 1000 Punkte |
-| Erfolge: 20 Medaillen in Bronze, Silber und Gold | 500, 1500 und 5000 |
+| Erfolge: Medaillen in Bronze, Silber und Gold | 500, 1500 und 5000 |
 | drei Tagesaufgaben, Prämien in Turnier und Liga | dazu |
 
 ## Deine Mannschaft
@@ -78,17 +70,17 @@ Das Spiel spricht Deutsch und Englisch, umschalten geht oben im Startmenü.
 <tr>
 <td width="33%" valign="top"><img src="docs/bilder/verein.jpg" alt="Auswahl von Form und Muster des Wappens"><br><b>Wappen und Trikot:</b> Form, Muster, Symbol und Farben frei kombinieren</td>
 <td width="33%" valign="top"><img src="docs/bilder/frisur.jpg" alt="Ein Spieler probiert den Regenbogen-Iro an"><br><b>Frisuren:</b> anprobieren kostet nichts</td>
-<td width="33%" valign="top"><img src="docs/bilder/tor.jpg" alt="Sechs Spieler jubeln gemeinsam nach einem Tor"><br><b>Torjubel:</b> vom Luftsprung über den Ententanz bis zum Salto, die ganze Mannschaft macht mit</td>
+<td width="33%" valign="top"><img src="docs/bilder/tor.jpg" alt="Sechs Spieler jubeln gemeinsam nach einem Tor"><br><b>Torjubel:</b> vom Luftsprung bis zum Salto, die ganze Mannschaft macht mit</td>
 </tr>
 </table>
 
 Alle 18 Frisuren im Shop, von 500 bis 100.000 Münzen, Kurzhaar und Glatze sind umsonst:
 
-![Frisuren von Kurzhaar über Afro und Dreadlocks bis Badeente, Flammenkopf, Regenbogen-Iro und Goldkrone](docs/bilder/frisuren.jpg)
+![Frisuren von Kurzhaar über Afro und Dreadlocks bis Flammenkopf, Regenbogen-Iro und Goldkrone](docs/bilder/frisuren.jpg)
 
 - **Training für jeden Spieler:** Tempo, Schuss, Pass, Dribbling, Abwehr und Ausdauer in acht Stufen, beim Torwart Paraden, Herauslaufen und Abspiel
 - **Ausbau des Vereins:** Sponsor, Stadion, Große Ziele, Kraftraum, Pressing und Ruhiger Blick in je fünf Stufen
-- **Dazu im Shop:** Schuhe, Torwarthandschuhe, Ballschweife von Kreide bis Goldstaub und zehn Bälle, darunter ein Käse
+- **Dazu im Shop:** Schuhe, Torwarthandschuhe, Ballschweife von Kreide bis Goldstaub und zehn Bälle
 
 ## Starten
 
