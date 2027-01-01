@@ -231,6 +231,8 @@
 	const layer = (w, h) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; return cv; };
 	class Bild {
 		constructor(w, h) { this.w = w; this.h = h; this.hinten = layer(w, h); this.vorn = layer(w, h); this.bart = layer(w, h); this.schatten = layer(w, h); }
+		// Gibt den Speicher sofort frei. Tablets erlauben nur wenig Platz für Leinwände, danach bleibt das Bild leer.
+		frei() { for (const k of ['hinten', 'vorn', 'bart', 'schatten']) this[k].width = this[k].height = 0; }
 		// T: [Maßstab, x, y] der Ansicht
 		haare(st, T) {
 			const get = (cv) => { const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.w, this.h); c.setTransform(T[0], 0, 0, T[0], T[1], T[2]); return c; };
@@ -270,7 +272,7 @@
 		const w = cv.width, h = cv.height, c = cv.getContext('2d'), s = Math.min(w / (o.breite || 400), h / (o.hoehe || 470)), T = [s, w / 2, h * (o.mitte || 0.44)], b = new Bild(w, h);
 		c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = o.grund || '#ffd35c'; c.fillRect(0, 0, w, h);
 		if (o.grund !== null) { c.save(); c.translate(w / 2, h * 0.44); c.fillStyle = 'rgba(255,255,255,.2)'; for (let i = 0; i < 12; i++) { c.rotate(PI / 6); c.beginPath(); c.moveTo(0, 0); c.lineTo(w * 1.2, -w * 0.13); c.lineTo(w * 1.2, w * 0.13); c.fill(); } c.restore(); }
-		b.haare(st, T); c.setTransform(s, 0, 0, s, T[1], T[2]); b.mensch(c, k, st, T, { froh: true, by: 30, ...o.m }, o.cape || null, (h - T[2]) / s + 20); c.setTransform(1, 0, 0, 1, 0, 0); return cv;
+		b.haare(st, T); c.setTransform(s, 0, 0, s, T[1], T[2]); b.mensch(c, k, st, T, { froh: true, by: 30, ...o.m }, o.cape || null, (h - T[2]) / s + 20); c.setTransform(1, 0, 0, 1, 0, 0); b.frei(); return cv;
 	}
 
 	Object.assign(FS, { Bild, portrait, lock, malDeko: (c, a, x, y, f, k) => ding(c, DEKO, a, x, y, f, k), malKopf: (c, a, f) => KOPF[a](c, f), malBrille: brille, malDing: (c, a, x, y) => ding(c, DINGE, a, x, y), funkel, blase, INK, shade });

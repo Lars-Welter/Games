@@ -15,6 +15,7 @@ Friseurspiel für Tablet, Handy und Computer. Immer neue Kundinnen und Kunden se
 - **Styling:** Kamm, Lockenstab, Glätteisen, Kreppeisen, Gel, Spray und Glitzer. Gel hält nur in kurzen Haaren steil nach oben.
 - **Zöpfe und Schmuck:** Zopf, Flechtzopf und Dutt an drei Stellen, dazu Schleifen, Spangen, Blumen, Brillen, Hüte und mehr. Noch einmal antippen entfernt sie.
 - **Bärte:** Stoppeln, Schnurrbart, Kinnbart, Vollbart und langer Bart lassen sich rasieren, trimmen, färben und wachsen lassen.
+- **Rückgängig:** nimmt die letzten 60 Schritte zurück. Ein langer Strich zählt als mehrere Schritte.
 - **Tag:** fünf Kunden, danach eine Abrechnung. Mit der Zeit kommen schwierigere Wünsche und besondere Gäste wie der Löwe, der Yeti oder der Weihnachtsmann.
 - **Laden:** Farben, Werkzeuge, Schmuck, Wände, Umhänge und Einrichtung.
 - **Frei frisieren:** ohne Auftrag, mit allen Gästen zur Auswahl. Fotos kommen auf Wunsch ins Album.
