@@ -28,7 +28,7 @@ const PROJEKTE = [
 	},
 	{
 		ordner: "spiele/friseursalon/", name: "Friseursalon", art: "Spiel", bild: "friseursalon.jpg", stand: "friseursalon",
-		text: "Immer neue Kunden mit neuen Wünschen. Waschen, schneiden, färben, locken und flechten, und auch die Bärte kommen dran.",
-		en: "New customers with new wishes all the time. Wash, cut, dye, curl and braid their hair, and trim the beards too. In German.",
+		text: "Immer neue Kunden mit neuen Wünschen. Waschen, schneiden, färben, flechten und schminken, dazu den Salon umbauen und Geschichten vorlesen lassen.",
+		en: "New customers with new wishes all the time. Wash, cut, dye, braid and paint faces, redecorate the salon and have stories read to you.",
 	},
 ];

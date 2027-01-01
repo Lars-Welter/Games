@@ -24,6 +24,9 @@
 		const near = (px, py) => { const t = clamp((px - mx) * ux + (py - my) * uy, -half, half), a = px - mx - ux * t, b = py - my - uy * t; return a * a + b * b; }; // Abstand zum Weg des Werkzeugs
 		if (art === 'dusche' || art === 'handtuch') st.schaum = st.schaum.filter((b) => (b[0] - x) ** 2 + (b[1] - y) ** 2 > (r + 6) ** 2);
 		if (art === 'shampoo') ev.schaum = 0;
+		const amBart = (art === 'maschine' || art === 'rasierer') && st.s.some((s) => s.z === 'bart' && near(s.x, s.y) < (r + 7) ** 2); // dann bleiben die Haare daneben verschont
+		// Was hinten wächst, schert man am Kopf mit. Neben dem Hals nur, wenn die Seiten schon kurz sind, sonst kostet die Bartrasur die Frisur.
+		const kurzeSeite = [-1, 1].map((o) => { const l = st.s.filter((s) => s.z === 'vorn' && s.phi * o > 0.9); return l.filter((s) => s.len > 45).length < l.length * 0.4; });
 		for (const s of st.s) {
 			let first = -1, cnt = 0, dmin = 1e9; const P = s.pts;
 			for (let i = 0; i <= s.n; i++) { const d = near(P[2 * i], P[2 * i + 1]); if (d < r2) { if (first < 0) first = i; cnt++; dmin = Math.min(dmin, d); } }
@@ -31,13 +34,13 @@
 			if (first < 0 && !hidden) continue;
 			const each = (fn) => { for (let i = Math.max(0, first - 1); i <= Math.min(N - 1, s.n); i++) if (near(P[2 * i], P[2 * i + 1]) < r2) fn(i); };
 			// Maschine und Rasierer scheren, wo die Haare wachsen. Was von oben darüberhängt, bleibt stehen.
-			const wurzel = () => hidden || s.z === 'hinten' || near(s.x, s.y) < (r + 7) ** 2;
+			const wurzel = () => (s.z === 'hinten' ? (y < 38 && !amBart) || kurzeSeite[s.x < 0 ? 0 : 1] : near(s.x, s.y) < (r + 7) ** 2);
 			ev.hit += cnt; const vorher = s.len;
 			const near01 = first < 0 ? 0.6 : 1 - Math.sqrt(dmin) / r;
 			switch (art) {
 				case 'schere': if (first > 0 && s.len > first * L - 4) abschneiden(s, Math.max(6, first * L - 4), ev.weg); break;
-				case 'maschine': { const g = STUFEN[o.stufe || 'kurz'] + (s.r - 0.5) * 3; if (wurzel()) abschneiden(s, g, ev.weg); else if (first * L > 130) abschneiden(s, first * L, ev.weg); break; }
-				case 'rasierer': if (wurzel()) abschneiden(s, 0, ev.weg); else if (first * L > 130) abschneiden(s, first * L, ev.weg); break;
+				case 'maschine': { const g = STUFEN[o.stufe || 'kurz'] + (s.r - 0.5) * 3; if (wurzel()) abschneiden(s, g, ev.weg); else if (first * L > 130 && !amBart) abschneiden(s, first * L, ev.weg); break; }
+				case 'rasierer': if (wurzel()) abschneiden(s, 0, ev.weg); else if (first * L > 130 && !amBart) abschneiden(s, first * L, ev.weg); break;
 				case 'trank': { if (s.len < 1) for (let i = 0; i < N; i++) s.col.set(rgb(st.natur), 3 * i); const lim = s.z === 'bart' ? (s.lippe ? 34 : 130) : s.z === 'hinten' ? 260 : MAX; if (s.len < lim) { s.len = Math.min(lim, s.len + dt * (50 + 60 * near01)); ev.waechst = true; } break; }
 				case 'farbe': {
 					const c = o.regenbogen ? null : o.farbe === 'natur' ? rgb(st.natur) : rgb(o.farbe), k = Math.min(1, dt * 14);
@@ -104,6 +107,7 @@
 
 	// ---------- Eine Wunschfrisur fertig herstellen (für das Wunschbild und als Gegenprobe zur Bewertung) ----------
 	const level = (s, y) => FS.lenToY(s, y);
+	const sprung = (s) => 26 * Math.max(...s.cu); // Locken springen nach dem Schnitt hoch und gelten deshalb nicht als zu kurz
 	function ziel(s, w) { // [von, bis, am besten], null: egal
 		if (s.z === 'bart') return !w.bart ? null : w.bart === 'kurz' ? [6, 28, 14] : w.bart === 'ab' || (w.bart === 'schnurr' && !s.lippe) ? [0, 2, 0] : s.lippe ? [14, 60, 30] : [58, 200, 92];
 		const back = s.z === 'hinten';
@@ -115,8 +119,8 @@
 			case 'glatze': return back ? [0, 45, 0] : [0, 2, 0];
 			case 'stoppel': return back ? [0, 45, 0] : [5, 18, 10];
 			case 'kurz': return back ? [0, 55, 30] : [18, 52, 34];
-			case 'kinn': { const v = level(s, 108); return [Math.max(20, v - 34), v + 32, v]; }
-			case 'schulter': { const v = level(s, 168); return [v - 38, v + 38, v]; }
+			case 'kinn': { const v = level(s, 108); return [Math.max(20, v - 34 - sprung(s)), v + 32, v]; }
+			case 'schulter': { const v = level(s, 168); return [v - 38 - sprung(s), v + 38, v]; }
 			case 'lang': { const v = back ? 190 : Math.min(level(s, 262), MAX * 0.78); return [v * 0.76, 999, v]; }
 		}
 		return null;
@@ -143,6 +147,7 @@
 		for (const [art, n, f] of w.deko || []) for (let i = 0; i < n; i++) { const p = [[-58, -78], [62, -74], [4, -104], [-86, -36], [88, -34]][i + (st.deko.length ? 1 : 0)] || [0, -100]; st.deko.push({ art, x: p[0], y: p[1], farbe: f || '#f0386b' }); }
 		if (w.kopf) st.kopf = { art: w.kopf, farbe: w.kopffarbe || '#ffc531' };
 		if (w.brille) st.brille = { art: 'brille', farbe: w.brille };
+		if (w.schminke) { const q = w.schminke; st.schminke = { ...q }; if (q.motiv) st.schminke.motiv = { art: q.motiv, farbe: q.farbe || '#f0386b' }; delete st.schminke.farbe; }
 		return FS.settle(st);
 	}
 
@@ -162,13 +167,14 @@
 		if (w.farbe) {
 			const f = w.farbe, list = f.bart ? bart : S.filter((s) => s.z !== 'bart' && s.len > 0), H = (c) => (c === 'natur' ? rgb(st.natur) : rgb(c)), like = (s, i, c) => Math.hypot(s.col[3 * i] - c[0], s.col[3 * i + 1] - c[1], s.col[3 * i + 2] - c[2]) < 75;
 			const c1 = f.f && H(f.f), ratio = (pick, c) => { let a = 0, b = 0; for (const s of list) for (let i = sichtbar(s); i < s.n; i++) if (pick(s, (i + 0.5) * L / s.len)) { b++; if (like(s, i, c(s))) a++; } return b ? a / b : 0; };
-			if (f.art === 'spitzen') add('farbe', Math.min(ratio((s, u) => u > 0.72, () => c1) / 0.82, 1.45 - ratio((s, u) => u < 0.4, () => c1)));
-			else if (f.art === 'haelfte') { const c2 = H(f.f2); add('farbe', ratio((s, u) => Math.abs(s.x) > 12 || u > 0.4, (s) => (s.x < 0 ? c1 : c2)) / 0.85); } else if (f.art === 'straehnen') { let k = 0, n = 0; for (const s of vorn) if (s.len > 20) { n++; let a = 0; for (let i = 0; i < s.n; i++) a += like(s, i, c1); if (a / s.n > 0.45) k++; } const q = n ? k / n : 0; add('farbe', q < 0.12 ? q / 0.12 : q > 0.65 ? 1.6 - q : 1); } else if (f.art === 'regenbogen') { const bins = Array(8).fill(0); let n = 0; for (const s of list) for (let i = sichtbar(s); i < s.n; i++) { const [r, g, b] = [0, 1, 2].map((j) => s.col[3 * i + j]), mx = Math.max(r, g, b), mn = Math.min(r, g, b); n++; if (mx - mn < 90) continue; const h = mx === r ? ((g - b) / (mx - mn) + 6) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4; bins[Math.floor(h / 6 * 8) % 8]++; } add('farbe', Math.min(bins.filter((b) => b > n * 0.05).length / 4, bins.reduce((a, b) => a + b, 0) / (n * 0.75 || 1))); } else add('farbe', (ratio(() => true, () => c1) / 0.86));
+			if (f.art === 'spitzen') add('farbe', Math.min(ratio((s, u) => u > 0.8, () => c1) / 0.8, 1.45 - ratio((s, u) => u < 0.4, () => c1)));
+			else if (f.art === 'haelfte') { const c2 = H(f.f2); add('farbe', ratio((s, u) => Math.abs(s.x) > 12 || u > 0.4, (s) => (s.x < 0 ? c1 : c2)) / 0.85); } else if (f.art === 'straehnen') { let k = 0, n = 0; for (const s of vorn) if (s.len > 20) for (let i = 0; i < s.n; i++) { n++; k += like(s, i, c1); } const q = n ? k / n : 0; add('farbe', q < 0.12 ? q / 0.12 : q > 0.8 ? 1.75 - q : 1); } else if (f.art === 'regenbogen') { const bins = Array(8).fill(0); let n = 0; for (const s of list) for (let i = sichtbar(s); i < s.n; i++) { const [r, g, b] = [0, 1, 2].map((j) => s.col[3 * i + j]), mx = Math.max(r, g, b), mn = Math.min(r, g, b); n++; if (mx - mn < 90) continue; const h = mx === r ? ((g - b) / (mx - mn) + 6) % 6 : mx === g ? (b - r) / (mx - mn) + 2 : (r - g) / (mx - mn) + 4; bins[Math.floor(h / 6 * 8) % 8]++; } add('farbe', Math.min(bins.filter((b) => b > n * 0.05).length / 4, bins.reduce((a, b) => a + b, 0) / (n * 0.75 || 1))); } else add('farbe', (ratio(() => true, () => c1) / 0.86));
 		}
 		if (w.zopf) { const k = Object.keys(w.zopf); add('zopf', mean(k.map((q) => (st.ties[q] && st.ties[q].art === w.zopf[q] ? 1 : st.ties[q] ? 0.35 : 0)))); }
 		(w.deko || []).forEach(([art, n], i) => add('deko' + i, st.deko.filter((d) => d.art === art).length / n));
 		if (w.kopf) add('kopf', st.kopf && st.kopf.art === w.kopf ? 1 : 0);
 		if (w.brille) add('brille', st.brille ? 1 : 0);
+		for (const q of ['motiv', 'lippen', 'lid', 'rouge', 'maske']) if (w.schminke && w.schminke[q]) { const da = (st.schminke || {})[q]; add(q, da && (q !== 'motiv' || da.art === w.schminke.motiv) ? 1 : 0); }
 		if (w.glitzer) add('glitzer', mean(S.filter((s) => s.z !== 'bart').map((s) => s.glit > 0.4 ? 1 : 0)) / 0.8);
 		if (w.bart) add('bart', score(bart.filter((s) => ziel(s, w))));
 		const wet = mean(S.filter((s) => s.len > 5).map((s) => s.wet)), foam = mean(S.map((s) => s.foam));

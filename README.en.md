@@ -34,25 +34,25 @@ Feed, wash and comfort six animals and play with them. Take good care of them an
 <b><a href="https://lerex.org/spiele/tierhof/">Play now</a></b> · <a href="tierhof/">Pictures and details (German)</a></td>
 </tr>
 <tr>
-<td width="50%"><a href="friseursalon/"><img src="startseite/bilder/friseursalon.jpg" alt="Customer with rainbow curls in the mirror, next to photos of a mohawk and a lioness in pink"></a></td>
-<td width="50%" valign="top"><h3><a href="friseursalon/">Friseursalon</a> (Hair Salon)</h3>
+<td width="50%"><a href="friseursalon/README.en.md"><img src="startseite/bilder/friseursalon.jpg" alt="Customer with rainbow curls in the mirror, next to photos of a mohawk and a lioness in pink"></a></td>
+<td width="50%" valign="top"><h3><a href="friseursalon/README.en.md">Friseursalon</a> (Hair Salon)</h3>
 Wash, cut, dye, braid and shave. Every strand moves on its own, and every customer has a wish.
-<ul><li>around 40 requested hairstyles</li><li>guests such as a lion, a yeti and Santa Claus</li><li>up to 16 colours, rainbow included</li><li>free styling without a customer, in German</li></ul>
-<b><a href="https://lerex.org/spiele/friseursalon/">Play now</a></b> · <a href="friseursalon/">Pictures and details (German)</a></td>
+<ul><li>50 requested hairstyles and guests from a lion to a robot</li><li>redecorate the salon: shark chair, octopus, wallpapers, views</li><li>eight stories that can be read aloud</li><li>in English and German</li></ul>
+<b><a href="https://lerex.org/spiele/friseursalon/">Play now</a></b> · <a href="friseursalon/README.en.md">Pictures and details</a></td>
 </tr>
 </table>
 
 ## At a glance
 
-| | [Blue World](blue-world/README.en.md) | [Strich und Tor](strich-und-tor/README.en.md) | [Mein Tierhof](tierhof/) | [Friseursalon](friseursalon/) |
+| | [Blue World](blue-world/README.en.md) | [Strich und Tor](strich-und-tor/README.en.md) | [Mein Tierhof](tierhof/) | [Friseursalon](friseursalon/README.en.md) |
 | --- | --- | --- | --- | --- |
 | **Type** | Jumping and fighting | Football | Animal care | Hairdressing |
 | **Controls** | Keyboard, gamepad or on-screen buttons | Finger or mouse | Finger or mouse | Finger or mouse |
 | **One round** | one level | 3 to 5 minutes | as long as you like | a day with five customers |
 | **For two** | yes, with Lotte Longear | penalty shoot-out on one device | in turns, with three save slots | single player |
-| **Languages** | English, German | English, German | German | German |
+| **Languages** | English, German | English, German | German | English, German |
 
-On [lerex.org](https://lerex.org/) the button at the top right switches between German and English. Blue World and Strich und Tor follow your choice.
+On [lerex.org](https://lerex.org/) the button at the top right switches between German and English. Blue World, Strich und Tor and Friseursalon follow your choice.
 
 ## Playing offline
 

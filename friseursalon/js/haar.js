@@ -45,7 +45,7 @@
 	}
 	// o: { farbe, laenge, struktur: 'glatt'|'wellen'|'locken'|'afro', bart: siehe unten, maehne, dreck, knoten, seed }
 	function neu(o = {}) {
-		const st = { natur: o.farbe || '#6b3f26', s: [], ties: {}, bandfarbe: '#f0386b', deko: [], kopf: null, brille: null, schaum: [], dinge: [], maehne: !!o.maehne };
+		const st = { natur: o.farbe || '#6b3f26', s: [], ties: {}, bandfarbe: '#f0386b', deko: [], kopf: null, brille: null, schaum: [], dinge: [], schminke: {}, maehne: !!o.maehne };
 		let id = 1;
 		const add = (...a) => { const s = strand(id++, ...a); lay(s); st.s.push(s); return s; };
 		for (let r = 0; r < 2; r++) for (let i = 0; i < 13; i++) { const u = (i + (r ? 0.5 : 0)) / 12.5 * 2 - 1; add('hinten', u * 82, 34 - r * 16 - Math.abs(u) * 10, u, 1, 21); }
@@ -168,8 +168,8 @@
 	const settle = (st, sec = 3) => { for (let t = 0; t < sec; t += 0.05) step(st, 0.05); for (const s of st.s) { s.ww = s.wv = 0; form(st, s, 0); } return st; };
 
 	const KEYS = ['ang', 'cu', 'kr', 'col'], VALS = ['len', 'wet', 'foam', 'dirt', 'knot', 'gel', 'spray', 'glit', 'vol', 'ab'];
-	function snap(st) { return { s: st.s.map((s) => { const o = {}; for (const k of KEYS) o[k] = s[k].slice(); for (const k of VALS) o[k] = s[k]; return o; }), rest: JSON.stringify([st.ties, st.deko, st.kopf, st.brille, st.schaum, st.dinge]) }; }
-	function back(st, q) { q.s.forEach((o, i) => { const s = st.s[i]; for (const k of KEYS) s[k].set(o[k]); for (const k of VALS) s[k] = o[k]; }); [st.ties, st.deko, st.kopf, st.brille, st.schaum, st.dinge] = JSON.parse(q.rest); }
+	function snap(st) { return { s: st.s.map((s) => { const o = {}; for (const k of KEYS) o[k] = s[k].slice(); for (const k of VALS) o[k] = s[k]; return o; }), rest: JSON.stringify([st.ties, st.deko, st.kopf, st.brille, st.schaum, st.dinge, st.schminke || {}]) }; }
+	function back(st, q) { q.s.forEach((o, i) => { const s = st.s[i]; for (const k of KEYS) s[k].set(o[k]); for (const k of VALS) s[k] = o[k]; }); [st.ties, st.deko, st.kopf, st.brille, st.schaum, st.dinge, st.schminke] = JSON.parse(q.rest); }
 
 	Object.assign(FS, { L, N, MAX, RX, RY, CY, DOWN, LEVEL, SEITEN, clamp, lerp, turn, rng, noise, rgb, neu, form, step, settle, eff, lenToY, tiePos, zopfweg, assign, snap, back });
 })();
