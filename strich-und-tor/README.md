@@ -26,6 +26,7 @@ Das Spiel spricht Deutsch und Englisch, umschalten geht oben im Startmenü.
 - **Schon unterwegs weiterzeichnen:** Solange der Ball rollt, darfst du den nächsten Strich ziehen. Er wird direkt gespielt oder geköpft.
 - **Einfach oder normal:** Im einfachen Modus wartet das Spiel, sobald dein Spieler den Ball hat. „Laufen“ lässt es kurz weitergehen,
   und die Gegner sind vorsichtiger. Umschalten geht vor dem Spiel und im Pausenmenü.
+- **Einwürfe:** Der Ball liegt über dem Kopf, drei Mitspieler bieten sich an. Zieh dorthin, wohin du werfen willst.
 - **Fouls:** Nach einem Foul gibt es Freistoß, im Strafraum Elfmeter. Steht eine Mauer im Weg, hilft nur die Kurve.
 - **Auswechseln:** fünfmal pro Spiel. Frische Spieler sind schneller und schießen genauer.
 - **Dauer:** zwei Halbzeiten zu je zwei Minuten, mit Jubel und Pausen 3 bis 5 Minuten
@@ -69,7 +70,7 @@ Das Spiel spricht Deutsch und Englisch, umschalten geht oben im Startmenü.
 <table>
 <tr>
 <td width="33%" valign="top"><img src="docs/bilder/verein.jpg" alt="Auswahl von Form und Muster des Wappens"><br><b>Wappen und Trikot:</b> Form, Muster, Symbol und Farben frei kombinieren</td>
-<td width="33%" valign="top"><img src="docs/bilder/frisur.jpg" alt="Ein Spieler probiert den Regenbogen-Iro an"><br><b>Frisuren:</b> anprobieren kostet nichts</td>
+<td width="33%" valign="top"><img src="docs/bilder/frisur.jpg" alt="Ein Spieler probiert den Regenbogen-Iro an"><br><b>Spieler:</b> Junge oder Mädchen, Frisuren anprobieren kostet nichts</td>
 <td width="33%" valign="top"><img src="docs/bilder/tor.jpg" alt="Sechs Spieler jubeln gemeinsam nach einem Tor"><br><b>Torjubel:</b> vom Luftsprung bis zum Salto, die ganze Mannschaft macht mit</td>
 </tr>
 </table>
