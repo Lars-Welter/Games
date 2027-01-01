@@ -34,7 +34,7 @@ Object.assign(MODES,{
     enter(){this.round=0;this.pos=[0,1,2];this.next()},
     get gap(){return min(230,V.w*.31)},px(i){return V.w/2+(i-1)*this.gap},
     next(){this.cat=Math.floor(rnd(0,3));this.st='show';this.t=0;this.open=[0,0,0];this.pos=[0,1,2];this.sw=null;this.left=3+this.round},
-    down(){if(this.st!=='pick'||this.over)return;for(let i=0;i<3;i++)if(near(this.px(this.pos[i]),G-60,this.gap*.48)){if(i===this.cat){this.st='found';this.t=0;this.n++;hearts(ptr.x,G-160,5);snd.star();snd.cat();bump('karton');if(this.n>=4)win('Immer gefunden!',{spass:45,wach:-5},4)}else{this.open[i]=1;snd.no();toast('Hier nicht! Such weiter.',900)}return}},
+    down(){if(this.st!=='pick'||this.over)return;for(let i=0;i<3;i++)if(near(this.px(this.pos[i]),G-60,this.gap*.48)){if(i===this.cat){this.st='found';this.t=0;this.n++;hearts(ptr.x,G-160,5);snd.star();snd.cat();bump('karton');if(this.n>=4)win('Immer gefunden!',{spass:45,wach:-5},4)}else{this.open[i]=1;snd.no();toast(pick(['Leer! Nur Luft drin.','Kuckuck? Keiner da!','Hier wohnt niemand.']),900)}return}},
     update(dt){
       if(this.over)return;this.t+=dt;const c0=this.cat;
       if(this.st==='show'){this.open[c0]=clamp(this.t*3)*clamp((1.7-this.t)*4);if(this.t>1.8){this.open[c0]=0;this.st='mix'}hint('Schau genau, wo sich die Katze versteckt!',this.n/4)}
@@ -49,6 +49,7 @@ Object.assign(MODES,{
     bg:'teich',world:true,
     enter(){this.hx=V.w*.55;this.hy=G-240;this.f=[];for(let i=0;i<7;i++)this.spawn(rnd(0,V.w));this.on=null;this.boot=0},
     get top(){return G-236},
+    resize(){this.on=null;this.f=[];for(let i=0;i<7;i++)this.spawn(rnd(0,V.w));this.hx=V.w*.55;this.hy=G-240},
     spawn(x){const d=Math.random()<.5?1:-1;this.f.push({x:x??(d>0?-50:V.w+50),y:rnd(G-180,V.h-70),d,v:rnd(45,105)*EASY(),k:Math.random()<.13?'boot':pick(['#ff8a5a','#ffd447','#62c4ec','#ff7fb0','#8fdc7c','#b48cf0']),s:rnd(.75,1.15)})},
     update(dt){
       const aim=ptr.down&&!this.on&&!this.over,ty=aim?clamp(ptr.y,this.top,V.h-50):this.top;
@@ -56,7 +57,7 @@ Object.assign(MODES,{
       this.hy+=clamp((ty-this.hy)*4,-(this.on?300:420),330)*dt;
       for(const f of this.f){if(f===this.on){f.x=this.hx;f.y=this.hy+26;continue}f.x+=f.d*f.v*dt;f.y+=sin(T*2+f.v)*8*dt;
         if(!this.on&&!this.over&&this.hy>this.top+30&&Math.hypot(f.x-f.d*-20-this.hx,f.y-this.hy)<34){this.on=f;snd.splash();dots(this.hx,this.hy,'#d3f0fd',6,{g:-200})}}
-      if(this.on&&this.hy<this.top+12){const f=this.on;this.on=null;this.f=this.f.filter(o=>o!==f);if(f.k==='boot'){toast('Oh, ein alter Stiefel! Ab in den Müll.',1300);snd.no();bump('stiefel')}else{this.n++;bump('fische');hearts(this.hx,this.top,3);snd.star();if(this.n>=6)win('So viele Fische!',{spass:42,satt:16,wach:-6},4)}}
+      if(this.on&&this.hy<this.top+12){const f=this.on;this.on=null;this.f=this.f.filter(o=>o!==f);if(f.k==='boot'){toast(pick(['Ein Stiefel! Der riecht nach Käse.','Ein Stiefel! Wo ist der zweite?']),1300);snd.no();bump('stiefel')}else{this.n++;bump('fische');hearts(this.hx,this.top,3);snd.star();if(this.n>=6)win('So viele Fische!',{spass:42,satt:16,wach:-6},4)}}
       this.f=this.f.filter(f=>f.x>-90&&f.x<V.w+90);while(this.f.length<7)this.spawn();
       if(!this.over)hint(this.on?'Du hast etwas! Zieh es hoch!':'Halte gedrückt und lenke den Haken zu den Fischen!',this.n/6);
     },
@@ -136,13 +137,14 @@ Object.assign(MODES,{
     }
   },
   stall:{ /* Ausmisten */
-    enter(){this.ph=0;const w=V.w>760;this.sp=[...Array(6).keys()].map(i=>({x:V.w*(.12+(i%3)*(w?.2:.22)+seed(i+5)*.06),y:G-34+Math.floor(i/3)*62+seed(i)*14,v:1}));this.hold=null},
+    enter(){this.ph=0;this.sp=[...Array(6).keys()].map(i=>({i,v:1}));this.hold=null;this.resize()},
+    resize(){const w=V.w>760;this.hold=null;this.sp.forEach((s,i)=>this.ph?(s.x=V.w*(.13+(i%4)*.24),s.y=G-20+Math.floor(i/4)*58):(s.x=V.w*(.12+(i%3)*(w?.2:.22)+seed(i+5)*.06),s.y=G-34+Math.floor(i/3)*62+seed(i)*14))},
     get bx(){return V.w*(V.w>760?.79:.8)},
     down(){if(this.ph||this.over)return;let b=null,d=72;for(const s of this.sp)if(s.v&&Math.hypot(s.x-ptr.x,s.y-ptr.y)<d){d=Math.hypot(s.x-ptr.x,s.y-ptr.y);b=s}if(b){this.hold=b;snd.dig()}},
     up(){if(this.hold){this.hold.y=clamp(this.hold.y,G-60,V.h-120);this.hold=null}},
     update(dt){
       if(this.over)return;
-      if(!this.ph){const h=this.hold;if(h){h.x=ptr.x;h.y=ptr.y;if(near(this.bx,G-50,96)){h.v=0;this.hold=null;this.n++;snd.dig();dots(this.bx,G-90,'#8d5733',6);bump('mist');if(this.n>=6){this.ph=1;snd.star();toast('Jetzt kommt frisches Stroh!',1300);this.sp=[...Array(8).keys()].map(i=>({x:V.w*(.13+(i%4)*.24),y:G-20+Math.floor(i/4)*58,v:1}))}}}
+      if(!this.ph){const h=this.hold;if(h){h.x=ptr.x;h.y=ptr.y;if(near(this.bx,G-50,96)){h.v=0;this.hold=null;this.n++;snd.dig();dots(this.bx,G-90,'#8d5733',6);bump('mist');if(this.n>=6){this.ph=1;snd.star();toast('Jetzt kommt frisches Stroh!',1300);this.sp=[...Array(8).keys()].map(()=>({v:1}));this.resize()}}}
         hint('Zieh den Mist mit der Gabel in die Schubkarre!',this.n/6)}
       else{const m=rubbed();let l=0;for(const s of this.sp){if(ptr.down&&s.v>0&&near(s.x,s.y,75)){s.v=max(0,s.v-m/170);if(Math.random()<.35)dots(ptr.x,ptr.y,'#f2cf62',2);if(this.k=(this.k||0)+1,this.k%8===0)hiss(.08,3200,.08);if(!s.v)snd.pop()}l+=s.v}hint('Verteile das frische Stroh: wisch über den Boden!',1-l/8);if(l<=0)win('Der Stall ist blitzsauber!',{sauber:42,spass:6},4)}
     },
@@ -156,12 +158,13 @@ Object.assign(MODES,{
     }
   },
   harvest:{ /* Möhren gießen und ziehen */
-    enter(){const w=V.w>760;this.sp=[...Array(8).keys()].map(i=>({x:V.w/2+((i%4)-1.5)*min(170,(V.w-60)/4),y:G-(w?26:40)+Math.floor(i/4)*76,g:0,w:0,p:0,big:i===5}));this.cur=null;this.eat=0},
+    enter(){this.sp=[...Array(8).keys()].map(i=>({g:0,w:0,p:0,big:i===5}));this.cur=null;this.eat=0;this.resize()},
+    resize(){const w=V.w>760;this.up();this.sp.forEach((s,i)=>{s.x=V.w/2+((i%4)-1.5)*min(170,(V.w-60)/4);s.y=G-(w?26:40)+Math.floor(i/4)*76})},
     down(){if(this.over)return;let b=null,d=70;for(const s of this.sp)if(!s.d&&Math.hypot(s.x-ptr.x,(s.y-20)-ptr.y)<d){d=Math.hypot(s.x-ptr.x,s.y-20-ptr.y);b=s}if(!b)return;if(!b.w){b.w=1;b.t=.9;snd.splash()}else if(b.g>=1){this.cur=b;this.y=ptr.y}},
     up(){if(this.cur){this.cur.p=0;this.cur=null}},
     update(dt){
       if(this.over)return;this.eat-=dt;for(const s of this.sp){if(s.t>0){s.t-=dt;if(Math.random()<.5)dots(s.x+rnd(-20,20),s.y-50,'#4bb8ee',1,{v:20,g:900})}if(s.w&&s.g<1)s.g=min(1,s.g+dt*.55)}
-      const q=this.cur;if(q){q.p=clamp((this.y-ptr.y)/70);if(q.p>=1){q.d=1;this.cur=null;this.n++;bump('moehren');snd.star();dots(q.x,q.y,'#96603b',10);puff(q.x,q.y-60,'carrot',1,{s:q.big?1.5:.8,l:1.3,up:-190});this.eat=1.2;face.happy=1.2;if(q.big)toast('Eine Riesenmöhre!',1100);if(this.n>=8)win('Eine tolle Ernte!',{spass:42,satt:20,wach:-6},4)}}
+      const q=this.cur;if(q){q.p=clamp((this.y-ptr.y)/70);if(q.p>=1){q.d=1;this.cur=null;this.n++;bump('moehren');snd.star();dots(q.x,q.y,'#96603b',10);puff(q.x,q.y-60,'carrot',1,{s:q.big?1.5:.8,l:1.3,up:-190});this.eat=1.2;face.happy=1.2;if(q.big)toast('Hau ruck! Eine Riesenmöhre!',1100);if(this.n>=8)win('Eine tolle Ernte!',{spass:42,satt:20,wach:-6},4)}}
       if(!this.over){const dry=this.sp.some(s=>!s.w);hint(dry?'Tippe auf die Pflänzchen, um sie zu gießen!':'Zieh die reifen Möhren nach oben heraus!',this.n/8)}
     },
     draw(){
@@ -174,8 +177,9 @@ Object.assign(MODES,{
     }
   },
   eggs:{ /* Eier suchen */
-    enter(){const w=V.w>760,n=9,id=[...Array(n).keys()].sort(()=>Math.random()-.5);this.sp=[...Array(n).keys()].map(i=>({i,x:V.w*(w?.14+(i%5)*.18+(i>4?.09:0):.16+(i%3)*.34),y:w?(i>4?G+34:G-86):G-150+Math.floor(i/3)*92,k:['korb','busch','topf','eimer','heu'][i%5],e:id.indexOf(i)<6,o:0,sh:0}));this.hx=V.w/2;this.tx=V.w/2;this.walk=0},
-    down(){if(this.over)return;let b=null,d=78;for(const s of this.sp)if(!s.o){const u=Math.hypot(s.x-ptr.x,s.y-30-ptr.y);if(u<d){d=u;b=s}}if(!b)return;b.o=1;this.tx=b.x-60;if(b.e){this.n++;bump('eier');snd.star();puff(b.x,b.y-50,'egg',1,{s:.9,l:1.3,up:-150});if(Math.random()<.5)snd.hen();if(this.n>=6)win('Alle Eier gefunden!',{spass:45,wach:-6},4)}else{const m=pick(['worm','feather','leaf']);puff(b.x,b.y-50,m,1,{s:.7,up:-140});snd.no();toast(m==='worm'?'Nur ein Regenwurm!':m==='feather'?'Nur eine Feder!':'Nur ein Blatt!',900)}},
+    enter(){const n=9,id=[...Array(n).keys()].sort(()=>Math.random()-.5);this.sp=[...Array(n).keys()].map(i=>({i,k:['korb','busch','topf','eimer','heu'][i%5],e:id.indexOf(i)<6,o:0,sh:0}));this.walk=0;this.resize()},
+    resize(){const w=V.w>760;this.hx=this.tx=V.w/2;for(const s of this.sp){const i=s.i;s.x=V.w*(w?.14+(i%5)*.18+(i>4?.09:0):.16+(i%3)*.34);s.y=w?(i>4?G+34:G-86):G-150+Math.floor(i/3)*92}},
+    down(){if(this.over)return;let b=null,d=78;for(const s of this.sp)if(!s.o){const u=Math.hypot(s.x-ptr.x,s.y-30-ptr.y);if(u<d){d=u;b=s}}if(!b)return;b.o=1;this.tx=b.x-60;if(b.e){this.n++;bump('eier');snd.star();puff(b.x,b.y-50,'egg',1,{s:.9,l:1.3,up:-150});if(Math.random()<.5)snd.hen();if(this.n>=6)win('Alle Eier gefunden!',{spass:45,wach:-6},4)}else{const m=pick(['worm','feather','leaf']);puff(b.x,b.y-50,m,1,{s:.7,up:-140});snd.no();toast(m==='worm'?'Hallo, Regenwurm! Du bist kein Ei.':m==='feather'?'Nur eine Feder!':'Nur ein Blatt!',900)}},
     update(dt){const d=this.tx-this.hx;if(abs(d)>8){this.dir=d>0?1:-1;this.hx+=this.dir*min(abs(d),260*dt);this.walk+=dt*260/(min(.74,A.s*.7)*HUHN.weg)*TAU;this.mv=1}else this.mv=0;for(const s of this.sp)if(!s.o&&s.e&&Math.random()<dt*.22*(2-EASY()))s.sh=.5;for(const s of this.sp)s.sh-=dt;if(!this.over)hint('Wo sind die Eier versteckt? Achte auf das Wackeln!',this.n/6)},
     draw(){
       const it=s=>at(s.x,s.y,()=>{shadow(46,8);if(s.o&&s.e)at(0,-28,I.egg,.6);
@@ -203,6 +207,42 @@ Object.assign(MODES,{
       hint(this.st==='you'?'Jetzt du! Spiel die Melodie nach.':this.st==='ok'?'Richtig!':`Hör gut zu, ${me().name} singt vor!`,this.n/4)},
     draw(){const sing=this.st==='play'&&this.lit>=0;pet('parrot','sit',me(),faceOf({mouth:sing?.9:0,flap:sing||this.st==='ok',eye:this.st==='ok'||this.over?'happy':'open',tilt:sing?sin(T*9)*.12:0}),A.x,A.y-86,A.s*.78);
       for(let i=0;i<5;i++){const[x,y]=this.xy(i),k=this.N[i][1],on=this.lit===i;at(x,y,()=>{E(0,14,46,16,'#4b2a3d26');if(on)glow(0,-10,92,k);EB(0,on?2:-4,46,38,k,mix(k,INK,.32),0,on?.75:.4);E(-14,on?-14:-20,13,7,'#ffffff90',-.4);at(0,on?4:-2,()=>{D('M-6,16 L-6,-18 L16,-23 L16,10',null,'#fff',6);E(-12,17,9,7,'#fff',-.3);E(10,11,9,7,'#fff',-.3)},.8)},on?1.12:1)}}
+  },
+  memo:{ /* Paare finden */
+    BILDER:['heart','star','carrot','fish','bone','egg','clover','moon','apple','ball','feather','banana'],
+    enter(){const n=S.level==='leicht'?4:S.level==='schwer'?8:6,b=[...this.BILDER].sort(()=>Math.random()-.5).slice(0,n);this.goal=n;this.k=[...b,...b].sort(()=>Math.random()-.5).map(i=>({i,o:0,auf:true,da:0}));this.zeig=1.9+n*.12;this.a=null;this.b=null;this.warte=0;this.sing=0},
+    get m(){const w=V.w>760,z=this.k.length/4,x0=w?V.w*.3:8,bw=w?min(V.w*.66,760):V.w-16,y0=topH+(w?12:G-topH>470?150:12),h=G+26-y0,g=min(bw/4,h/z/1.06,168);return{g,x:x0+(w?(V.w*.68-g*4)/2:(bw-g*4)/2)+g/2,y:y0+max(0,(h-g*1.06*z)/2)+g*.53}},
+    xy(i){const q=this.m;return[q.x+(i%4)*q.g,q.y+(i>>2)*q.g*1.06]},
+    down(){if(this.over||this.zeig>0||this.b)return;const q=this.m;const i=this.k.findIndex((k,i)=>{const[x,y]=this.xy(i);return abs(ptr.x-x)<q.g*.5&&abs(ptr.y-y)<q.g*.53});const k=this.k[i];if(!k||k.auf)return;k.auf=true;snd.pop();
+      if(!this.a){this.a=k;return}this.b=k;this.warte=this.a.i===k.i?.35:1.05},
+    update(dt){for(const k of this.k){k.o+=clamp((k.auf?1:0)-k.o,-dt*6,dt*6);k.da=max(0,k.da-dt)}this.sing-=dt;
+      if(this.zeig>0){this.zeig-=dt;if(this.zeig<=0)for(const k of this.k)k.auf=false;hint('Schau genau! Gleich drehen sich die Karten um.',0);return}
+      if(this.b&&(this.warte-=dt)<=0){const{a,b}=this;this.a=this.b=null;if(a.i===b.i){a.da=b.da=.5;this.n++;bump('paare');snd.star();if(this.n%2)snd.parrot();this.sing=1;face.happy=1;for(const k of[a,b])hearts(...this.xy(this.k.indexOf(k)),2);if(this.n>=this.goal)win('Alle Paare gefunden!',{spass:46,wach:-5},5)}else{a.auf=b.auf=false;tone(300,.12,{to:220,v:.08})}}
+      if(!this.over)hint(this.a?'Wo ist das gleiche Bild?':'Decke zwei gleiche Karten auf!',this.n/this.goal)},
+    draw(){const w=V.w>760,q=this.m;if(w||G-topH>470)pet('parrot','sit',me(),faceOf({mouth:this.sing>0?abs(sin(T*12))*.8:0,flap:this.sing>0,look:w?[.9,0]:[0,1]}),w?V.w*.15:V.w/2,w?G-60:topH+150,w?min(.74,A.s*.74):.37);
+      this.k.forEach((k,i)=>{const[x,y]=this.xy(i),u=abs(k.o*2-1),vorn=k.o>.5,s=q.g/110;at(x,y-sin(k.da*6.28)*10,()=>{R(-47,-48,94,104,16,'#4b2a3d2e');figur('#4a2531',()=>umriss(()=>R(-47,-52,94,104,16,vorn?'#fffaf2':'#a374e6')));if(vorn){R(-40,-45,80,90,11,k.da||this.k.some(o=>o!==k&&o.i===k.i&&o.auf)&&!this.zeig?'#fff0b8':'#fff');at(0,0,I[k.i],.74)}else{R(-39,-44,78,88,11,'#b894ee');at(0,-2,I.paw,.62)}},s*max(.06,u),s)});
+    }
+  },
+  korn:{ /* Körner fangen: das Kind wirft, das Huhn rennt */
+    enter(){this.hx=this.tx=V.w*.6;this.walk=0;this.dir=-1;this.f=[];this.w=1;this.arm=0;this.goal=12;this.eat=0},
+    resize(){this.hx=this.tx=V.w*.6;this.f=[]},
+    get kx(){return V.w>760?V.w*.12:V.w*.17},get ks(){return V.w>760?1.05:.86},
+    key(){},
+    down(){this.tx=ptr.x},
+    update(dt){const e=EASY(),s=min(.72,A.s*.68),x0=this.kx+95*this.ks,lo=x0+50,hi=V.w-60;
+      if(ptr.down)this.tx=ptr.x;this.tx=clamp(this.tx,lo,hi);const d=this.tx-this.hx;this.eat-=dt;
+      if(abs(d)>8){this.dir=d>0?1:-1;this.hx+=this.dir*min(abs(d),430*dt);this.walk+=dt*430/(s*HUHN.weg)*TAU;this.mv=1}else this.mv=0;
+      if(!this.over&&(this.w-=dt)<=0){this.w=rnd(1.25,1.6)/e;this.arm=.45;const x=clamp(this.hx+rnd(-1,1)*V.w*.42,lo,hi),y0=G-175*this.ks,t=rnd(1.05,1.3)/Math.sqrt(e);this.f.push({x:x0,y:y0,vx:(x-x0)/t,vy:(G-24-y0)/t-450*t,k:Math.random()<.14?'worm':'corn',l:0,r:rnd(0,6)})}
+      this.arm-=dt;
+      for(const f of this.f){if(f.l>0)f.l+=dt;else{f.vy+=900*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.y>=G-24){f.y=G-24;f.l=.01;hiss(.04,900,.12)}}
+        const nx=this.hx+this.dir*70*s;if(!this.over&&!f.weg&&(f.l>0||f.vy>0)&&min(abs(f.x-nx),abs(f.x-this.hx))<62*s+24&&f.y>G-215*s){f.weg=true;this.n++;this.eat=.4;bump('koerner');snd.munch();snd.pop();face.happy=.5;hearts(f.x,f.y-30,f.k==='worm'?4:1);if(f.k==='worm'){this.n++;toast('Mmh, ein Wurm!',800)}if(this.n>=this.goal)win('Alles aufgepickt!',{spass:44,satt:14,wach:-6},4)}}
+      this.f=this.f.filter(f=>!f.weg&&f.l<4);
+      if(!this.over)hint(`Lauf mit ${me().name} dorthin, wo die Körner landen!`,this.n/this.goal)},
+    draw(){const s=min(.72,A.s*.68);person('kind',this.kx,G-16,this.ks,{pose:this.over?'jubel':this.arm>0?'wink':'ruh',froh:0,look:[.9,.2]});
+      if(!this.over)at(this.kx+50*this.ks,G-58*this.ks,()=>figur('#7a4a2c',()=>{umriss(()=>D('M-26,-8 L26,-8 L20,26 L-20,26Z','#d9a066'));umriss(()=>E(0,-9,26,8,'#ffd447'))}),this.ks*.9);
+      for(const f of this.f){const on=f.l>0;if(!on){const u=clamp((G-f.y)/320);E(f.x,G-4,24-u*10,6-u*2,'#4b2a3d30')}alpha(f.l>3?max(0,4-f.l):1,()=>at(f.x,f.y-(on?abs(sin(T*5+f.r))*5:0),I[f.k],.62,undefined,on?0:f.l===0?T*5+f.r:0))}
+      const fl=this.f.find(f=>f.l===0);pet('hen','sit',me(),faceOf({walk:this.walk,amp:this.mv,graze:this.eat>0?.5+sin(T*26)*.3:0,look:fl?[.5,-1]:[0,0]}),this.hx,G-8,s,this.dir);
+      if(idle()&&!this.over&&fl){const t=(-fl.vy+Math.sqrt(max(0,fl.vy*fl.vy+1800*(G-24-fl.y))))/900;handAt(fl.x+fl.vx*t,G+34+sin(T*6)*6,.9)}}
   },
   /* ---------- Tierkinder ---------- */
   birth:{

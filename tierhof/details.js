@@ -12,16 +12,7 @@ const moebel=fn=>{const o=[KL,KT],t=c.getTransform();KL='#3f6b78';KT=Math.sqrt(a
 /* Pflanze im Topf mit Pfotenmuster */
 const topf=(x,y,s)=>{plant(x,y,s);at(x,y,()=>{for(const[a,b]of[[-12,-26],[14,-18]])at(a,b,()=>{E(0,3,6,5,'#ff9fb4');for(const q of[-6,0,6])E(q,q?-4:-7,2.4,3,'#ff9fb4')})},s)};
 const DET={
-  home(w,h){
-    const px=V.w*.47;for(let i=0;i<16;i++){const u=seed(i+20),y=lerp(h+110,V.h-30,u),half=lerp(16,V.w*(w?.18:.14),(y-h-84)/(V.h-h-84));E(px+(V.w*.03)*u+(seed(i+40)-.5)*2*half,y,7+u*8,3+u*3.4,snowy()?'#d9e6f0':'#c9a05a77')}
-    const S=w?1:.62,hx=V.w*.2,by=h+92,bx=w?V.w*.73:V.w*.7,z=w?1.12:.68;
-    if(!snowy())for(let i=0;i<9;i++)flower(hx-120*S+i*30*S,by+12+(i%2)*7,.72*S,SEA().flower[i%4]);
-    for(const m of[-1,1])bee(px+m*V.w*.14,h+30+m*14,.62*S,m);
-    at(w?V.w*.345:V.w*.35,h+118,()=>{line([[0,0],[0,-52]],'#a9704a',9);D('M-24,-50 L-24,-72 Q-24,-88 -8,-88 L20,-88 Q36,-88 36,-72 L36,-50Z',ball(0,-74,34,26,'#ff6f8f','#c52a5a'));R(-24,-56,60,6,3,'#a81f4c');line([[36,-74],[36,-98]],'#ffc933',4);R(36,-100,16,11,2,'#ffc933');at(4,-69,()=>D(HEART,'#fff'),.2)},S);
-    for(const[a,b]of[[150,0],[186,2],[168,-34]])at(bx+a*z*.98,by+16+b*z,()=>{R(-26,-34,52,34,7,grad(-34,0,'#ffe07a','#d9a52c'));for(const q of[-10,10])line([[q,-34],[q,0]],'#d92d68',3);for(let i=0;i<6;i++)line([[-20+i*7,-26+i%3*8],[-12+i*7,-28+i%3*8]],'#fff0b0',2)},z);
-    /* Wimpelkette zwischen Haus und Stall */
-    const x1=hx+128*S*(w?1.12:1),x2=bx-150*z,y1=by-128*S,y2=by-150*z;if(w){curve(x1,y1,(x1+x2)/2,y1+84,x2,y2,'#fff',3);for(let i=1;i<16;i++){const u=i/16,x=lerp(lerp(x1,(x1+x2)/2,u),lerp((x1+x2)/2,x2,u),u),y=lerp(lerp(y1,y1+84,u),lerp(y1+84,y2,u),u);D(`M${x-9},${y} L${x+9},${y} L${x},${y+20}Z`,['#ff5c8d','#ffc933','#4bb8ee','#59bd6b','#a374e6'][i%5])}}
-  },
+
   cat(w,f){
     if(V.w>1100)frame_(V.w*.345,f-330,1,'#cdeefc',()=>{D('M-46,16 Q-20,-4 0,14 T46,10 L46,37 L-46,37Z','#8fdc7c');at(2,2,I.fish,.62)});
     const x=w?V.w*.3:V.w*.13;bowl(x-6,G+(w?16:22),w?.95:.62,'#ff7fa8','food');if(w)bowl(x-92,G+26,.8,'#7fc9f2','water');
