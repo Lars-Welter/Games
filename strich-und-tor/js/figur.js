@@ -358,7 +358,7 @@
       const r = this.D.ruhe.Head, q = r.q.clone().invert(); this.hair = SUT.buildHair(id, color, this.art); this.hair.quaternion.copy(q); this.hair.position.fromArray(this.D.kopf.C).sub(r.p).applyQuaternion(q); this.b.Head.add(this.hair);
     }
     // Platz für den Ball unter dem Arm, in Weltmaßen
-    ballPlatz(v) { return this.root.localToWorld(v.set(this.art === 'm' ? 0.355 : 0.33, 1.06, 0.05)); }
+    ballPlatz(v) { return this.root.localToWorld(v.set(this.art === 'm' ? 0.345 : 0.32, 1.06, 0.05)); }
     // Gemeinsam genutzte Netze und Frisuren bleiben erhalten
     dispose() { this.b.Head.remove(this.hair); this.brauen.material.map.dispose(); this.farben.dispose(); this.tex.dispose(); this.weg.forEach((m) => m.dispose()); this.sk.dispose(); if (this.root.parent) this.root.parent.remove(this.root); }
 

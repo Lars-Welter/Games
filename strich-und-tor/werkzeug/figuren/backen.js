@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),{MeshoptSimplifier:MS}=require('meshoptimizer');const [,,Q,ZIEL,DREI]=process.argv;
 (async()=>{await MS.ready;const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const url=f=>'data:image/png;base64,'+fs.readFileSync(f).toString('base64');
 const eins=async art=>{const p=await b.newPage();p.on('pageerror',e=>console.log('FEHLER',e.stack.slice(0,500)));await p.goto('about:blank');for(const f of [DREI,__dirname+'/gltf.js',__dirname+'/schneiden.js',__dirname+'/packen-browser.js'])await p.addScriptTag({path:f});
- const r=await p.evaluate(a=>FIGUR(...a),[fs.readFileSync(`${Q}/Godot - UE/${art}.glb`).toString('base64'),art,url(`${Q}/Textures/T_Human_${art}_BaseColor.png`),url(`${Q}/Textures/T_Hair_${art==='Male'?1:2}_BaseColor.png`)]);await p.close();return r};
+ await p.evaluate(k=>{window.ARM=k},+(process.env.ARM||.87));const r=await p.evaluate(a=>FIGUR(...a),[fs.readFileSync(`${Q}/Godot - UE/${art}.glb`).toString('base64'),art,url(`${Q}/Textures/T_Human_${art}_BaseColor.png`),url(`${Q}/Textures/T_Hair_${art==='Male'?1:2}_BaseColor.png`)]);await p.close();return r};
 const out={};const roh=await Promise.all(['Male','Female'].map(eins));await b.close();
 ['m','w'].forEach((art,ai)=>{const r=roh[ai],bin=[];let off=0;const put=a=>{const u=Buffer.from(a.buffer,a.byteOffset,a.byteLength),pad=(4-u.length%4)%4;bin.push(u,Buffer.alloc(pad));const x=[off,a.length];off+=u.length+pad;return x};
  const weniger=(I,P,ziel,err)=>{const [i]=MS.simplify(Uint32Array.from(I),Float32Array.from(P),3,Math.floor(I.length*ziel/3)*3,err,[]);return[...i]};

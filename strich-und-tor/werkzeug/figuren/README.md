@@ -14,4 +14,4 @@ Das Spiel selbst braucht diesen Ordner nicht, er kommt auch nicht mit auf den We
 | `backen.js` | vereinfacht die Netze (eine feine und eine sparsame Fassung) und schreibt die Datei |
 | `gltf.js` | GLTFLoader aus three.js (MIT) |
 
-Mit `BEIDE=1` kommt auch der zweite Körper komplett mit in die Datei. Ohne Angabe liefert er nur die lange Frisur.
+Mit `ARM` lässt sich die Länge der Arme einstellen (1 = wie im Paket, Vorgabe 0.87). Mit `BEIDE=1` kommt auch der zweite Körper komplett mit in die Datei. Ohne Angabe liefert er nur die lange Frisur.
