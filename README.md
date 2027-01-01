@@ -28,7 +28,7 @@ Fußball, sieben gegen sieben. Die Spieler laufen von selbst, du zeichnest Päss
 <td width="50%"><a href="tierhof/"><img src="startseite/bilder/tierhof.jpg" alt="Katze, Hund, Papagei, Hase, Pferd und Huhn mit ihren Tierkindern vor der Scheune"></a></td>
 <td width="50%" valign="top"><h3><a href="tierhof/">Mein Tierhof</a></h3>
 Sechs Tiere füttern, putzen, trösten und mit ihnen spielen. Wer sich gut kümmert, bekommt Tierkinder.
-<ul><li>über 20 Minispiele</li><li>Tierarztpraxis mit acht Behandlungen</li><li>36 Sticker, Fotoalbum und Verkleidungen</li><li>für Kinder ab etwa sieben Jahren</li></ul>
+<ul><li>über 20 Minispiele</li><li>Tierarztpraxis mit acht Behandlungen</li><li>44 Sticker, Fotoalbum und Verkleidungen</li><li>für Kinder ab etwa sieben Jahren</li></ul>
 <b><a href="https://lerex.org/spiele/tierhof/">Jetzt spielen</a></b> · <a href="tierhof/">Bilder und Infos</a></td>
 </tr>
 <tr>

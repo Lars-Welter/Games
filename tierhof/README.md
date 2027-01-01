@@ -7,7 +7,10 @@
 Auf deinem Hof wohnen Katze, Hund und Pferd. Sie haben Hunger, wollen spielen und manchmal auch nur gestreichelt werden.
 Kümmerst du dich gut, ziehen Hase, Huhn und Papagei ein, und irgendwann kommen Tierkinder. Für Kinder ab etwa sieben Jahren.
 
-![Der Hof mit allen sechs Tieren und ihren Tierkindern im Frühling](docs/bilder/babys.jpg)
+![Bello und Hoppel mit ihren Tierkindern im Garten, dazwischen das Kind](docs/bilder/babys.jpg)
+
+Der Hof hat drei Orte: Im **Haus** wohnen Katze und Papagei, im **Garten** Hund und Hase, im **Stall** Pferd und Huhn.
+Gewechselt wird mit einem Wisch oder über die Knöpfe oben, und deine Spielfigur läuft mit.
 
 ## Die Tiere
 
@@ -15,12 +18,12 @@ Kümmerst du dich gut, ziehen Hase, Huhn und Papagei ein, und irgendwann kommen 
 <tr>
 <td width="33%" valign="top"><img src="docs/bilder/katze.jpg" alt="Katze Mimi in ihrem Zimmer"><br><b>Katze</b>, von Anfang an da<br>Federangel, Wollknäuel, Kartonversteck, Angeln</td>
 <td width="33%" valign="top"><img src="docs/bilder/hund.jpg" alt="Hund Bello vor seiner Hütte"><br><b>Hund</b>, von Anfang an da<br>Gassi gehen, baden, Ball, Tricks, Knochen suchen</td>
-<td width="33%" valign="top"><img src="docs/bilder/pferd.jpg" alt="Pferd Sternchen im Stall"><br><b>Pferd</b>, von Anfang an da<br>striegeln, Hufe putzen, Mähne flechten, ausmisten, Weide, Turnier</td>
+<td width="33%" valign="top"><img src="docs/bilder/pferd.jpg" alt="Pferd Sternchen im Stall"><br><b>Pferd</b>, von Anfang an da<br>striegeln, Hufe putzen, Mähne flechten, ausmisten, ausreiten, Turnier</td>
 </tr>
 <tr>
 <td width="33%" valign="top"><img src="docs/bilder/hase.jpg" alt="Hase Hoppel im Garten"><br><b>Hase</b>, zieht nach 4 Pflegen ein<br>Möhren ernten, Hoppel-Lauf</td>
-<td width="33%" valign="top"><img src="docs/bilder/huhn.jpg" alt="Huhn Frieda vor dem Hühnerstall"><br><b>Huhn</b>, zieht nach 9 Pflegen ein<br>Sandbad, Eier suchen</td>
-<td width="33%" valign="top"><img src="docs/bilder/papagei.jpg" alt="Papagei Kiwi auf seiner Stange"><br><b>Papagei</b>, zieht nach 15 Pflegen ein<br>duschen, Melodien nachspielen</td>
+<td width="33%" valign="top"><img src="docs/bilder/huhn.jpg" alt="Huhn Frieda vor dem Hühnerstall"><br><b>Huhn</b>, zieht nach 9 Pflegen ein<br>Sandbad, Eier suchen, Körner fangen</td>
+<td width="33%" valign="top"><img src="docs/bilder/papagei.jpg" alt="Papagei Kiwi auf seiner Stange"><br><b>Papagei</b>, zieht nach 15 Pflegen ein<br>duschen, Melodien nachspielen, Paare finden</td>
 </tr>
 </table>
 
@@ -33,7 +36,7 @@ In der Pause werden die Tiere nur ein bisschen hungrig, nie krank.
 <table>
 <tr>
 <td width="33%" valign="top"><img src="docs/bilder/gassi.jpg" alt="Ein Mädchen geht mit Bello spazieren und trifft eine Nachbarin"><br><b>Gassi gehen:</b> Nachbarn treffen und über Pfützen springen</td>
-<td width="33%" valign="top"><img src="docs/bilder/turnier.jpg" alt="Das Pferd galoppiert vor vollen Zuschauerrängen"><br><b>Turnier:</b> über die Hürden, das Publikum schaut zu</td>
+<td width="33%" valign="top"><img src="docs/bilder/turnier.jpg" alt="Das Kind reitet auf dem Pferd an vollen Zuschauerrängen vorbei"><br><b>Turnier:</b> du reitest über die Hürden, das Publikum schaut zu</td>
 <td width="33%" valign="top"><img src="docs/bilder/angeln.jpg" alt="Die Katze sitzt auf dem Steg und angelt"><br><b>Angeln:</b> Fische fangen, den alten Stiefel lieber nicht</td>
 </tr>
 <tr>
@@ -46,7 +49,14 @@ In der Pause werden die Tiere nur ein bisschen hungrig, nie krank.
 <td width="33%" valign="top"><img src="docs/bilder/melodie.jpg" alt="Der Papagei vor fünf bunten Klangknöpfen"><br><b>Nachspielen:</b> der Papagei gibt eine Melodie vor</td>
 <td width="33%" valign="top"><img src="docs/bilder/schlafen.jpg" alt="Die Katze schläft, darüber schweben Traumblasen"><br><b>Schlafen:</b> Licht aus und Träume fangen</td>
 </tr>
+<tr>
+<td width="33%" valign="top"><img src="docs/bilder/paare.jpg" alt="Der Papagei neben zwölf aufgedeckten Karten"><br><b>Paare finden:</b> gut hinschauen, dann drehen sich die Karten um</td>
+<td width="33%" valign="top"><img src="docs/bilder/koerner.jpg" alt="Das Kind wirft dem Huhn Körner zu"><br><b>Körner fangen:</b> mit dem Huhn dorthin laufen, wo sie landen</td>
+<td width="33%" valign="top"><img src="docs/bilder/quatsch.jpg" alt="Der Hund sagt: Ball! Ball! Ball! Ball?"><br><b>Quatsch:</b> Die Tiere reden, niesen, haben Schluckauf, und manchmal pupst eines.</td>
+</tr>
 </table>
+
+Jeden Tag gibt es außerdem drei kleine Aufgaben. Wer alle schafft, darf ein Geschenk auspacken.
 
 ## Beim Tierarzt
 
@@ -75,22 +85,28 @@ Im Wartezimmer von Doktor Paula sitzen Patienten, und du hilfst: erst untersuche
 
 Mit jedem Patienten steigst du auf: Praktikum, Helferteam, Tierdoktor, Oberdoktor und nach 28 Patienten Superdoktor.
 
+## Das bin ich
+
+![Fenster mit Frisuren, Haarfarben, Hautfarben, Augen und T-Shirts](docs/bilder/ich.jpg)
+
+Das Kind auf dem Hof sieht aus, wie du willst: Frisur, Haarfarbe, Hautfarbe, Augen, T-Shirt und Brille. Es geht Gassi, reitet und wirft Körner.
+
 ## Tierkinder, Sticker und Jahreszeiten
 
 <table>
 <tr>
 <td width="33%" valign="top"><img src="docs/bilder/fohlen.jpg" alt="Ein Fohlen steht neben dem Pferd im Stall"><br><b>Tierkinder</b> kommen ab Freundschaftsstufe 3 und wachsen jeden Tag ein Stück.</td>
-<td width="33%" valign="top"><img src="docs/bilder/sticker.jpg" alt="Das Album mit bunten Stickern"><br><b>36 Sticker</b> für alles, was du schaffst, dazu ein Album für deine Fotos</td>
+<td width="33%" valign="top"><img src="docs/bilder/sticker.jpg" alt="Das Album mit bunten Stickern"><br><b>44 Sticker</b> für alles, was du schaffst, dazu ein Album für deine Fotos</td>
 <td width="33%" valign="top"><img src="docs/bilder/kleider.jpg" alt="Auswahl von Fell, Hüten und Halstüchern"><br><b>Verkleiden:</b> Fellfarben, Hüte, Halstücher und mehr. Zimmer und Ställe lassen sich einrichten.</td>
 </tr>
 </table>
 
 <table>
 <tr>
-<td width="25%" valign="top"><img src="docs/bilder/fruehling.jpg" alt="Der Hof im Frühling mit rosa Blüten"><br>Frühling</td>
-<td width="25%" valign="top"><img src="docs/bilder/sommer.jpg" alt="Der Hof im Sommer"><br>Sommer</td>
-<td width="25%" valign="top"><img src="docs/bilder/herbst.jpg" alt="Der Hof im Herbst mit bunten Blättern"><br>Herbst</td>
-<td width="25%" valign="top"><img src="docs/bilder/winter.jpg" alt="Der Hof in einer Winternacht mit Schnee"><br>Winternacht</td>
+<td width="25%" valign="top"><img src="docs/bilder/fruehling.jpg" alt="Das Haus im Frühling mit rosa Blüten"><br>Frühling</td>
+<td width="25%" valign="top"><img src="docs/bilder/sommer.jpg" alt="Der Garten im Sommer"><br>Sommer</td>
+<td width="25%" valign="top"><img src="docs/bilder/herbst.jpg" alt="Der Stall im Herbst mit bunten Blättern"><br>Herbst</td>
+<td width="25%" valign="top"><img src="docs/bilder/winter.jpg" alt="Das Haus in einer Winternacht mit Schnee"><br>Winternacht</td>
 </tr>
 </table>
 
@@ -112,11 +128,12 @@ Reines HTML, CSS und JavaScript ohne Bauschritt, alles ist im Code gezeichnet.
 | `art.js` | Zeichenhelfer, Bilder für Knöpfe, Verkleidungen |
 | `tiere.js` | alle Tiere und Tierkinder |
 | `gang.js` | Seitenansicht mit Gelenken: Schritt, Trab, Kanter, Galopp, Hoppeln, Sprung |
-| `menschen.js` | Menschen: Kind an der Leine, Nachbarn, Tierbesitzer, Zuschauer beim Turnier |
+| `menschen.js` | Menschen: eigene Spielfigur, auch im Sattel, Nachbarn, Tierbesitzer, Zuschauer beim Turnier |
 | `scenes.js`, `details.js` | Kulissen, Jahreszeiten, Dekoration, Kleinigkeiten |
 | `kern.js` | Spielstand, Ton, Oberfläche, Eingabe, Belohnung |
 | `pflege.js`, `spiele.js` | Pflege, Läufe und Minispiele |
 | `praxis.js` | Tierarztpraxis |
+| `witz.js` | Späße auf dem Hof und lustige Texte |
 | `extras.js` | Sticker, Fotos, Fenster, Einstellungen, Spielschleife |
 
 Der Zeichenstil: Jede Figur entsteht aus Gruppen, die `umriss()` in `art.js` erst als dunkle, etwas größere Fläche und dann

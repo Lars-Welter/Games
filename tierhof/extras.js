@@ -38,6 +38,14 @@ const STICKERS=[
   ['arzt10','stetho','Tierdoktor','Heile 10 Patienten.','patienten',10,'#7fd0f5'],
   ['roentgen','xray','Knochenpuzzler','Setz 2 Knochen zusammen.','knochenpuzzle',2,'#8f9df0'],
   ['flohjagd','flea','Flohjäger','Fange 14 Flöhe.','floehe_n',14,'#e0b48a'],
+  ['pups','poo','Pups-Alarm','Erwische ein Tier beim Pupsen.','pupse',1,'#b9d977'],
+  ['stups','hand','Nasenstupser','Stupse 10-mal eine Nase.','stups',10,'#ffb98f'],
+  ['ich','kids','Das bin ich','Gestalte deine eigene Figur.','ich',1,'#ffb3ca'],
+  ['reiter','meadow','Reiterkind','Reite 5-mal aus.','run',5,'#f0c088'],
+  ['koerner','corn','Körnerfänger','Fange 30 Körner.','koerner',30,'#ffe08a'],
+  ['merk','karten','Merkmeister','Finde 12 Paare.','paare',12,'#d3a8ff'],
+  ['tag1','geschenk','Fleißiges Kind','Pack dein erstes Geschenk aus.','geschenke',1,'#8fdc7c'],
+  ['tag7','geschenk','Treuer Freund','Pack 7 Geschenke aus.','geschenke',7,'#ffd36b'],
   ['foto','camera','Fotograf','Mache 5 Fotos.','fotos',5,'#ffd36b'],
   ['deko','paint','Dekorateur','Kaufe 5 Sachen für deine Tiere.',()=>S.owned.length-2,5,'#ff9fbd']
 ];
@@ -86,6 +94,40 @@ function decoDlg(){
 }
 let bdKey='';
 
+/* ---------- Die eigene Figur ---------- */
+function ichMalen(){const o=c;c=mirCv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,520,560);E(260,540,300,90,'#ffb3ca');person('kind',260,512,1.5,{pose:face.happy>0?'wink':'ruh',look:[0,0],winter:false,blink:face.blink>0});c=o}
+function ichDlg(){
+  const box=el('div'),i=S.ich,neu=(k,v)=>()=>{i[k]=v;ichSein(i);if(!S.stat.ich)bump('ich');face.happy=1;snd.pop();fill()};
+  const dot=(a,b)=>{const d=el('i','dot');d.style.cssText=`background:${a};border:2px solid ${b}`;return d};
+  /* Frisur als kleiner Kopf mit den gewählten Farben */
+  const kopfBild=fr=>icon(()=>{const o={...LEUTE.kind,fr};at(0,10,()=>figur('#4a2531',()=>{hinterhaar(o,{});kopf(o,{look:[0,0],blink:false})}),.44)},60);
+  const fill=()=>{const sc=dlg.scrollTop;box.replaceChildren(
+    h3('Frisur'),grid(...FRISUR.map(([k,n])=>tile(i.fr===k,n,kopfBild(k),neu('fr',k)))),
+    h3('Haarfarbe'),grid(...HAAR.map((q,j)=>tile(i.h===j,HAARN[j],dot(q[0],q[1]),neu('h',j)))),
+    h3('Hautfarbe'),grid(...HAUTF.map((j,n)=>tile(i.s===j,['Hell','Warm','Mittel','Dunkel'][n],dot(...HAUT[j]),neu('s',j)))),
+    h3('Augen'),grid(...IRIS.map((q,j)=>tile(i.iris===j,q[0],dot(q[1],mix(q[1],INK,.4)),neu('iris',j)))),
+    h3('T-Shirt'),grid(...SHIRT.map((q,j)=>tile(i.ob===j,q[0],dot(q[1],q[2]),neu('ob',j)))),
+    h3('Bild auf dem T-Shirt'),grid(...BILD.map(([k,n])=>tile(i.m===k,n,icon(()=>{E(0,0,46,46,SHIRT[i.ob][1]);if(k==='streifen')for(const y of[-22,0,22])R(-40,y-5,80,10,4,'#fff');else at(0,0,MOTIV[k],1.5)},46),neu('m',k)))),
+    h3('Dazu'),grid(tile(i.brille,'Brille',icon(()=>{for(const m of[-1,1]){c.beginPath();c.arc(m*21,0,16,0,TAU);c.strokeStyle='#d9647f';c.lineWidth=6;c.stroke()}curve(-5,-3,0,-8,5,-3,'#d9647f',6)},46),neu('brille',!i.brille)),
+      tile(i.sommer,'Sommersprossen',icon(()=>{E(0,0,44,44,HAUT[i.s][0]);for(const[x,y]of[[-22,0],[-10,8],[-16,-9],[22,0],[10,8],[16,-9]])E(x,y,4,4,'#d98a63')},46),neu('sommer',!i.sommer))));dlg.scrollTop=sc};fill();
+  const cv2=mirCanvas();onDlg=ichMalen;const f=nameField(()=>S.name,v=>S.name=v);f.placeholder='Dein Name';
+  openDlg('Das bin ich',el('div','cols',el('div','',cv2,el('label','','Name',f)),box));onDlg=ichMalen;
+}
+
+/* ---------- Heute auf dem Hof ---------- */
+function heuteDlg(){
+  const t=heute(),fertig=tagFertig(),b=el('button','los',t.auf?'Morgen wieder':'Geschenk auspacken');b.type='button';b.disabled=!fertig||t.auf;if(b.disabled)b.hidden=true;b.onclick=()=>{dlg.close();auspacken()};
+  openDlg('Heute auf dem Hof',el('ul','aufg',...t.l.map(a=>{const q=aufg(a.k),n=a.f?q[1]:tagStand(a),li=el('li',a.f?'ok':'',icon(q[2],48),el('span','',q[3](S.pets)),a.f?icon('check',36):el('b','',`${n} / ${q[1]}`));return li})),
+    el('div','paket',icon('geschenk',fertig&&!t.auf?104:72),el('span','',t.auf?'Dein Geschenk hast du schon ausgepackt. Morgen gibt es neue Aufgaben!':fertig?'Super, alles geschafft!':'Schaffe alle drei Aufgaben, dann darfst du das Geschenk auspacken.'),b));
+}
+/* Im Geschenk sind Sterne und manchmal etwas zum Verkleiden oder Einrichten */
+function auspacken(){
+  const t=heute();if(t.auf||!tagFertig())return;t.auf=true;const weg=[...[...ACC.head,...ACC.neck].map(a=>[a.id,a.n,a.p,'Zum Verkleiden']),...[...DTOP,...DITEM].map(a=>['d_'+a.id,a.n,a.p,'Zum Einrichten'])].filter(a=>a[2]>0&&a[2]<=30&&!S.owned.includes(a[0]));
+  const g=weg.length&&(S.stat.geschenke||0)%2===0?pick(weg):null,n=g?8:15;S.stars+=n;confetti();snd.win();topBar();
+  if(g){S.owned.push(g[0]);tell('geschenk',`${g[1]} und ${n} Sterne!`,`${g[3]} deiner Tiere.`)}else tell('star',`${n} Sterne!`,'Die waren in deinem Geschenk.');
+  PUBL.froh=3;bump('geschenke');heuteKnopf();save();
+}
+
 /* ---------- Album und Fotos ---------- */
 function album(tab='sticker'){
   const tabs=el('div','tabs',...[['sticker',`Sticker ${S.stickers.length} von ${STICKERS.length}`],['fotos',`Fotos ${S.photos.length} von 12`]].map(([k,t])=>{const b=el('button','',t);b.type='button';b.setAttribute('aria-pressed',tab===k);b.onclick=()=>{snd.pop();album(k)};return b}));
@@ -130,19 +172,33 @@ function settings(){
 
 /* ---------- Start und Spielschleife ---------- */
 addEventListener('resize',layout);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){save();window.speechSynthesis?.cancel();AC?.suspend()}else AC?.resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){save();window.speechSynthesis?.cancel();AC?.suspend()}else AC?.resume()?.catch?.(()=>{})});
 const INDOOR={cat:true,horse:true,parrot:true};
-function drawHome(){
-  backdrop('home',SC*DPR);for(let i=0;i<3;i++)cloud(mod(i*V.w*.42+T*9,V.w+240)-120,topH+60+i*34,.8+i*.12);
-  const s=SPOT(),w0=V.w>760,L=KINDS.slice().sort((a,b)=>s[a][1]-s[b][1]);
+function drawOrt(n,still){
+  backdrop(ORTE[n][0],SC*DPR);
+  const s=SPOT(n),w0=V.w>760,L=ORTE[n][2].slice().sort((a,b)=>s[a][1]-s[b][1]);
   for(const k of L){const[x,y,z,f]=s[k],p=S.pets[k];
-    if(!open_(k)){const q=z*(w0?1.15:1.25);crate(x,y,q,0);at(x,y-130*q-abs(sin(T*2.2+x))*8,I.ask,q*.62);continue}
+    if(!open_(k)){const q=z*(w0?1.05:1.1);crate(x,y,q,0);at(x,y-130*q-abs(sin(T*2.2+x))*8,I.ask,q*.62);continue}
     const w=wish(k),low=p.needs[w.need]<78,H=NEED[k][0];
-    if(p.baby){const o={horse:[-128,22],hen:[-120,6],parrot:[94,16],rabbit:[136,12],dog:[132,18],cat:[112,10]}[k]||[104,10];baby(k,p,{t:T*1.2+x,eye:'open',blink:face.blink>.06,look:[0,0],tongue:false},x+o[0]*z*(k==='horse'||k==='hen'?1:1),y+o[1]*z,z*1.25,k==='hen'?1:-1)}
-    pet(k,POSEOF(k),p,{t:T+x,eye:NIGHT()>.8&&p.needs.wach<60?'sleep':'open',blink:face.blink>0&&k!=='dog'||face.blink>.06,tongue:k==='dog',ear:k==='horse'?face.ear:0,look:[0,0],wag:1.3},x,y,z,f);
-    if(low){/* Sprechblase neben den Kopf, nie davor */const g=w0?.8:.5,li=k==='dog'||k==='horse'&&f>0||k==='hen'&&f>0||k==='rabbit'&&!w0,[o,u]={horse:[-20*f,-14],hen:[-20*f,-34],parrot:[80,-60],dog:[-8,-56],cat:[128,-70],rabbit:w0?[128,16]:[-34,-24]}[k];bubble(clamp(x+o*z+(k==='horse'||k==='hen'?0:li?-50*g:50*g),28,V.w-28),y-(H+u)*z+sin(T*2+x)*5,w.icon,g,li)}}
+    if(p.baby){const o={horse:[-128,22],hen:[-120,6],parrot:[-118,16],rabbit:[136,12],dog:[132,18],cat:[112,10]}[k];baby(k,p,{t:T*1.2+x,eye:'open',blink:face.blink>.06,look:[0,0],tongue:false},x+o[0]*z,y+o[1]*z,z*1.25,k==='hen'||k==='parrot'?1:-1)}
+    const q=n===ort&&quatschFace(k);
+    pet(k,POSEOF(k),p,{t:T+x,eye:NIGHT()>.8&&p.needs.wach<60?'sleep':'open',blink:face.blink>0&&k!=='dog'||face.blink>.06,tongue:k==='dog',ear:k==='horse'?face.ear:0,look:[0,0],wag:1.3,...(q?q.o:{})},x,y+(q?q.dy*z:0),z,f);
+    if(low&&still&&!QUATSCH.an){/* Sprechblase neben den Kopf, nie davor */const g=w0?.95:.72,li=k==='dog'||k==='horse'||k==='hen'&&f>0||k==='parrot',[o,u]={horse:[20,-14],hen:[-30*f,-34],parrot:[-62,-36],dog:[-8,-56],cat:[104,-56],rabbit:[104,-30]}[k];bubble(clamp(x+o*z+(k==='hen'&&f<0?40*g:li?-50*g:50*g),36*g,V.w-36*g),max(topY+34*g,y-(H+u)*z+sin(T*2+x)*5),w.icon,g,li)}}
+}
+function drawHome(dt){
+  /* Kamera gleitet zum Ort; beim Wischen folgt sie dem Finger */
+  const ziel=clamp(ort-(wisch&&abs(wisch.d)>14?wisch.d/V.w:0),-.12,2.12),d=ziel-ortX,war=ortX;
+  if(wisch)ortX=ziel;else if(d){ortX+=Math.sign(d)*min(abs(d),dt*max(.35,min(2.1,abs(d)*5)));if(ortX===ort)tags()}
+  const lauf=!wisch&&ortX!==ort,n0=clamp(Math.floor(ortX),0,2),n1=clamp(Math.ceil(ortX),0,2);
+  for(let n=n0;n<=n1;n++)at((n-ortX)*V.w,0,()=>drawOrt(n,!lauf&&!wisch));
+  if(ortX<0||ortX>2)box(ortX<0?0:V.w-(ortX-2)*V.w,0,abs(ortX<0?ortX:ortX-2)*V.w+1,V.h,SEA().hill[1]);
+  const a=SPOT(n0).ich,b=SPOT(n1).ich,u=clamp(ortX-n0),x=lerp(a[0],b[0],u),y=lerp(a[1],b[1],u),z=a[2];
+  if(lauf){ortPh+=abs(ortX-war)*V.w/(KIND.weg*z)*TAU*.55;at(x,0,()=>kid(0,y,ortPh,1,z,{leer:1}),d<0?-1:1,1)}
+  else{const pf=QUATSCH.an?.art==='pups'&&QUATSCH.t>1&&QUATSCH.t<3.2;person('kind',x,y,z,{pose:PUBL.froh>0?'jubel':pf?'sorge':!QUATSCH.an&&mod(T,9)<2.4?'wink':'ruh',sorge:pf,sagt:QUATSCH.an?.art==='nies'&&QUATSCH.t>2.1,blink:face.blink>0});
+    if(!wisch&&!dlg.open)quatsch(dt);if(!wisch)quatschMalen(x,y,z)}
   air(T,false,1);
 }
+let ortPh=0;
 function drawCareScene(dt){
   const n=me().needs;for(const k in n)n[k]=max(12,n[k]-dt/(mode?60:28));if((slow+=dt)>2){slow=0;rings()}
   if(!ptr.down||mode)face.look=[0,0];if(T-ptr.seen<2.5&&!mode){const[hx,hy]=toW(...HEADPOS[kind]);face.look=[clamp((ptr.x-hx)/220,-1,1),clamp((ptr.y-hy)/220,-1,1)]}
@@ -152,7 +208,8 @@ function drawCareScene(dt){
   else{
     const b=me().baby,nr=V.w<=760,kid=()=>{if(b){const o={horse:[-1,.95],hen:[-1,1.1],parrot:[1,1.1]}[kind]||[1,1];baby(kind,me(),{t:T*1.2,eye:face.happy>0?'happy':'open',blink:face.blink>0,look:face.look,tongue:false},A.x+o[0]*(nr?V.w*.34:NEED[kind][1]*.86*A.s),G+(nr?16:12),A.s*(nr?.92:1.2)*o[1],-o[0])}};if(!nr)kid();
     stroke();drawPet({hx:0});if(nr)kid();if(!INDOOR[kind])air(T,false,.6);
-    if(rubS<=0&&!snap){const w=wish(kind),li=nr||['horse','hen','dog'].includes(kind),q=(nr?{cat:[-52,-322],rabbit:[-34,-292],parrot:[-78,-352]}:{parrot:[78,-340],rabbit:[128,-240],cat:[128,-310]})[kind]||{horse:[60,-386],hen:[20,-286],dog:[2,-256]}[kind],[x,y]=toW(...q),g=nr?.85:1.05;bubble(clamp(x+(li?-52:52)*g,48,V.w-(nr?130:62)),max(topH+48,y+sin(T*2)*5),w.icon,g,li)}}
+    if((face.kitzel-=dt)>0&&!snap){const[hx]=toW(...HEADPOS[kind]);spruch(hx,max(topH+56*lesbar(),G-(NEED[kind][0]+12)*A.s),face.satz)}
+    else if(rubS<=0&&!snap){const w=wish(kind),li=nr||['horse','hen','dog'].includes(kind),q=(nr?{cat:[-52,-322],rabbit:[-34,-292],parrot:[-78,-352]}:{parrot:[78,-340],rabbit:[128,-240],cat:[128,-310]})[kind]||{horse:[60,-386],hen:[20,-286],dog:[2,-256]}[kind],[x,y]=toW(...q),g=nr?.85:1.05;bubble(clamp(x+(li?-52:52)*g,48,V.w-(nr?130:62)),max(topH+48,y+sin(T*2)*5),w.icon,g,li)}}
 }
 let last=0,slow=0;
 function frame(now){
@@ -160,7 +217,7 @@ function frame(now){
   face.happy-=dt;face.shake-=dt;rubS-=dt;face.blink-=dt;if((face.next-=dt)<0){face.next=rnd(1.6,4.5);face.blink=.13;if(Math.random()<.4)face.et=.3}
   face.et=(face.et||0)-dt;for(const q of['wink','froh','sagt'])DOK[q]-=dt;PUBL.froh-=dt;face.ear=face.et>0?sin(T*36):0;
   c=X;c.setTransform(SC*DPR,0,0,SC*DPR,0,0);document.body.classList.toggle('nacht',NIGHT()>.5);
-  if(scene==='home')drawHome();
+  if(scene==='home')drawHome(dt);
   else if(scene==='praxis'){if(mode){const m=mode;m.update(dt);if(mode===m)m.draw()}else drawPraxis()}
   else drawCareScene(dt);
   if(snap&&!--snap&&kind&&!mode)shoot();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Mein Tierhof</title>
-<meta name="claude:search" content="Ein niedliches Tierpflege-Spiel für Kinder ab etwa sieben Jahren: Katze, Hund, Pferd, Hase, Huhn und Papagei streicheln, füttern, pflegen, verkleiden und schlafen legen. Mit über zwanzig Minispielen, Tierbabys, Stickeralbum, Fotos, Einrichtung, Jahreszeiten und einer Tierarztpraxis mit Untersuchung, Diagnose und Behandlung. Bunt gezeichnet, Bedienung per Finger oder Maus. Virtuelles Haustier, Pet care game, Tierarztspiel.">
+<meta name="claude:search" content="Ein niedliches Tierpflege-Spiel für Kinder ab etwa sieben Jahren: Katze, Hund, Pferd, Hase, Huhn und Papagei streicheln, füttern, pflegen, verkleiden und schlafen legen. Mit über zwanzig Minispielen, eigener Spielfigur, Tagesaufgaben, Tierbabys, Stickeralbum, Fotos, Einrichtung, Jahreszeiten und einer Tierarztpraxis mit Untersuchung, Diagnose und Behandlung. Bunt gezeichnet, Bedienung per Finger oder Maus. Virtuelles Haustier, Pet care game, Tierarztspiel.">
 <meta name="description" content="Kümmere dich um sechs Tiere, spiele Minispiele und leite deine eigene Tierarztpraxis.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5cc4f2">
@@ -23,10 +23,12 @@
   <button class="round" id="home" aria-label="Zurück zum Hof"></button>
   <h1 id="title">Mein Tierhof</h1>
   <div id="rings"></div>
+  <nav id="orte" aria-label="Orte auf dem Hof"></nav>
   <div class="pill" id="stars" aria-label="Sterne"><span id="starI"></span><b id="starN">0</b></div>
   <button class="round" id="snd" aria-label="Ton an oder aus"></button>
 </header>
 <nav id="side">
+  <button class="round" id="heute" aria-label="Heute auf dem Hof"><span></span></button>
   <button class="round" id="foto" aria-label="Foto machen"></button>
   <button class="round" id="deko" aria-label="Einrichten"></button>
 </nav>
@@ -64,6 +66,7 @@
 <script src="pflege.js"></script>
 <script src="spiele.js"></script>
 <script src="praxis.js"></script>
+<script src="witz.js"></script>
 <script src="extras.js"></script>
 </body>
 </html>

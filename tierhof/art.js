@@ -20,8 +20,9 @@ function umriss(fn,eng){
 function figur(farbe,fn){const o=[KL,KT],t=c.getTransform();KL=farbe;KT=Math.sqrt(abs(t.a*t.d-t.b*t.c))||1;fn();[KL,KT]=o}
 /* Fläche mit klarer Schattenkante: Schatten unten rechts, Licht von oben links */
 const zelle=(d,col,dk,dx=-5,dy=-10)=>{D(d,mix(col,dk,.72));inside(d,()=>at(dx,dy,()=>D(d,col)))};
-const paths={};
-const P=d=>paths[d]||(paths[d]=new Path2D(d));
+/* Merkzettel mit Grenze: zwei Hefte, das ältere wird weggeworfen. So wächst der Speicher auch nach Stunden nicht */
+const merke=(fn,n)=>{let neu=new Map,alt=new Map;const f=k=>{let v=neu.get(k);if(v===undefined){v=alt.get(k);if(v===undefined)v=fn(k);if(neu.size>=n){alt=neu;neu=new Map}neu.set(k,v)}return v};f.zahl=()=>neu.size+alt.size;return f};
+const P=merke(d=>new Path2D(d),1500);
 const E=(x,y,rx,ry,f,r=0)=>{c.beginPath();c.ellipse(x,y,max(0,rx),max(0,ry),r,0,TAU);c.fillStyle=f;c.fill()};
 const D=(d,f,s,w)=>{const p=P(d);if(f){c.fillStyle=f;c.fill(p)}if(s){c.strokeStyle=s;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.stroke(p)}};
 const R=(x,y,w,h,r,f)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=f;c.fill()};
@@ -33,8 +34,7 @@ const inside=(d,fn)=>{if(UM)return;c.save();c.clip(P(d));fn();c.restore()};
 const alpha=(a,fn)=>{c.save();c.globalAlpha*=a;fn();c.restore()};
 
 /* Farben mischen und räumlich wirkende Füllungen */
-const mixC={};
-function mix(a,b,t){const k=a+b+t;if(mixC[k])return mixC[k];const p=h=>{if(h.length<6)h='#'+[...h.slice(1,4)].map(q=>q+q).join('');return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))},x=p(a),y=p(b);return mixC[k]='#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+const mixM=merke(k=>{const[a,b,t]=k.split(' '),p=h=>{if(h.length<6)h='#'+[...h.slice(1,4)].map(q=>q+q).join('');return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))},x=p(a),y=p(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')},3000), mix=(a,b,t)=>mixM(a+' '+b+' '+t);
 function ball(x,y,rx,ry,col,dark,li=.34){const g=c.createRadialGradient(x-rx*.35,y-ry*.55,0,x,y,max(rx,ry)*1.18);g.addColorStop(0,mix(col,'#ffffff',li));g.addColorStop(.45,col);g.addColorStop(1,dark);return g}
 const EB=(x,y,rx,ry,col,dark,r=0,li)=>{const f=ball(x,y,rx,ry,col,dark,li);E(x,y,rx,ry,f,r)};
 const ticks=(l,col,w=3)=>{if(UM&&w<7)return;for(const[x,y,a,n]of l)curve(x,y,x+cos(a)*n*.5+sin(a)*n*.18,y+sin(a)*n*.5-cos(a)*n*.18,x+cos(a)*n,y+sin(a)*n,col,w)};
@@ -44,6 +44,10 @@ const STAR='M0,-44 L13,-15 L44,-12 L21,9 L28,40 L0,24 L-28,40 L-21,9 L-44,-12 L-
 
 /* Icons im Feld -50..50 */
 const I={
+  blume(){curve(0,4,-4,24,0,42,'#3f9a45',7);E(13,28,13,6,'#58b552',-.5);for(let i=0;i<6;i++)at(0,-12,()=>E(0,-17,11,14,'#ff7fa8'),1,1,i*TAU/6);E(0,-12,11,11,'#ffd447')},
+  scheune(){D('M-34,38 L-34,-4 L-20,-28 L0,-38 L20,-28 L34,-4 L34,38Z','#e9525b');D('M-40,0 L-23,-30 L0,-42 L23,-30 L40,0',null,'#8d3341',7);R(-16,8,32,30,3,'#8d3341');D('M-16,8 L16,38 M16,8 L-16,38',null,'#fff',4);at(0,-12,()=>D(HEART,'#ffc933'),.22)},
+  geschenk(){D('M-34,-6 L34,-6 L31,40 L-31,40Z','#ff7fa8');D('M10,-6 L34,-6 L31,40 L10,40Z','#e8608f');R(-7,-6,14,46,0,'#ffe48a');R(-40,-20,80,18,5,'#ff5c8d');R(-8,-20,16,18,0,'#ffd447');both(()=>D('M2,-20 C4,-44 34,-46 32,-30 C30,-20 14,-19 2,-20Z','#ffd447','#e09a1c',3));E(0,-22,7,7,'#ffb01f')},
+  karten(){at(-12,2,()=>{R(-20,-30,40,60,7,'#a374e6');R(-15,-25,30,50,5,'#c9a8f5');at(0,0,I.star,.36)},1,1,-.22);at(14,4,()=>{R(-20,-30,40,60,7,'#fff');at(0,0,I.heart,.5)},1,1,.2)},
   boot(){D('M-24,-42 L8,-42 L8,6 L34,14 Q42,34 32,34 L-24,34Z',ball(-8,-10,36,44,'#ffd447','#e09a1c'));R(-28,-46,40,13,6,'#ffe48a');R(-27,28,63,11,5,'#c97f1c')},
   nest(){for(const m of[-1,0,1])EB(m*17,-14-(m?0:7),14,18,m?'#fff3df':'#ffe0c0','#d9b48c',m*.2);D('M-46,-6 L46,-6 C44,30 20,38 0,38 C-20,38 -44,30 -46,-6Z',ball(-8,6,48,30,'#dba468','#96603b'));for(let i=0;i<6;i++)line([[-42+i*3,2+i*5],[40-i*4,-2+i*6]],i%2?'#f2cf62':'#b87b4b',4)},
   heart(){D(HEART,'#ff5c8d');E(-20,-20,8,6,'#ffb3ca',-.6)},

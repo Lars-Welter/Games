@@ -29,7 +29,7 @@ function enterPraxis(){DOK.satz=0;DOK.wink=2.4;DOK.sagt=2.2;DOK.froh=0;while(PX.
 const praxisDock=()=>[actBtn('ask','Neue Patienten',()=>{PX.wait=[];enterPraxis();snd.star()},{id:'neu'}),...KINDS.filter(open_).map(k=>actBtn(()=>at(0,k==='horse'?52:46,()=>pet(k,POSEOF(k),S.pets[k],{t:0,eye:'open',look:[0,0]},k==='horse'?-6:0,0,{horse:.21,hen:.29}[k]||.24)),S.pets[k].name,()=>{const own=Object.keys(CASES).filter(c=>!CASES[c].not?.includes(k)&&!['bruch','floehe'].includes(c));visitVet({k,p:S.pets[k],own:true,c:Math.random()<.45?'vorsorge':pick(own)})},{id:'own-'+k}))];
 /* Doktor Paula: winkt, erklärt, freut sich mit */
 const DOK={wink:0,froh:0,satz:0,sagt:0,x:0,y:0,s:1};
-const SAETZE=['Wem soll ich helfen?|Tippe auf ein Tier!','Hallo! Ich bin|Doktor Paula.','Sprich leise. Das|beruhigt die Tiere.','Tiere brauchen immer|frisches Wasser.','Du bist eine|tolle Hilfe!'];
+const SAETZE=['Wem soll ich helfen?|Tippe auf ein Tier!','Hallo! Ich bin|Doktor Paula.','Sprich leise. Das|beruhigt die Tiere.','Tiere brauchen immer|frisches Wasser.','Du bist eine|tolle Hilfe!','Ein Fisch mit Husten?|Blub, blub!','Eine Giraffe mit|Halsweh? Das dauert!','Mein Stethoskop hört|auch Bauchgrummeln.'];
 const PAULA={s:0,h:0,fr:'zoepfe',iris:'#2f9e92',sommer:1};
 function doktor(x,y,s,f={}){DOK.x=x;DOK.y=y;DOK.s=s;at(x,y,()=>figur('#4a2531',()=>{
   const froh=DOK.froh>0,wink=DOK.wink>0&&!froh,hop=froh?abs(sin(T*7))*13:0,at_=sin(T*2.1)*1.5,S='#ffd8bb',K='#ffffff',KD='#c5d9e6',TU='#2fae9f',TD='#1f8478';
