@@ -12,7 +12,7 @@
 	function store() {
 		const alle = save.album.slice();
 		for (;;) try { localStorage.setItem(KEY, JSON.stringify(save)); break; } catch { if (!save.album.length) { save.album = alle; break; } save.album.pop(); } // Speicher voll: ältestes Foto weg. Geht gar nichts, bleibt das Album wenigstens bis zum Schließen.
-		if (IN_HUB && save.kunden) try { localStorage.setItem('lerex:friseursalon', tr(save.kunden === 1 ? '1 Kunde' : `${save.kunden} Kunden`)); } catch { /* privater Modus */ }
+		if (IN_HUB && save.kunden) try { localStorage.setItem('lerex:friseursalon', save.kunden === 1 ? '1 Kunde' : `${save.kunden} Kunden`); } catch { /* privater Modus */ }
 	}
 	function hubLink() { // als App vom Home-Bildschirm steht das Spiel für sich, außer die App ist die Auswahl selbst
 		const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || (matchMedia('(display-mode: fullscreen)').matches && matchMedia('(pointer: coarse)').matches); let st = null; try { st = localStorage.getItem('lerex:start'); } catch { /* privater Modus */ }

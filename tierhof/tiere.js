@@ -31,7 +31,7 @@ function auge(x,y,rx,ry,iris,f,m){
     const st=mix(iris,'#fff2c8',.55)+'88',sd=mix(iris,'#2e1a2b',.6)+'88';for(let i=0;i<14;i++){const a=i/14*TAU+.2;line([[ix+cos(a)*rx*.5,iy+sin(a)*ry*.52],[ix+cos(a)*rx*.84,iy+sin(a)*ry*.84]],i%2?st:sd,rx*.07)}
     E(ix,ly,rx*.5,ry*.56,'#24131f');E(0,-ry*1.02,rx*1.1,ry*.5,'#2e1a2b55');c.restore();
     E((-rx*.3+lx*m*.6)*m,-ry*.4+ly*.5,rx*.34,ry*.29,'#fff');E((rx*.38+lx*m*.6)*m,ry*.36,rx*.16,ry*.13,'#ffffffe0');E((-rx*.4+lx*m*.6)*m,ry*.46,rx*.09,ry*.07,'#ffffffb0');
-    D(`M${-rx*.84},${-ry*.6} Q0,${-ry*(rx<17?1.62:1.46)} ${rx*1.06},${-ry*.36}`,null,INK,clamp(rx*.2,2.6,4.2));haar(rx*.82,-ry*.6,rx*1.14,-ry*.62,rx*1.34,-ry*.86,clamp(rx*.17,2.2,3.6),INK);
+    D(`M${-rx*.84},${-ry*.6} Q0,${-ry*(rx<17?1.62:1.46)} ${rx*1.06},${-ry*.36}`,null,INK,clamp(rx*.2,2.6,4.2));if(f.wimpern!==false)haar(rx*.82,-ry*.6,rx*1.14,-ry*.62,rx*1.34,-ry*.86,clamp(rx*.17,2.2,3.6),INK);
   });
   if(f.sad&&f.eye==='open'&&!f.blink)D(`M${x-rx*.7},${y-ry-11} L${x+rx*.8},${y-ry-3}`,null,INK,5);
 }

@@ -4,8 +4,8 @@
 // No other file has to know about it. In {n}, {m} and {k} stand numbers, in all other
 // brackets a text that is translated itself.
 
-const LANG_KEY = "blue-world-lang";
-const LANG = (() => { let l = ""; try { l = localStorage.getItem(LANG_KEY); } catch { /* then as the browser says */ } return l === "de" || l === "en" ? l : /^de/i.test(navigator.language || "de") ? "de" : "en"; })();
+const LANG_KEY = "blue-world-lang", LANG_ALL = "lerex:lang"; // the second one is shared by all games on lerex.org
+const LANG = (() => { let l = ""; try { l = localStorage.getItem(LANG_ALL) || localStorage.getItem(LANG_KEY); } catch { /* then as the browser says */ } return l === "de" || l === "en" ? l : /^de/i.test(navigator.language || "de") ? "de" : "en"; })();
 
 const ENGLISH = {
 	// Part 1: worlds, weapons
@@ -1862,7 +1862,7 @@ const tr = (() => {
 	};
 })();
 
-function setLang(l) { try { localStorage.setItem(LANG_KEY, l); } catch { /* only for now */ } location.reload(); }
+function setLang(l) { try { localStorage.setItem(LANG_KEY, l); localStorage.setItem(LANG_ALL, l); } catch { /* only for now */ } location.reload(); }
 
 if (LANG === "en") {
 	document.documentElement.lang = "en";

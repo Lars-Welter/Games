@@ -2,7 +2,7 @@
 
 # Mein Tierhof
 
-[Alle Spiele](../README.md) · **[Jetzt spielen: lerex.org/spiele/tierhof](https://lerex.org/spiele/tierhof/)**
+**Deutsch** · [English](README.en.md) · [Alle Spiele](../README.md) · **[Jetzt spielen: lerex.org/spiele/tierhof](https://lerex.org/spiele/tierhof/)**
 
 Auf deinem Hof wohnen Katze, Hund und Pferd. Sie haben Hunger, wollen spielen und manchmal auch nur gestreichelt werden.
 Kümmerst du dich gut, ziehen Hase, Huhn und Papagei ein, und irgendwann kommen Tierkinder. Für Kinder ab etwa sieben Jahren.
@@ -35,7 +35,7 @@ In der Pause werden die Tiere nur ein bisschen hungrig, nie krank.
 
 <table>
 <tr>
-<td width="33%" valign="top"><img src="docs/bilder/gassi.jpg" alt="Ein Mädchen geht mit Bello spazieren und trifft eine Nachbarin"><br><b>Gassi gehen:</b> Nachbarn treffen und über Pfützen springen</td>
+<td width="33%" valign="top"><img src="docs/bilder/gassi.jpg" alt="Das Kind geht mit Bello spazieren und trifft eine Nachbarin"><br><b>Gassi gehen:</b> Nachbarn treffen und über Pfützen springen</td>
 <td width="33%" valign="top"><img src="docs/bilder/turnier.jpg" alt="Das Kind reitet auf dem Pferd an vollen Zuschauerrängen vorbei"><br><b>Turnier:</b> du reitest über die Hürden, das Publikum schaut zu</td>
 <td width="33%" valign="top"><img src="docs/bilder/angeln.jpg" alt="Die Katze sitzt auf dem Steg und angelt"><br><b>Angeln:</b> Fische fangen, den alten Stiefel lieber nicht</td>
 </tr>
@@ -89,7 +89,8 @@ Mit jedem Patienten steigst du auf: Praktikum, Helferteam, Tierdoktor, Oberdokto
 
 ![Fenster mit Frisuren, Haarfarben, Hautfarben, Augen und T-Shirts](docs/bilder/ich.jpg)
 
-Das Kind auf dem Hof sieht aus, wie du willst: Frisur, Haarfarbe, Hautfarbe, Augen, T-Shirt und Brille. Es geht Gassi, reitet und wirft Körner.
+Die Figur auf dem Hof sieht aus, wie du willst. Ganz schnell geht es mit sechs fertigen Figuren, danach lässt sich alles ändern:
+neun Frisuren, Haarfarbe, Hautfarbe, Augen, T-Shirt mit Ball, Dino, Rakete oder Herz, Schuhe, Kappe und Brille. Sie geht Gassi, reitet und wirft Körner.
 
 ## Tierkinder, Sticker und Jahreszeiten
 
@@ -111,7 +112,7 @@ Das Kind auf dem Hof sieht aus, wie du willst: Frisur, Haarfarbe, Hautfarbe, Aug
 </table>
 
 Jahreszeit und Tageszeit richten sich nach draußen oder nach deiner Wahl. Außerdem gibt es drei Schwierigkeiten, drei Spielstände
-für Geschwister und eine Vorlesefunktion für Kinder, die noch nicht lesen.
+für Geschwister, Deutsch und Englisch und eine Vorlesefunktion für Kinder, die noch nicht lesen.
 
 ## Starten
 
@@ -125,6 +126,7 @@ Reines HTML, CSS und JavaScript ohne Bauschritt, alles ist im Code gezeichnet.
 
 | Datei | Inhalt |
 | --- | --- |
+| `sprache.js`, `english.js` | Umschaltung der Sprache und alle Texte auf Englisch. Ein neuer deutscher Text braucht eine Zeile in `english.js`. |
 | `art.js` | Zeichenhelfer, Bilder für Knöpfe, Verkleidungen |
 | `tiere.js` | alle Tiere und Tierkinder |
 | `gang.js` | Seitenansicht mit Gelenken: Schritt, Trab, Kanter, Galopp, Hoppeln, Sprung |

@@ -87,10 +87,11 @@ dialog .round{background:#ffe1e8}
 h2{margin:0;font-size:32px;line-height:1.05;font-weight:800}
 h3,label{display:block;margin:12px 0 5px;font-size:17px;line-height:1.2;font-weight:800}
 .cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:start;margin-top:10px}
+@media(min-width:601px) and (min-height:481px){.cols>:first-child{position:sticky;top:0}}
 #mirror{width:100%;height:auto;border-radius:26px;background:#ffd3de}
 input{width:100%;height:46px;border:3px solid #f2c3cf;border-radius:16px;background:#fff;color:inherit;font:700 18px "Baloo 2",system-ui,sans-serif;padding:0 14px;-webkit-user-select:text;user-select:text}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
-.grid button{background:#fff;border:3px solid #f7dfe3;border-radius:18px;min-height:78px;padding:4px 2px;font-size:13px;font-weight:700;line-height:1.1;display:grid;justify-items:center;align-content:center;gap:2px}
+.grid button{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;background:#fff;border:3px solid #f7dfe3;border-radius:18px;min-height:78px;padding:4px 2px;font-size:13px;font-weight:700;line-height:1.1;display:grid;justify-items:center;align-content:center;gap:2px}
 .grid button[aria-pressed=true]{border-color:var(--pink);background:#ffe9ef}
 .grid span{display:flex;align-items:center;gap:2px}
 .dot{width:36px;height:36px;border-radius:50%}

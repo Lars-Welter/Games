@@ -54,7 +54,7 @@ footer { color: var(--soft); padding-bottom: 40px; }
 <header><div><h1>lerex.org</h1><p id="claim">Spiele und Programme für den Browser</p></div><button id="lang" lang="en">English</button></header>
 <main id="list"><p><a href="spiele/blue-world/">Blue World</a></p></main>
 <footer id="foot">Weitere Spiele und Programme folgen.</footer>
-<script src="projekte.js?v=6"></script>
+<script src="projekte.js?v=7"></script>
 <script>
 {
 	const read = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* no storage: only until the next visit */ } };
@@ -76,7 +76,7 @@ footer { color: var(--soft); padding-bottom: 40px; }
 				const li = el("li"), a = el("a"), img = el("img"), info = el("div");
 				const far = read("lerex:" + q.ordner.split("/")[1]).replace(/^"|"$/g, "").slice(0, 40).replace(/\p{L}+/gu, (w) => (en && WORDS[w]) || w);
 				a.href = q.ordner; img.src = "bilder/" + q.bild; img.alt = ""; img.width = 1200; img.height = 620;
-				info.append(el("h3", "", q.name), el("p", "", t(q.text, q.en || q.text)), el("span", "go", kind === "Programm" ? t("Öffnen", "Open") : far || (q.stand && read(q.stand)) ? t("Weiterspielen", "Continue") : t("Spielen", "Play")));
+				info.append(el("h3", "", t(q.name, q.nameEn || q.name)), el("p", "", t(q.text, q.en || q.text)), el("span", "go", kind === "Programm" ? t("Öffnen", "Open") : far || (q.stand && read(q.stand)) ? t("Weiterspielen", "Continue") : t("Spielen", "Play")));
 				if (far) info.append(el("span", "far", far));
 				a.append(img, info); li.append(a); ul.append(li);
 			}
