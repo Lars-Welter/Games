@@ -128,7 +128,7 @@
       clearTimeout(this.deckT); this.mode = 'match'; this.match = match; this.teams = teams;
       this.cam.clearViewOffset(); this.setWeather(match.wx.id);
       this.clearModels(); this.setBall(ball); this.setStadium(teams[0].kit.c1, teams[1].kit.c1, this.level, ...(match.event || [0, ''])); this.show = 0; if (this.stadium.big) { this.stadium.cheer = 1.5; if (this.stadium.big > 1) { this.stadium.unroll(11); this.show = 4.2; } } this.sparks.clear(); this.fire = 0;
-      this.ducksAway(); this.duckAt = match.duel || match.drill || Math.random() > (match.duckRate ?? 0.45) ? 1e9 : match.duration * (0.12 + Math.random() * 0.68);
+      this.ducksAway(); this.duckAt = match.duel || match.drill || Math.random() > (match.duckRate ?? 0.15) ? 1e9 : match.duration * (0.12 + Math.random() * 0.68);
       const k0 = SUT.keeperKit(teams[0], teams[1]); teams[0].keeperC = k0.c1;
       const k1 = SUT.keeperKit(teams[1], teams[0]);
       this.kk = [k0, k1];

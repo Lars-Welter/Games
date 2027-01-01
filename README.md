@@ -1,4 +1,4 @@
-![Lars mit Holzschwert, ein Fußballer mit Badeente auf dem Kopf beim Feuerschuss, Pferd, Fohlen und Hasen auf dem Hof, eine Kundin mit Regenbogenlocken](docs/bilder/spiele.jpg)
+![Lars mit Holzschwert, ein Fußballer beim Schuss, Pferd, Fohlen und Hasen auf dem Hof, eine Kundin mit Regenbogenlocken](docs/bilder/spiele.jpg)
 
 # Spiele für den Browser
 
@@ -20,10 +20,10 @@ Springen, kämpfen, Hasen retten: Lars zieht gegen Flamm Grudo, einen Dämonenk�
 <b><a href="https://lerex.org/spiele/blue-world/">Jetzt spielen</a></b> · <a href="blue-world/">Bilder und Infos</a></td>
 </tr>
 <tr>
-<td width="50%"><a href="strich-und-tor/"><img src="startseite/bilder/strich-und-tor.jpg" alt="Ein Spieler mit Badeente auf dem Kopf schießt einen brennenden Ball, davor watschelt eine Entenfamilie"></a></td>
+<td width="50%"><a href="strich-und-tor/"><img src="startseite/bilder/strich-und-tor.jpg" alt="Ein Spieler in Rot und Weiß schießt, der Torwart fliegt, die Ränge sind voll"></a></td>
 <td width="50%" valign="top"><h3><a href="strich-und-tor/">Strich und Tor</a></h3>
 Fußball, sieben gegen sieben. Die Spieler laufen von selbst, du zeichnest Pässe, Flanken und Schüsse mit dem Finger.
-<ul><li>Turnier, Liga, Zielschießen und Elfmeter zu zweit</li><li>eigenes Wappen und Trikot, 18 Frisuren bis zur Badeente</li><li>einfacher Modus mit Zeit zum Nachdenken</li><li>Deutsch und Englisch</li></ul>
+<ul><li>Turnier, Liga, Zielschießen und Elfmeter zu zweit</li><li>eigenes Wappen und Trikot, 18 Frisuren</li><li>einfacher Modus mit Zeit zum Nachdenken</li><li>Deutsch und Englisch</li></ul>
 <b><a href="https://lerex.org/spiele/strich-und-tor/">Jetzt spielen</a></b> · <a href="strich-und-tor/">Bilder und Infos</a></td>
 </tr>
 <tr>

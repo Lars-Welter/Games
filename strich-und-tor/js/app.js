@@ -75,6 +75,7 @@
   }
   const data = (o) => esc(JSON.stringify(o));
   const langBtn = () => `<button class="icon lang" data-act="lang" lang="${SUT.lang === 'en' ? 'de' : 'en'}" aria-label="${SUT.lang === 'en' ? 'Deutsch' : 'English'}">${SUT.lang === 'en' ? 'DE' : 'EN'}</button>`;
+  const spruch = (key, name) => (Math.random() < 0.3 ? SUT.witz(key, name) : ''); // Der Kommentator meldet sich nur ab und zu
   const top = (title) => `<div class="top"><button class="icon" data-go="home" aria-label="${L('Zurück')}">${I.back}</button><h2>${title}</h2>${coins()}</div>`;
   // Kleine Zeichnungen für Wetter, Ausrüstung und Kacheln
   const W_ICON = {
@@ -220,9 +221,9 @@
     },
     erfolge() {
       const st = save.stats, old = $('.scrolly', ui), y = old && screenName === 'erfolge' ? old.scrollTop : 0, N = (v, t) => `<div><b>${v}</b><span>${t}</span></div>`;
-      const list = SUT.AWARDS.map((a) => [a, SUT.award(save, a)]).sort((p, q) => q[1].open - p[1].open), got = SUT.AWARDS.reduce((k, a) => k + (save.awards[a.id] || 0), 0);
+      const known = SUT.AWARDS.filter((a) => !a.hidden || SUT.award(save, a).value), list = known.map((a) => [a, SUT.award(save, a)]).sort((p, q) => q[1].open - p[1].open), got = SUT.AWARDS.reduce((k, a) => k + (save.awards[a.id] || 0), 0);
       const row = ([a, s]) => { const full = s.got === 3, pc = Math.min(100, Math.round((s.value / s.goal) * 100)); return `<div class="aufgabe erfolg ${full ? 'ok' : s.open ? 'offen' : ''}">${medal(s.got)}<div><b>${a.name}</b><small>${a.text}</small>${full ? '' : `<div class="bar" role="img" aria-label="${L`${num(s.value)} von ${num(s.goal)}`}"><i style="width:${pc}%"></i></div><small>${L`${num(Math.min(s.value, s.goal))} von ${num(s.goal)}`}</small>`}</div>${full ? `<span class="preis">${L('Geschafft')}</span>` : s.open ? `<button class="btn hot" data-award="${a.id}" aria-label="${L`${SUT.MEDALS[s.got]} abholen: ${num(SUT.AWARD_COINS[s.got])} Münzen`}">${COIN}${num(SUT.AWARD_COINS[s.got])}</button>` : `<span class="preis">${COIN}${num(SUT.AWARD_COINS[s.got])}</span>`}</div>`; };
-      ui.innerHTML = `<div class="screen wide">${top(L('Erfolge'))}<div class="panel"><div class="scrolly"><h3>${L`${got} von ${SUT.AWARDS.length * 3} Medaillen`}</h3>${list.map(row).join('')}<h3>${L('Vereinsbuch')}</h3><div class="zahlen">${N(num(st.played), L('Spiele'))}${N(num(st.wins), L('Siege'))}${N(num(st.draws), L('unentschieden'))}${N(num(st.losses), L('Niederlagen'))}${N(num(st.goals), L('Tore'))}${N(st.played ? Math.round((st.wins / st.played) * 100) + ' %' : '0 %', L('gewonnen'))}${N(save.best.streak, L('beste Siegesserie'))}${N(num(st.titles), L('Pokale'))}${N(num(st.leagues), L('Meisterschaften'))}${N(SUT.LEAGUES[save.best.level], L('höchste Liga'))}${N(num(save.total.pass || 0), L('angekommene Pässe'))}${N(num(save.total.duck || 0), L('erschreckte Enten'))}</div></div><div class="foot"><button class="btn hot" data-go="home">${L('Fertig')}</button></div></div></div>`;
+      ui.innerHTML = `<div class="screen wide">${top(L('Erfolge'))}<div class="panel"><div class="scrolly"><h3>${L`${got} von ${known.length * 3} Medaillen`}</h3>${list.map(row).join('')}<h3>${L('Vereinsbuch')}</h3><div class="zahlen">${N(num(st.played), L('Spiele'))}${N(num(st.wins), L('Siege'))}${N(num(st.draws), L('unentschieden'))}${N(num(st.losses), L('Niederlagen'))}${N(num(st.goals), L('Tore'))}${N(st.played ? Math.round((st.wins / st.played) * 100) + ' %' : '0 %', L('gewonnen'))}${N(save.best.streak, L('beste Siegesserie'))}${N(num(st.titles), L('Pokale'))}${N(num(st.leagues), L('Meisterschaften'))}${N(SUT.LEAGUES[save.best.level], L('höchste Liga'))}${N(num(save.total.pass || 0), L('angekommene Pässe'))}${save.total.duck ? N(num(save.total.duck), L('erschreckte Enten')) : ''}</div></div><div class="foot"><button class="btn hot" data-go="home">${L('Fertig')}</button></div></div></div>`;
       $('.scrolly', ui).scrollTop = y; sel.player = 6; room(false);
     },
     liga() {
@@ -430,9 +431,9 @@
     hud.innerHTML = `<div class="score"><span class="tm" style="--c:${mine.kit.c1}">${crest(me(), 72)}${esc(shorts[0])}</span><span id="hs">0:0</span><span class="tm" style="--c:${opp.kit.c1}">${esc(shorts[1])}${crest(opp, 72)}</span><time id="ht">1.</time></div><div class="zeile"><span class="serie" id="hf" role="img" hidden></span><span class="coins hudcoins" id="hc" hidden></span></div><div class="hr"><button class="icon" data-act="pause" aria-label="${L('Pause machen')}">${I.pause}</button></div><button class="btn subbtn" data-act="wechsel" id="hsub">${I.swap}<span>${L('Auswechseln')}</span><em id="hsn">5</em></button><button class="btn runbtn" data-act="laufen" id="hrun" hidden>${I.run}<span>${L('Laufen')}</span></button><div class="pens" id="hp" hidden></div><div class="msg" id="hm" hidden aria-live="polite"></div><div class="hint" id="hh" hidden></div><div class="replay" id="hr" hidden><b>${L('Wiederholung')}</b><span>${L('Tippen zum Überspringen')}</span></div>`;
     if (duel) $('#ht').hidden = true;
     if (drill) hud.querySelector('.score').innerHTML = `<span class="tm" style="--c:#ffc21a">${L('Punkte')}</span><span id="hs">0</span><time id="ht">1/10</time>`;
-    m.duckRate = save.stats.played < 1 ? 0 : undefined; view.trailO = SUT.gear('trail', save.look.trail);
-    view.onDucks = () => { game.ducks = true; SUT.sound.play('quak'); msg(L('Quak!'), SUT.witz('enteKommt'), 2); };
-    view.onQuak = () => { count('duck'); save.coins += 100; store(); SUT.sound.play('quak'); SUT.sound.play('coin'); msg('+100', SUT.witz('ente'), 1.9); };
+    m.duckRate = save.stats.played < 3 ? 0 : undefined; view.trailO = SUT.gear('trail', save.look.trail);
+    view.onDucks = () => { game.ducks = true; SUT.sound.play('quak'); }; // ohne Ansage, wer sie sieht, sieht sie
+    view.onQuak = () => { count('duck'); save.coins += 100; store(); SUT.sound.play('quak'); SUT.sound.play('coin'); msg('+100', spruch('ente'), 1.9); };
     paint(hud);
     // Turnierspiele, Spitzenspiele und der letzte Spieltag sind ausverkauft, im Finale gibt es Choreo und Gästekurve
     const last = liga && save.league.round === 6, top = liga && save.league.round > 2 && SUT.leagueTable(save.league).slice(0, 2).some((x) => x.id === 'me'), fin = cup && save.cup.round === 3;
@@ -442,7 +443,7 @@
     view.onDraw = (k) => { game.drawn++; if (k === 'shot') game.scored++; };
     SUT.sound.set(save.sound); SUT.sound.crowd(m.event[0] ? 0.16 : 0.1);
     SUT.sound.rain(wx === 'regen');
-    msg(cup ? SUT.ROUNDS[save.cup.round] : liga ? L`Spieltag ${save.league.round + 1}` : duel ? L('Elfmeter') : drill ? L('Zielschießen') : L('Anpfiff'), drill ? L('Zieh den Ball auf ein Ziel') : L`${names[0]} gegen ${names[1]}${wx === 'regen' || wx === 'schnee' ? `, ${SUT.weather(wx).name}` : ''}`, duel ? 1.4 : fin ? 3.4 : 2, '', duel || drill ? '' : SUT.witz(['regen', 'schnee'].includes(wx) && Math.random() < 0.7 ? wx : 'anpfiff'));
+    msg(cup ? SUT.ROUNDS[save.cup.round] : liga ? L`Spieltag ${save.league.round + 1}` : duel ? L('Elfmeter') : drill ? L('Zielschießen') : L('Anpfiff'), drill ? L('Zieh den Ball auf ein Ziel') : L`${names[0]} gegen ${names[1]}${wx === 'regen' || wx === 'schnee' ? `, ${SUT.weather(wx).name}` : ''}`, duel ? 1.4 : fin ? 3.4 : 2, '', duel || drill ? '' : spruch(['regen', 'schnee'].includes(wx) && Math.random() < 0.7 ? wx : 'anpfiff'));
   }
   function msg(t, small, sec = 1.4, band = '', witz = '') {
     const e = $('#hm'); if (!e) return;
@@ -455,7 +456,7 @@
       if (e.type === 'drillball') { if (e.n > 1) msg(e.double ? L('Letzter Ball!') : L`Ball ${e.n}`, { 4: L('Achtung, da steht eine Mauer'), 5: L('Die Ziele haben jetzt Beine'), 7: L('Der Torwart ist aufgewacht'), 9: L('Mauer und Torwart, na toll'), 10: L('Zählt doppelt') }[e.n] || '', e.n === 4 || e.n === 5 || e.n === 7 || e.n > 8 ? 1.7 : 0.8); }
       if (e.type === 'drill') {
         const ring = e.kind !== 'tor' && e.kind !== 'nix'; if (e.value) { FX.play('goal'); if (ring) FX.play('coin'); view.stadium.cheer = ring ? 1.2 : 0.5; view.stadium.goals[0].hit = 1; if (e.kind === 'gold') view.fire = 1.5; } else FX.play('ooh');
-        msg(e.value ? `+${num(e.value)}` : L('Daneben!'), e.row > 1 ? L`${e.row} Ziele in Folge` : '', 1.5, '', SUT.witz(e.kind === 'gold' ? 'gold' : ring ? 'ziel' : e.value ? 'nurTor' : 'daneben'));
+        msg(e.value ? `+${num(e.value)}` : L('Daneben!'), e.row > 1 ? L`${e.row} Ziele in Folge` : '', 1.5, '', spruch(e.kind === 'gold' ? 'gold' : ring ? 'ziel' : e.value ? 'nurTor' : 'daneben'));
       }
       if (m.drill && e.type !== 'kick' && e.type !== 'end') { if (e.type === 'post') { FX.play('post'); view.shake = 0.35; } if (e.type === 'save') FX.play('save'); if (e.type === 'block') FX.play('tackle'); continue; }
       if (e.type === 'kick') { if (e.fire) FX.play('feuer'); FX.play('kick', e.power); view.dirt(m.ball.x, m.ball.z, e.kind === 'shot' ? 11 : 5); }
@@ -470,20 +471,20 @@
         game.scorers.push({ ...e, name: (e.name || L('Eigentor')) + (e.pen ? L(', Elfmeter') : e.free ? L(', Freistoß') : '') });
         if (e.team === 0) { save.stats.goals++; store(); view.party([me().kit.c1, me().kit.c2, '#ffd23c', '#ffffff']); }
         const r = e.team === 0 && game.ring; game.ring = null;
-        msg(e.fire ? L('Feuertor!') : e.free ? L('Freistoßtor!') : L('Tor!'), r ? L`${who} trifft das Ziel: +${r.value} Münzen` : L`${who}, ${e.minute}. Minute`, 2.8, SUT.mix((e.team ? opp : me()).kit.c1, '#082418', 0.18 + SUT.lum((e.team ? opp : me()).kit.c1) * 0.45), SUT.witz(e.team ? 'gegentor' : e.fire ? 'feuer' : 'tor'));
+        msg(e.fire ? L('Feuertor!') : e.free ? L('Freistoßtor!') : L('Tor!'), r ? L`${who} trifft das Ziel: +${r.value} Münzen` : L`${who}, ${e.minute}. Minute`, 2.8, SUT.mix((e.team ? opp : me()).kit.c1, '#082418', 0.18 + SUT.lum((e.team ? opp : me()).kit.c1) * 0.45), spruch(e.team ? 'gegentor' : e.fire ? 'feuer' : 'tor'));
       }
-      if (e.type === 'save') { FX.play('save'); if (!e.team) game.saves++; msg(L('Gehalten!'), '', 1.3, '', SUT.witz(e.team ? 'gehaltenVonDenen' : 'gehaltenVonUns', m.keeper(0).data.name)); }
-      if (e.type === 'post') { FX.play('post'); view.shake = 0.35; msg(L('Pfosten!'), '', 1.4, '', SUT.witz('pfosten')); }
-      if (e.type === 'miss' && e.near) { FX.play('ooh'); msg(L('Knapp vorbei!'), '', 1.3, '', SUT.witz('vorbei')); }
+      if (e.type === 'save') { FX.play('save'); if (!e.team) game.saves++; msg(L('Gehalten!'), '', 1.3, '', spruch(e.team ? 'gehaltenVonDenen' : 'gehaltenVonUns', m.keeper(0).data.name)); }
+      if (e.type === 'post') { FX.play('post'); view.shake = 0.35; msg(L('Pfosten!'), '', 1.4, '', spruch('pfosten')); }
+      if (e.type === 'miss' && e.near) { FX.play('ooh'); msg(L('Knapp vorbei!'), '', 1.3, '', spruch('vorbei')); }
       if (e.type === 'tackle' || e.type === 'block') FX.play('tackle');
       if (e.type === 'tackle' || e.type === 'tacklemiss' || e.type === 'foul') view.dirt(m.ball.x, m.ball.z, 13, 2.8);
       if (e.type === 'tackle' && e.team === 0) count('steal');
       if (e.type === 'pass' && e.team === 0) count('pass');
       if (e.type === 'block' && e.wall) msg(L('Mauer!'), e.team ? L('Zieh den Strich in einer Kurve außen herum') : L('Deine Mauer hält'), 1.3);
-      if (e.type === 'foul') { FX.play('tackle'); FX.play('whistle'); msg(e.penalty ? L('Elfmeter!') : L('Foul!'), e.penalty ? (e.team ? L('Für dich') : L`Für ${opp.name}`) : e.team ? (e.direct ? L('Freistoß für dich vor dem Tor') : L('Freistoß für dich')) : L`Freistoß für ${opp.name}`, 1.9, '', e.penalty ? '' : SUT.witz('foul')); }
+      if (e.type === 'foul') { FX.play('tackle'); FX.play('whistle'); msg(e.penalty ? L('Elfmeter!') : L('Foul!'), e.penalty ? (e.team ? L('Für dich') : L`Für ${opp.name}`) : e.team ? (e.direct ? L('Freistoß für dich vor dem Tor') : L('Freistoß für dich')) : L`Freistoß für ${opp.name}`, 1.9, '', e.penalty ? '' : spruch('foul')); }
       if (e.type === 'corner') msg(L('Ecke'), e.team ? opp.name : L('Zieh deine Flanke vors Tor'), 1.1);
-      if (e.type === 'throwin') msg(L('Einwurf'), '', 1, '', SUT.witz('einwurf'));
-      if (e.type === 'half') { FX.play('long'); msg(L('Halbzeit'), m.score.join(':'), 2.4, '', SUT.witz('halbzeit')); }
+      if (e.type === 'throwin') msg(L('Einwurf'), '', 1, '', spruch('einwurf'));
+      if (e.type === 'half') { FX.play('long'); msg(L('Halbzeit'), m.score.join(':'), 2.4, '', spruch('halbzeit')); }
       if (e.type === 'prepen') { FX.play('long'); msg(L('Elfer!'), L('Es steht unentschieden'), 2.4); }
       if (e.type === 'sub') { if (e.team === 0) count('sub'); view.replaceModel(e.player); if (e.team === 1) msg(L('Wechsel'), L`${opp.name}: ${e.in} für ${e.out}`, 1.4); }
       if (e.type === 'penturn' && m.pen) { if (m.pen.kicks[0].length + m.pen.kicks[1].length === 0) FX.play('whistle'); }
@@ -530,7 +531,7 @@
   function closeDlg() { dlg.hidden = true; view.paused = false; }
   function pauseMenu() {
     if (!game || game.done) return;
-    box(L('Pause'), `<p class="spruch">${SUT.witz('abbruch')}</p><p>${game.drill ? L('Wenn du aufhörst, zählen die Punkte nicht.') : game.cup ? L('Im Turnier zählt Aufgeben als Niederlage: Dann bist du raus.') : game.liga ? L('In der Liga zählt Aufgeben als 0:3.') : game.duel ? L('Wollt ihr aufhören?') : L('Wenn du das Freundschaftsspiel abbrichst, zählt es nicht.')}</p>${game.duel || game.drill ? '' : `<button class="schalter" role="switch" aria-checked="${save.easy}" data-act="einfach"><span>${L('Einfacher Modus: Das Spiel wartet auf deinen Strich')}</span><i></i></button><button class="schalter" role="switch" aria-checked="${save.replay}" data-act="wiederholung"><span>${L('Wiederholung nach jedem Tor')}</span><i></i></button>`}`, `<button class="btn" data-act="aufgeben">${game.cup || game.liga ? L('Aufgeben') : L('Spiel abbrechen')}</button><button class="btn hot" data-act="weiter">${L('Weiterspielen')}</button>`);
+    box(L('Pause'), `<p class="spruch">${spruch('abbruch')}</p><p>${game.drill ? L('Wenn du aufhörst, zählen die Punkte nicht.') : game.cup ? L('Im Turnier zählt Aufgeben als Niederlage: Dann bist du raus.') : game.liga ? L('In der Liga zählt Aufgeben als 0:3.') : game.duel ? L('Wollt ihr aufhören?') : L('Wenn du das Freundschaftsspiel abbrichst, zählt es nicht.')}</p>${game.duel || game.drill ? '' : `<button class="schalter" role="switch" aria-checked="${save.easy}" data-act="einfach"><span>${L('Einfacher Modus: Das Spiel wartet auf deinen Strich')}</span><i></i></button><button class="schalter" role="switch" aria-checked="${save.replay}" data-act="wiederholung"><span>${L('Wiederholung nach jedem Tor')}</span><i></i></button>`}`, `<button class="btn" data-act="aufgeben">${game.cup || game.liga ? L('Aufgeben') : L('Spiel abbrechen')}</button><button class="btn hot" data-act="weiter">${L('Weiterspielen')}</button>`);
   }
   function subMenu() {
     const m = game && game.m; if (!m || game.done || m.pen || m.drill || m.phase === 'end') return;
