@@ -137,6 +137,8 @@
     feuer: (x, y, z) => { const n = Math.sin(x * 5 + y * 3) * 0.3 + Math.sin(z * 7 - y * 4) * 0.25 + Math.sin((x + z) * 11) * 0.12 + y * 0.7; return n > 0.45 ? H('#ffe14a') : n > 0.05 ? H('#ff8a14') : n > -0.4 ? H('#e0261b') : H('#5c0f12'); },
     melone: (x, y, z) => { const t = Math.atan2(z, x) * 7 + Math.sin(y * 9) * 0.7, s = Math.sin(t); return s > 0.25 ? H('#1d7a34') : s > -0.2 ? H('#3fae4a') : H('#8fda62'); },
     erde: (x, y, z) => { const n = Math.sin(x * 3.1 + 1) * Math.cos(z * 2.7) + Math.sin(y * 4 + x * 2.2) * 0.6 + Math.sin(z * 6 + y * 5) * 0.28; return Math.abs(y) > 0.86 ? H('#ffffff') : n > 0.38 ? H('#3da24a') : n > 0.3 ? H('#e8d391') : H('#1d6fd0'); },
+    kaese: (x, y, z) => { let m = -2; for (const [a, c, e, r] of [[0.6, 0.5, 0.62, 0.95], [-0.5, 0.1, 0.86, 0.93], [0.2, -0.75, 0.63, 0.96], [0.9, -0.2, -0.4, 0.94], [-0.8, 0.5, -0.33, 0.95], [-0.3, -0.6, -0.74, 0.93], [0.25, 0.7, -0.67, 0.95], [-0.75, -0.62, 0.22, 0.965], [0.05, 0.98, 0.18, 0.97], [0.45, -0.1, 0.89, 0.975]]) m = Math.max(m, (x * a + y * c + z * e) - r); return m > 0.012 ? H('#d99a12') : m > 0 ? H('#b97a08') : H('#ffd84a'); },
+    auge: (x, y, z) => { const d = z * 0.94 + y * 0.28 + x * 0.2, v = Math.sin(Math.atan2(y, x) * 9 + d * 6); return d > 0.95 ? H('#111417') : d > 0.8 ? (Math.sin(Math.atan2(y - 0.28, x - 0.2) * 24) > 0.3 ? H('#1f6fe0') : H('#3f9bff')) : d > 0.775 ? H('#123a7a') : d < 0.35 && v > 0.975 ? H('#e2574c') : H('#fdfdf8'); },
     gold: (x, y, z) => { const [a, e] = near2(x, y, z); return a > 0.93 ? H('#b97a08') : e < 0.02 ? H('#8d5a00') : H('#ffd23c'); },
   };
   SUT.ballCanvas = function (id) {
