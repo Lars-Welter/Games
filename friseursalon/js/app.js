@@ -10,7 +10,8 @@
 	try { save = FS.pruefeStand(JSON.parse(localStorage.getItem(KEY))); } catch { /* kein Speicher: neu anfangen */ }
 	const IN_HUB = /\/spiele\/[^/]+\/(index\.html)?$/.test(location.pathname);
 	function store() {
-		for (;;) try { localStorage.setItem(KEY, JSON.stringify(save)); break; } catch { if (!save.album.length) break; save.album.pop(); } // Speicher voll: ältestes Foto weg
+		const alle = save.album.slice();
+		for (;;) try { localStorage.setItem(KEY, JSON.stringify(save)); break; } catch { if (!save.album.length) { save.album = alle; break; } save.album.pop(); } // Speicher voll: ältestes Foto weg. Geht gar nichts, bleibt das Album wenigstens bis zum Schließen.
 		if (IN_HUB && save.kunden) try { localStorage.setItem('lerex:friseursalon', save.kunden === 1 ? '1 Kunde' : `${save.kunden} Kunden`); } catch { /* privater Modus */ }
 	}
 	function hubLink() { // als App vom Home-Bildschirm steht das Spiel für sich, außer die App ist die Auswahl selbst
@@ -33,19 +34,34 @@
 	const STECK = ['schleife', 'spange', 'blume', 'stern', 'herz', 'schmetterling'], AUF = ['haarreif', 'hut', 'krone', 'brille'], BINDE = ['zopf', 'flecht', 'dutt'], TIPPEN = [...STECK, ...AUF, ...BINDE, 'kakao', 'keks'];
 	const SCHMUCKFARBEN = ['#f0386b', '#ffc531', '#ffffff', '#2b7cf0', '#17a398', '#8b3fd0', '#3b4252'];
 	const LADEN_ID = { kreppeisen: 'w:kreppeisen', glitzer: 'w:glitzer', stern: 'd:stern', herz: 'd:herz', schmetterling: 'd:schmetterling', haarreif: 'd:haarreif', brille: 'd:brille', hut: 'd:hut', krone: 'd:krone' };
+	const zuletztWz = {}, SCHRITTE = 60;
 	const wahl = { kat: 0, wz: 'kamm', farbe: 'pink', breit: 1, stufe: 'kurz', schmuck: '#f0386b' };
 	const bilder = {};
-	const bildVon = (k, svg) => { if (!bilder[k]) { const i = bilder[k] = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(svg); } return bilder[k]; };
+	// Zeichnung eines Werkzeugs als fertige Leinwand, null, solange sie noch lädt
+	function bildVon(k, svg) {
+		if (!(k in bilder)) { bilder[k] = null; const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 192; c.getContext('2d').drawImage(i, 0, 0, 192, 192); bilder[k] = c; }; i.onerror = () => { delete bilder[k]; }; i.src = 'data:image/svg+xml,' + encodeURIComponent(svg); }
+		return bilder[k];
+	}
+	function zeigerbild(id) {
+		if (id === 'farbe') { const f = farbwert() || '#ff4f9e'; return bildVon('farbe' + f, BILD.farbtopf(f)); }
+		if (STECK.includes(id) || AUF.includes(id)) { const k = id + wahl.schmuck; if (!bilder[k]) { const c = document.createElement('canvas'); c.width = c.height = 192; schmuckbild(c, id, wahl.schmuck); bilder[k] = c; } return bilder[k]; }
+		return bildVon(id === 'gel' ? 'massage' : id, BILD[id === 'gel' ? 'massage' : id]);
+	}
 
 	// ---------- Bühne ----------
 	let V = [1, 0, 0], dpr = 1, bild = null, hinter = document.createElement('canvas'), aktiv = 2, uhr = 0, letzte = 0;
 	let gast = null, st = null, lauf = null, schirm = 'start', auftritt = 1, abgang = 0, laune = { t: 0 }, reste = [], teile = [], zeiger = null, offen = false;
 	function masse() {
-		const w = innerWidth, h = innerHeight; if (!w || !h) return; dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt((sparsam ? 9e5 : 2.4e6) / (w * h)));
-		const p = $('.buehne') || $('.platz'), r = p ? p.getBoundingClientRect() : { left: 0, top: 0, width: w, height: h }, s = Math.max(0.2, Math.min(r.width / 440, r.height / 566));
+		const w = innerWidth, h = innerHeight; if (!w || !h) return; const neu = [w, h, devicePixelRatio, sparsam]; dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt((sparsam ? 9e5 : 2.4e6) / (w * h)));
+		const p = $('.buehne') || $('.platz'), r = p ? p.getBoundingClientRect() : { left: 0, top: 0, width: w, height: h }, s = Math.max(0.2, Math.min(r.width / 440, r.height / 566)), key = [...neu, r.left, r.top, r.width, r.height].join();
+		if (bild && key === ansicht) return; ansicht = key; // nichts verschoben: alles bleibt, wie es ist
 		cvs.width = hinter.width = Math.round(w * dpr); cvs.height = hinter.height = Math.round(h * dpr);
-		V = [s * dpr, (r.left + r.width / 2) * dpr, (r.top + r.height - 332 * s) * dpr]; FS.salon(hinter, V, save); bild = new FS.Bild(cvs.width, cvs.height); if (st) bild.haare(st, V); boden = (r.bottom ? r.bottom : h) * dpr;
+		V = [s * dpr, (r.left + r.width / 2) * dpr, (r.top + r.height - 332 * s) * dpr]; boden = (r.bottom ? r.bottom : h) * dpr;
+		ablage = inWelt((r.right || w) - 46, (r.bottom || h) - 48);
+		if (!bild || bild.w !== cvs.width || bild.h !== cvs.height) { if (bild) bild.frei(); bild = new FS.Bild(cvs.width, cvs.height); }
+		FS.salon(hinter, V, save); if (st) bild.haare(st, V);
 	}
+	let ansicht = '', ablage = [170, 190], hand = null;
 	let boden = 0, traege = 16, nr = 0, sparsam = false, lahm = 0;
 	const inWelt = (x, y) => [(x * dpr - V[1]) / V[0], (y * dpr - V[2]) / V[0]];
 	addEventListener('resize', () => { masse(); setTimeout(masse, 250); });
@@ -61,14 +77,14 @@
 			else if (p.art === 'funkel') FS.funkel(c, p.x, p.y, p.r * k);
 			else if (p.art === 'konfetti') { c.save(); c.translate(p.x, p.y); c.rotate(p.d + p.t * 5); c.scale(1, Math.cos(p.t * 9 + p.d)); c.fillStyle = p.f; c.fillRect(-p.r, -p.r * 0.6, 2 * p.r, 1.2 * p.r); c.restore(); }
 			else if (p.art === 'herz') FS.malDeko(c, 'herz', p.x, p.y, '#f0386b', 0.6 * Math.min(1, p.t * 5)); else if (p.art === 'wind') { c.globalAlpha = k * 0.6; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * 0.09, p.y - p.vy * 0.09); c.strokeStyle = '#fff'; c.lineWidth = 3.4; c.lineCap = 'round'; c.stroke(); } else if (p.art === 'farbe') { c.beginPath(); c.arc(p.x, p.y, p.r * k, 0, 7); c.fillStyle = p.f; c.fill(); }
-			else if (p.art === 'blase') FS.blase(c, p.x, p.y, p.r);
+			else if (p.art === 'deko') FS.malDeko(c, p.ding, p.x, p.y, p.f); else if (p.art === 'blase') FS.blase(c, p.x, p.y, p.r);
 			c.globalAlpha = 1;
 		}
 	}
 	function abfall(w) { // abgeschnittene Strähnen fallen herunter
 		for (const q of w) {
 			const n = q.pts.length / 2 - 1; let x = 0, y = 0; for (let i = 0; i <= n; i++) { x += q.pts[2 * i] / (n + 1); y += q.pts[2 * i + 1] / (n + 1); }
-			reste.push({ P: q.pts.map((v, i) => v - (i % 2 ? y : x)), C: q.cols, n, w: q.w * 0.9, x, y, vx: rnd(-35, 35), vy: rnd(-50, 10), a: 0, va: rnd(-2.4, 2.4), ruht: 0, tief: rnd(6, 30) });
+			reste.push({ P: q.pts.map((v, i) => v - (i % 2 ? y : x)), C: q.cols, n, w: q.w * 0.9, x, y, vx: rnd(-35, 35), vy: rnd(-50, 10), a: 0, va: rnd(-2.4, 2.4), ruht: 0, tief: rnd(6, 30), nr: lauf ? lauf.nr : 0 });
 		}
 		if (reste.length > 90) reste.splice(0, reste.length - 90); if (lauf) lauf.schnitt = (lauf.schnitt || 0) + w.length;
 	}
@@ -107,8 +123,8 @@
 		const m = blick(); m.base = [1, 0, 0, 1, dx, hops]; if (laune.t > 0 && laune.art === 'kakao') m.kakao = true;
 		bild.mensch(ctx, gast, st, V, m, schirm === 'arbeit' && auftritt > 0.75 ? save.cape : null, (cvs.height - V[2]) / V[0] + 40);
 		ctx.setTransform(V[0], 0, 0, V[0], V[1], V[2]);
-		if (m.kakao) { const i = bildVon(laune.ding, BILD[laune.ding]); if (i.complete) ctx.drawImage(i, -34, 62 + Math.sin(uhr * 6) * 3, 68, 68); }
-		malReste(ctx, dt); hilfslinie(); malTeile(ctx, dt); malZeiger();
+		if (m.kakao) { const i = bildVon(laune.ding, BILD[laune.ding]); if (i) ctx.drawImage(i, -34, 62 + Math.sin(uhr * 6) * 3, 68, 68); }
+		malReste(ctx, dt); hilfslinie(); malTeile(ctx, dt); malZeiger(dt);
 		if (lauf && !lauf.frei && !offen && schirm === 'arbeit' && uhr - (lauf.gesehen || 0) > 0.35) { lauf.gesehen = uhr; if (aktiv > 0 || lauf.neu) pruefen(); }
 	}
 	function hilfslinie() { // gestrichelte Linie zeigt der Schere, wo die gewünschte Länge endet
@@ -117,36 +133,66 @@
 		for (const [a, b, y] of l) for (const [f, lw] of [['#3a1d3f', 6], ['#fff', 3]]) { ctx.beginPath(); ctx.moveTo(a, y); ctx.lineTo(b, y); ctx.setLineDash([12, 10]); ctx.lineCap = 'round'; ctx.strokeStyle = f; ctx.lineWidth = lw; ctx.stroke(); ctx.setLineDash([]); }
 	}
 	function radius() { return wahl.wz === 'farbe' ? [13, 27, 44][wahl.breit] : FS.RADIUS[wahl.wz] || 0; }
-	function malZeiger() {
-		if (!zeiger || schirm !== 'arbeit' || offen || !zeiger.p || (!zeiger.unten && zeiger.touch)) return; const [x, y] = zeiger.p, id = wahl.wz, w = W[id];
+	function malAblage(id, dt) { // ohne Finger auf dem Bild liegt das Werkzeug unten rechts bereit und verschwindet nie
+		const k = dpr / V[0], a = ablage; hand = hand ? hand.map((v, i) => v + (a[i] - v) * Math.min(1, dt * 11)) : a.slice(); const i = zeigerbild(id);
+		ctx.beginPath(); ctx.arc(a[0], a[1], 33 * k, 0, 7); ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.fill(); ctx.strokeStyle = '#3a1d3f'; ctx.lineWidth = 2.6 * k; ctx.stroke();
+		if (i) ctx.drawImage(i, hand[0] - 23 * k, hand[1] - 23 * k, 46 * k, 46 * k);
+	}
+	function malZeiger(dt) {
+		if (schirm !== 'arbeit') { hand = null; return; } const id = wahl.wz, w = W[id];
+		if (!zeiger || !zeiger.p || offen || (!zeiger.unten && zeiger.touch)) { malAblage(id, dt); return; } const [x, y] = hand = zeiger.p;
 		if (STECK.includes(id)) { ctx.globalAlpha = 0.85; FS.malDeko(ctx, id, x, y, wahl.schmuck); ctx.globalAlpha = 1; return; }
 		const r = radius(); if (r && id !== 'schere') { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.setLineDash([5, 6]); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2.4; ctx.stroke(); ctx.setLineDash([]); }
-		const f = id === 'farbe' ? farbwert() || '#ff4f9e' : null, i = id === 'farbe' ? bildVon('farbe' + f, BILD.farbtopf(f)) : bildVon(id === 'gel' ? 'massage' : id, BILD[id === 'gel' ? 'massage' : id] || ''); if (!i.complete || !i.naturalWidth) return;
+		const i = zeigerbild(id); if (!i) return;
 		const g = (id === 'besen' ? 96 : 84) / 48 * Math.max(0.8, Math.min(1.25, dpr / V[0])), flip = x < 0 && ['foehn', 'haarspray', 'glitzer', 'dusche'].includes(id) ? -1 : 1, wackel = zeiger.unten && ['maschine', 'schere', 'shampoo'].includes(id) ? Math.sin(uhr * 40) * 1.2 : 0;
 		ctx.save(); ctx.translate(x + wackel, y); ctx.scale(flip * g, g); ctx.drawImage(i, -(w[2] ?? 24), -(w[3] ?? 24), 48, 48); ctx.restore();
 	}
 	const farbwert = () => (wahl.farbe === 'regenbogen' ? null : wahl.farbe === 'natur' ? st.natur : FS.hex(wahl.farbe));
 
 	// ---------- Bedienung ----------
-	function ort(e) { const t = e.pointerType === 'touch'; return inWelt(e.clientX, e.clientY - (t && !['zopf', 'flecht', 'dutt'].includes(wahl.wz) ? 34 : 0)); }
-	cvs.addEventListener('pointerdown', (e) => {
-		if (schirm !== 'arbeit' || offen || auftritt < 1 || (zeiger && zeiger.unten)) return; e.preventDefault(); ton.wach(); try { cvs.setPointerCapture(e.pointerId); } catch { /* geht auch ohne */ }
+	// Beim Antippen zählt die Stelle unter dem Finger, beim Arbeiten liegt das Werkzeug etwas darüber, damit man es sieht
+	function ort(e) { return inWelt(e.clientX, e.clientY - (e.pointerType === 'touch' && !TIPPEN.includes(wahl.wz) ? 34 : 0)); }
+	const bereit = () => schirm === 'arbeit' && !offen && auftritt >= 1 && lauf && !lauf.bezahlt;
+	function ansetzen(e) {
+		try { cvs.setPointerCapture(e.pointerId); } catch { /* geht auch ohne */ }
 		const p = ort(e); zeiger = { id: e.pointerId, unten: true, touch: e.pointerType === 'touch', p, alt: p, weg: 0 };
-		if (!['besen', 'massage', 'kakao', 'keks'].includes(wahl.wz)) { lauf.stapel.push(FS.snap(st)); if (lauf.stapel.length > 14) lauf.stapel.shift(); knoepfe(); }
 		const b = $('.blase'); if (b && lauf.blase < performance.now()) b.remove();
+	}
+	cvs.addEventListener('pointerdown', (e) => {
+		if (e.button > 0 || !bereit()) return; if (zeiger && zeiger.unten && !e.isPrimary) return; // zweiter Finger. Ein neuer erster Finger übernimmt immer, auch wenn das Loslassen verloren ging
+		e.preventDefault(); ton.wach(); ansetzen(e);
 	});
-	cvs.addEventListener('pointermove', (e) => { if (zeiger && zeiger.unten && zeiger.id !== e.pointerId) return; const p = ort(e); if (zeiger) zeiger.p = p; else zeiger = { p, touch: e.pointerType === 'touch' }; });
-	const los = (e) => { if (!zeiger || (zeiger.id !== undefined && zeiger.id !== e.pointerId)) return; const u = zeiger.unten, p = zeiger.p; zeiger.unten = false; if (u && e.type === 'pointerup' && TIPPEN.includes(wahl.wz) && schirm === 'arbeit' && !offen) tippe(p); if (lauf) lauf.neu = true; };
-	cvs.addEventListener('pointerup', los); cvs.addEventListener('pointercancel', los); cvs.addEventListener('pointerleave', () => { if (zeiger && !zeiger.unten) zeiger = null; });
+	addEventListener('pointermove', (e) => {
+		if (zeiger && zeiger.unten) { if (zeiger.id === e.pointerId) zeiger.p = ort(e); return; }
+		if (e.target !== cvs) return; if (e.buttons & 1 && bereit() && !TIPPEN.includes(wahl.wz)) { ansetzen(e); return; } // Finger lag schon auf dem Bild, zum Beispiel während der Kunde hereinkam
+		zeiger = { p: ort(e), touch: e.pointerType === 'touch' };
+	});
+	const los = (e) => {
+		ton.wach(); if (!zeiger || !zeiger.unten || zeiger.id !== e.pointerId) return; const p = zeiger.p;
+		if (bereit()) { if (!TIPPEN.includes(wahl.wz)) benutze(0.016); else if (e.type === 'pointerup') tippe(p); } // der letzte Weg zählt noch mit, auch bei kurzem Antippen
+		zeiger.unten = false; if (lauf) lauf.neu = true;
+	};
+	addEventListener('pointerup', los); addEventListener('pointercancel', los); cvs.addEventListener('pointerleave', () => { if (zeiger && !zeiger.unten) zeiger = null; });
+	cvs.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false }); // sonst nimmt das Tablet dem Spiel bei langem Drücken den Finger weg
+	// Rückgängig: Auch ein langer Strich besteht aus mehreren Schritten, sonst wären auf einen Schlag alle Haare wieder da
+	function schritt(q) { q.nr = ++lauf.nr; q.schnitt = lauf.schnitt || 0; lauf.stapel.push(q); if (lauf.stapel.length > SCHRITTE) lauf.stapel.shift(); knoepfe(); }
 	addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && schirm === 'arbeit' && !offen) { e.preventDefault(); zurueck(); } if (e.key === 'Escape' && offen && dlg.dataset.zu) zu(); });
 
 	function benutze(dt) {
-		const z = zeiger, id = wahl.wz, [x, y] = z.p, dx = x - z.alt[0], dy = y - z.alt[1], weg = Math.hypot(dx, dy); z.alt = z.p; z.weg += weg; z.takt = (z.takt || 0) - dt; const jetzt = z.takt <= 0;
+		const z = zeiger, id = wahl.wz, [x, y] = z.p, dx = x - z.alt[0], dy = y - z.alt[1], weg = Math.hypot(dx, dy); z.von = z.alt; z.alt = z.p; z.weg += weg; z.takt = (z.takt || 0) - dt; const jetzt = z.takt <= 0;
 		if (TIPPEN.includes(id)) return;
 		if (id === 'besen') { for (const r of reste) if (Math.hypot(r.x - x, r.y - y) < 58 && r.ruht) { r.vx += clamp(dx * 26, -900, 900); r.y = Math.min(r.y, (boden - V[2]) / V[0] - 6); } if (weg > 4 && jetzt) { ton.spiel('kamm'); z.takt = 0.14; } return; }
-		const o = { r: radius(), stufe: wahl.stufe, farbe: wahl.farbe === 'natur' ? 'natur' : farbwert(), regenbogen: wahl.farbe === 'regenbogen' }, ev = FS.tu(st, id, x, y, dx, dy, dt, o);
+		const o = { r: radius(), stufe: wahl.stufe, farbe: wahl.farbe === 'natur' ? 'natur' : farbwert(), regenbogen: wahl.farbe === 'regenbogen' };
+		const schert = id === 'maschine' || id === 'rasierer', stuecke = schert ? Math.max(1, Math.ceil(weg / 24)) : 1; let ev;
+		for (let i = 1; i <= stuecke; i++) { // weite Wege beim Scheren in Stücken, damit auch ein schneller Zug mehrere Schritte ergibt
+			if (id !== 'massage' && (!z.davor || (z.drin && (z.zeit > 0.9 || z.ab >= (schert ? 12 : 45))))) { z.davor = FS.snap(st); z.drin = false; z.zeit = z.ab = 0; }
+			const q = FS.tu(st, id, z.von[0] + dx * i / stuecke, z.von[1] + dy * i / stuecke, dx / stuecke, dy / stuecke, dt / stuecke, o);
+			if (q.wirkt) { if (!z.drin) { z.drin = true; schritt(z.davor); } z.zeit += dt / stuecke; z.ab += q.weg.length; if (q.weg.length) abfall(q.weg); }
+			if (!ev) ev = q; else { ev.weg.push(...q.weg); ev.hit += q.hit; for (const k of ['dinge', 'deko']) if (q[k]) ev[k] = [...(ev[k] || []), ...q[k]]; }
+		}
 		aktiv = Math.max(aktiv, 1.6); ton.dauer(W[id][4] && (id !== 'shampoo' || weg > 1) ? W[id][4] : null);
-		if (ev.weg.length) { abfall(ev.weg); if (id === 'schere' && jetzt) { ton.spiel('schnipp'); z.takt = 0.17; } if (ev.weg.length > 14) fuehle('wow', 0.8); }
+		if (ev.weg.length) { if (id === 'schere' && jetzt) { ton.spiel('schnipp'); z.takt = 0.17; } if (ev.weg.length > 14) fuehle('wow', 0.8); }
+		if (ev.deko) for (const d of ev.deko) { teil('deko', d.x, d.y, { ding: d.art, f: d.farbe, vx: rnd(-30, 30), vy: -40, g: 620, l: 1.1 }); ton.spiel('plopp'); }
 		if (ev.dinge) { for (const d of ev.dinge) teil('farbe', d[1], d[2], { f: '#fff', r: 12, l: 0.4 }); ton.spiel('plopp'); sage(pick(['Oh, das habe ich schon gesucht!', 'Wie kam das denn da rein?', 'Huch, das wohnt da schon lange.']), 2.5); }
 		if (ev.nass) einmal('nass', 'Erst trocken föhnen, dann halten die Locken.', 3); if (ev.kurz && !ev.nass) einmal('kurzlock', 'Für Locken sind die Haare hier zu kurz.', 3);
 		if (id === 'dusche') { for (let i = 0; i < 2; i++) teil('tropfen', x + rnd(-24, 24), y + rnd(-6, 20), { vx: rnd(-30, 30), vy: rnd(150, 300), g: 500, r: rnd(3, 6), l: 0.5 }); einmal('dusche', pick(['Hihi, das kitzelt!', 'Schön warm, das Wasser.'])); if (st.s.some((s) => s.dirt > 0.4 && s.wet > 0.8) && !st.s.some((s) => s.foam > 0.2)) einmal('dreckig', 'Nur Wasser reicht nicht. Nimm Shampoo!', 3.5); }
@@ -162,14 +208,18 @@
 		if ((id === 'rasierer' || id === 'maschine') && ev.weg.length > 5 && !lauf.frei) { const w = lauf.k.wunsch; if (!['glatze', 'stoppel', 'kurz'].includes(w.laenge) && !w.undercut && !w.stand && !w.bart) einmal('hilfe', 'Moment, das ist ganz schön kurz! Der Wachstrank kann helfen.', 4) && fuehle('wow', 1.4); }
 	}
 	function tippe([x, y]) {
-		const id = wahl.wz; aktiv = Math.max(aktiv, 1.5);
-		if (BINDE.includes(id)) { const r = FS.binden(st, x, y, id, wahl.schmuck); ton.spiel(r.los ? 'zurueck' : 'band'); if (r.kurz) { lauf.stapel.pop(); knoepfe(); sage('Dafür sind meine Haare dort zu kurz.', 2.6); } else for (const s of st.s) if (s.tie === r.seite) s.wv += rnd(-3, 3); return; }
-		if (STECK.includes(id)) { const i = st.deko.findIndex((d) => Math.hypot(d.x - x, d.y - y) < 20); if (i >= 0) { st.deko.splice(i, 1); ton.spiel('zurueck'); } else if (Math.abs(x) < 190 && y > -260 && y < 260) { st.deko.push({ art: id, x, y, farbe: wahl.schmuck }); if (st.deko.length > 60) st.deko.shift(); ton.spiel('plopp'); teil('funkel', x, y, { r: 14, l: 0.4 }); } return; }
-		if (AUF.includes(id)) { const k = id === 'brille' ? 'brille' : 'kopf', da = st[k] && st[k].art === id && st[k].farbe === wahl.schmuck; st[k] = da ? null : { art: id, farbe: wahl.schmuck }; ton.spiel(da ? 'zurueck' : 'plopp'); return; }
-		laune = { art: 'kakao', ding: id, t: 2 }; ton.spiel('schluck'); setTimeout(() => { if (lauf && !offen) nett(id, id === 'kakao' ? 'Mmh, Kakao mit Sahne! Danke!' : 'Krümel, krümel. Sehr lecker!'); }, 2000);
+		const id = wahl.wz, q = FS.snap(st); aktiv = Math.max(aktiv, 1.5);
+		if (BINDE.includes(id)) { const r = FS.binden(st, x, y, id, wahl.schmuck); ton.spiel(r.los ? 'zurueck' : 'band'); if (r.kurz) { sage('Dafür sind meine Haare dort zu kurz.', 2.6); return; } schritt(q); for (const s of st.s) if (s.tie === r.seite) s.wv += rnd(-3, 3); return; }
+		if (STECK.includes(id)) { const i = st.deko.findIndex((d) => Math.hypot(d.x - x, d.y - y) < 20); if (i >= 0) { schritt(q); st.deko.splice(i, 1); ton.spiel('zurueck'); } else if (Math.abs(x) < 190 && y > -260 && y < 260) { schritt(q); st.deko.push({ art: id, x, y, farbe: wahl.schmuck }); if (st.deko.length > 60) st.deko.shift(); ton.spiel('plopp'); teil('funkel', x, y, { r: 14, l: 0.4 }); } return; }
+		if (AUF.includes(id)) { schritt(q); const k = id === 'brille' ? 'brille' : 'kopf', da = st[k] && st[k].art === id && st[k].farbe === wahl.schmuck; st[k] = da ? null : { art: id, farbe: wahl.schmuck }; ton.spiel(da ? 'zurueck' : 'plopp'); return; }
+		laune = { art: 'kakao', ding: id, t: 2 }; ton.spiel('schluck'); const wer = lauf; setTimeout(() => { if (lauf === wer && !offen && !wer.bezahlt) nett(id, id === 'kakao' ? 'Mmh, Kakao mit Sahne! Danke!' : 'Krümel, krümel. Sehr lecker!'); }, 2000);
 	}
 	function nett(art, text) { if (!lauf) return; if (!lauf.nett[art]) { lauf.nett[art] = 1; for (let i = 0; i < 5; i++) teil('herz', rnd(-90, 90), rnd(-60, 20), { vy: rnd(-90, -50), l: 1.4 }); ton.spiel('haken'); } fuehle('froh', 1.6); sage(text, 2.6); }
-	function zurueck() { const q = lauf && lauf.stapel.pop(); if (!q) return; FS.back(st, q); FS.assign(st); aktiv = 1; lauf.neu = true; ton.spiel('zurueck'); knoepfe(); }
+	function zurueck() {
+		const q = lauf && lauf.stapel.pop(); if (!q) return; FS.back(st, q); FS.assign(st); aktiv = 1; if (zeiger) zeiger.davor = null;
+		reste = reste.filter((r) => r.nr < q.nr); lauf.schnitt = q.schnitt; // was wieder auf dem Kopf ist, liegt nicht mehr am Boden
+		 lauf.neu = true; ton.spiel('zurueck'); knoepfe();
+	}
 	const einmal = (k, text, t = 2.4) => { if (!lauf || lauf.gesagt[k]) return false; lauf.gesagt[k] = 1; sage(text, t); return true; };
 	let blaseUhr = 0;
 	function sage(text, sek = 3, name) { const b = $('.buehne'); if (!b) return; const alt = $('.blase', b); if (alt) alt.remove(); const d = document.createElement('div'); d.className = 'blase'; if (name) { const n = document.createElement('b'); n.textContent = name; d.append(n); } d.append(text); b.append(d); lauf.blase = performance.now() + 1200; clearTimeout(blaseUhr); blaseUhr = setTimeout(() => d.remove(), sek * 1000); }
@@ -207,7 +257,8 @@
 	}
 	const knoepfe = () => { const b = $('[data-a=rueck]'); if (b && lauf) b.disabled = !lauf.stapel.length; };
 	function tafel() {
-		const [, ids] = KAT[wahl.kat]; if (!ids.includes(wahl.wz)) wahl.wz = ids[0];
+		const [, ids] = KAT[wahl.kat], geht = (i) => ids.includes(i) && darf(LADEN_ID[i] || i); // jede Karte merkt sich ihr letztes Werkzeug
+		if (!geht(wahl.wz)) wahl.wz = geht(zuletztWz[wahl.kat]) ? zuletztWz[wahl.kat] : ids[0]; zuletztWz[wahl.kat] = wahl.wz; if (wahl.farbe !== 'natur' && !darf('f:' + wahl.farbe)) wahl.farbe = 'pink'; zeigerbild(wahl.wz);
 		$$('[data-kat]').forEach((b, i) => b.setAttribute('aria-selected', i === wahl.kat)); const da = ids.filter((i) => darf(LADEN_ID[i] || i)), id = wahl.wz, reihe = $('.reihe'); reihe.hidden = ids.length < 2;
 		reihe.innerHTML = da.map((i) => `<button class="wz" data-wz="${i}" aria-pressed="${i === id}">${BILD[i] || '<canvas width="104" height="104"></canvas>'}<span>${W[i][0]}</span></button>`).join('');
 		for (const b of $$('.wz canvas')) schmuckbild(b, b.parentNode.dataset.wz, wahl.schmuck);
@@ -221,8 +272,10 @@
 	function schmuckbild(cv, id, f) { const c = cv.getContext('2d'), w = cv.width; c.clearRect(0, 0, w, w); c.save(); c.translate(w / 2, w / 2); if (STECK.includes(id)) { c.scale(w / 70, w / 70); FS.malDeko(c, id, 0, id === 'schleife' ? -4 : 0, f); } else if (id === 'brille') { c.scale(w / 160, w / 160); c.translate(0, -6); FS.malBrille(c, f); } else { const k = id === 'hut' ? 280 : id === 'haarreif' ? 220 : 170; c.scale(w / k, w / k); c.translate(0, id === 'haarreif' ? 75 : id === 'hut' ? 118 : 132); FS.malKopf(c, id, f); } c.restore(); }
 
 	// ---------- Kundschaft ----------
+	let wartet = null; // angefangener Kunde, während man frei frisiert
 	function anfang(k, frei) {
-		lauf = { k, frei, stapel: [], nett: {}, gesagt: {}, blase: 0, neu: true }; const haar = FS.haare(k); setze(k, haar); lauf.vorher = foto(k, haar, { froh: false, traurig: !!k.haar.dreck }, '#ffb3a0');
+		if (lauf && !lauf.frei && !lauf.bezahlt && frei) wartet = lauf; else if (!frei) wartet = null;
+		lauf = { k, frei, nr: 0, stapel: [], nett: {}, gesagt: {}, blase: 0, neu: true }; const haar = FS.haare(k); setze(k, haar); lauf.vorher = foto(k, haar, { froh: false, traurig: !!k.haar.dreck }, '#ffb3a0');
 		if (!frei) { lauf.wunschbild = foto(k, FS.mache(FS.haare(k), k.wunsch), {}, '#ffd35c'); }
 		wahl.kat = frei ? 1 : 0; wahl.wz = frei ? 'schere' : 'shampoo'; if (!frei) { const e = FS.pruefe(st, k.wunsch).find((c) => !gut(c)); const zu = { waschen: 0, kaemmen: 3, laenge: 1, bart: 1, pony: 3, farbe: 2, struktur: 3, stand: 3, zopf: 4, kopf: 5, brille: 5, glitzer: 3 }; wahl.kat = e ? zu[e.id] ?? 5 : 0; wahl.wz = KAT[wahl.kat][1][0]; }
 		arbeit(); ton.spiel('glocke'); setTimeout(() => { if (lauf && lauf.k === k && schirm === 'arbeit' && !frei) sage(k.text, 14, k.name); }, 650);
@@ -291,8 +344,8 @@
 	}
 
 	const TUN = {
-		salon() { if (lauf && !lauf.frei && !lauf.bezahlt) { const l = lauf; setze(l.k, l.st); lauf = l; arbeit(); reste = l.reste || []; } else naechster(); }, frei() { gaeste(); }, laden: () => laden(), album, gaeste,
-		heim() { if (lauf && !lauf.frei) { lauf.st = st; lauf.reste = reste; } else lauf = null; reste = []; teile = []; start(); }, rueck: zurueck, fertig, wunsch: wunschDialog, zu, abrechnen, weiter, insalbum: insAlbum,
+		salon() { if (lauf && !lauf.frei && !lauf.bezahlt) { const l = lauf; setze(l.k, l.st); lauf = l; arbeit(); reste = l.reste || []; } else if (save.heute >= PRO_TAG) weiter(); else naechster(); }, frei() { gaeste(); }, laden: () => laden(), album, gaeste,
+		heim() { if (lauf && !lauf.frei) { lauf.st = st; lauf.reste = reste; } else { lauf = wartet; wartet = null; } reste = []; teile = []; start(); }, rueck: zurueck, fertig, wunsch: wunschDialog, zu, abrechnen, weiter, insalbum: insAlbum,
 		weg() { zu(); naechster(); }, neuertag() { zu(); naechster(); }, ladenheim() { zu(); start(); laden(); },
 		ton(b) { save.ton = !save.ton; store(); klang(); b.innerHTML = save.ton ? Z.an : Z.aus; b.setAttribute('aria-label', save.ton ? 'Ton aus' : 'Ton an'); }, musik(b) { save.musik = !save.musik; store(); klang(); b.style.background = save.musik ? 'var(--gelb)' : ''; b.setAttribute('aria-label', save.musik ? 'Radio aus' : 'Radio an'); },
 	};
@@ -305,5 +358,5 @@
 
 	klang(); start(); requestAnimationFrame(bild1);
 	if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => masse());
-	FS.pruefstand = { get st() { return st; }, get lauf() { return lauf; }, get V() { return V; }, get dpr() { return dpr; }, get bereit() { return auftritt >= 1; }, wahl, anfang, save: () => save, tafel, masse }; // für Tests im Browser
+	FS.pruefstand = { get st() { return st; }, get lauf() { return lauf; }, get V() { return V; }, get dpr() { return dpr; }, get bereit() { return auftritt >= 1; }, get hand() { return hand; }, get zeiger() { return zeiger; }, get reste() { return reste; }, get save() { return save; }, zeigerbild, wahl, anfang, tafel, masse }; // für Tests im Browser
 })();

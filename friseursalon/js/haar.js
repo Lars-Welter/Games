@@ -160,7 +160,7 @@
 	}
 	function step(st, dt) {
 		let m = 0;
-		for (const s of st.s) { s.wv += (-90 * s.ww - 7 * s.wv) * dt; s.ww = clamp(s.ww + s.wv * dt, -1.1, 1.1); m = Math.max(m, Math.abs(s.ww) + Math.abs(s.wv) * 0.08); }
+		for (const s of st.s) { if (!Number.isFinite(s.ww + s.wv)) s.ww = s.wv = 0; s.wv += (-90 * s.ww - 7 * s.wv) * dt; s.ww = clamp(s.ww + s.wv * dt, -1.1, 1.1); m = Math.max(m, Math.abs(s.ww) + Math.abs(s.wv) * 0.08); }
 		assign(st);
 		for (const s of st.s) form(st, s, dt);
 		return m;

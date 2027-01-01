@@ -4,6 +4,8 @@
 	const STUFEN = { stoppel: 10, kurz: 34, mittel: 62 };
 	const RADIUS = { shampoo: 36, dusche: 46, handtuch: 46, foehn: 100, schere: 13, maschine: 22, rasierer: 20, trank: 46, farbe: 26, kamm: 32, lockenstab: 30, glaetteisen: 30, kreppeisen: 30, gel: 34, haarspray: 60, glitzer: 40, massage: 60 };
 
+	const LAENGE = ['schere', 'maschine', 'rasierer', 'trank'], EISEN = ['lockenstab', 'glaetteisen', 'kreppeisen'];
+
 	const hue = (h) => { const f = (n) => { const k = (n + h * 12) % 12; return Math.round(255 * (0.54 - 0.44 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return [f(0), f(8), f(4)]; };
 	function abschneiden(s, len, weg) {
 		if (s.len <= len) return false;
@@ -30,7 +32,7 @@
 			const each = (fn) => { for (let i = Math.max(0, first - 1); i <= Math.min(N - 1, s.n); i++) if (near(P[2 * i], P[2 * i + 1]) < r2) fn(i); };
 			// Maschine und Rasierer scheren, wo die Haare wachsen. Was von oben darüberhängt, bleibt stehen.
 			const wurzel = () => hidden || s.z === 'hinten' || near(s.x, s.y) < (r + 7) ** 2;
-			ev.hit += cnt;
+			ev.hit += cnt; const vorher = s.len;
 			const near01 = first < 0 ? 0.6 : 1 - Math.sqrt(dmin) / r;
 			switch (art) {
 				case 'schere': if (first > 0 && s.len > first * L - 4) abschneiden(s, Math.max(6, first * L - 4), ev.weg); break;
@@ -53,7 +55,7 @@
 						s.gel = Math.max(0, s.gel - move / 220); s.ab = Math.max(0, s.ab - move / 400); s.vol = Math.max(0, s.vol - move / 300);
 						if (s.knot) s.knot = Math.max(0, s.knot - move / 130);
 					}
-					s.spray = 0; s.wv += clamp(dx * 0.05, -1, 1) * -Math.sin(s.ang[Math.max(0, first)]);
+					s.spray = 0; s.wv += clamp(dx * 0.05, -1, 1) * -Math.sin(s.ang[clamp(first, 0, N - 1)]);
 					break;
 				}
 				case 'lockenstab': if (s.wet > 0.3) { ev.nass = true; break; } each((i) => { for (let j = -1; j < 2; j++) if (s.cu[i + j] !== undefined) { s.cu[i + j] = Math.min(1, s.cu[i + j] + dt * 5); s.kr[i + j] = Math.max(0, s.kr[i + j] - dt * 5); } }); if (first <= 2) for (let i = 0; i < 3; i++) s.cu[i] = Math.min(1, s.cu[i] + dt * 5); if (s.len < 24) ev.kurz = true; break;
@@ -74,13 +76,20 @@
 				case 'handtuch': if (s.wet > 0.35) s.wet = Math.max(0.35, s.wet - dt * 2.4); s.foam = Math.max(0, s.foam - dt * 4); s.wv += (Math.random() - 0.5) * move * 0.12; break;
 				case 'foehn': {
 					s.wet = Math.max(0, s.wet - dt * (0.5 + 1.6 * near01)); s.vol = Math.min(1, s.vol + dt * 0.8);
-					const i = Math.min(s.n, first + (cnt >> 1)), a = s.ang[Math.max(0, Math.min(i, N - 1))], wx = P[2 * i] - x, wy = P[2 * i + 1] - y, wl = Math.hypot(wx, wy) || 1;
+					const i = clamp(first + (cnt >> 1), 0, s.n), a = s.ang[Math.min(i, N - 1)], wx = P[2 * i] - x, wy = P[2 * i + 1] - y, wl = Math.hypot(wx, wy) || 1;
 					s.wv += ((Math.cos(a) * wy - Math.sin(a) * wx) / wl) * near01 * dt * 90 * (1 - 0.7 * s.gel) * (0.6 + 0.8 * Math.random()); break;
 				}
 				case 'massage': s.wv += clamp(dx * 0.05, -1, 1); break;
 			}
+			// Hat sich etwas geändert? Nur dann lohnt sich ein Schritt für Rückgängig.
+			if (LAENGE.includes(art) ? s.len !== vorher : !(EISEN.includes(art) && s.wet > 0.3) && !((art === 'kamm' || art === 'gel') && move < 0.3) && art !== 'massage') ev.wirkt = true;
 		}
-		if (['kamm', 'dusche', 'schere', 'maschine', 'rasierer'].includes(art)) { const q = st.dinge.filter((d) => (d[1] - x) ** 2 + (d[2] - y) ** 2 < (r + 8) ** 2); if (q.length) { ev.dinge = q; st.dinge = st.dinge.filter((d) => !q.includes(d)); } }
+		if (['kamm', 'dusche', 'schere', 'maschine', 'rasierer'].includes(art)) { const q = st.dinge.filter((d) => (d[1] - x) ** 2 + (d[2] - y) ** 2 < (r + 8) ** 2); if (q.length) { ev.dinge = q; ev.wirkt = true; st.dinge = st.dinge.filter((d) => !q.includes(d)); } }
+		if (ev.weg.length && st.deko.length) { // Schmuck, der an den abgeschnittenen Haaren hing, fällt mit herunter
+			const an = (P, n, d, r) => { for (let i = 0; i <= n; i++) if (Math.hypot(P[2 * i] - d.x, P[2 * i + 1] - d.y) < r) return true; return false; };
+			const ab = st.deko.filter((d) => Math.hypot(d.x / FS.RX, (d.y - FS.CY) / FS.RY) > 1.12 && ev.weg.some((q) => an(q.pts, q.pts.length / 2 - 1, d, 24)) && !st.s.some((s) => s.len && an(s.pts, Math.min(s.n, Math.ceil(s.len / L)), d, 24)));
+			if (ab.length) { ev.deko = ab; st.deko = st.deko.filter((d) => !ab.includes(d)); }
+		}
 		return ev;
 	}
 	// Haargummi an der nächsten Stelle, noch einmal dasselbe löst es wieder

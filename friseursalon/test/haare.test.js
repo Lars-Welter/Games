@@ -19,3 +19,14 @@ test('kaputte Spielstände werden repariert', () => {
 	const s = FS.pruefeStand({ taler: -5, besitz: ['quatsch', 'd:krone'], wand: 'gold', album: [{ bild: 'javascript:1' }] });
 	assert.strictEqual(s.taler, 0); assert.ok(s.besitz.includes('d:krone') && !s.besitz.includes('quatsch')); assert.strictEqual(s.wand, 'meer'); assert.strictEqual(s.album.length, 0);
 });
+test('Schmuck fällt mit den Haaren herunter, an denen er hängt', () => {
+	const st = FS.neu({ laenge: 'lang' }); st.deko.push({ art: 'schleife', x: -95, y: 215, farbe: '#f0386b' }, { art: 'blume', x: 0, y: -90, farbe: '#ffffff' });
+	const q = FS.snap(st), ev = FS.tu(st, 'schere', 0, 110, 400, 0, 0.016);
+	assert.deepStrictEqual(ev.deko.map((d) => d.art), ['schleife']); assert.deepStrictEqual(st.deko.map((d) => d.art), ['blume']);
+	FS.back(st, q); assert.strictEqual(st.deko.length, 2);
+});
+test('nur echte Änderungen zählen als Schritt für Rückgängig', () => {
+	const st = FS.neu({ laenge: 'schulter' });
+	assert.ok(!FS.tu(st, 'schere', 170, -240, 5, 0, 0.016).wirkt, 'Schere in der Luft'); assert.ok(FS.tu(st, 'maschine', 60, -60, 5, 5, 0.016, { stufe: 'kurz' }).wirkt);
+	assert.ok(!FS.tu(st, 'maschine', 60, -60, 5, 5, 0.016, { stufe: 'kurz' }).wirkt, 'zweimal dieselbe Stelle'); assert.ok(FS.tu(st, 'dusche', 0, 0, 5, 5, 0.016).wirkt);
+});
