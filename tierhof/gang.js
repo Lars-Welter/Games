@@ -188,6 +188,7 @@ PROF.hen=(q,f)=>{
 };
 const p2=(q,t)=>mix(q[3],q[2],t);
 /* Richtung, in die sich die Gangart auswirkt: alles nach Gewicht gemischt */
+const SITZ={Z:(x,y)=>[x,y],maul:[0,0],wind:0,hand:[0,0]}; /* vom zuletzt gemalten Pferd in Seitenansicht, für das Kind im Sattel */
 function haltung(k,f){
   const g=f.gang,o={wipp:0,nick:0,bieg:0,kopf:0,sx:0,sy:0,amp:0,am:0},air=g?g.air:f.air?1:0;o.air=air;
   if(g&&g.amp){let sum=0;for(const n in g.w)sum+=g.w[n];o.arten=[];for(const n in g.w)if(g.w[n]>.01){const a=GANG[k][n],w=g.w[n]/sum*g.amp*(1-air),C=(m,z)=>cos(TAU*m*(g.ph-z));o.arten.push([a,g.w[n]/sum]);
@@ -214,6 +215,7 @@ POSE.side=(k,p,f)=>{
   if(H){
     W=Z(44,-250);C=Z(140,-192);hx=lerp(KX*kurz+o.sx+(prof?8:0),222*kurz,gr);hy=lerp(KY+(f.baby?20:0)+o.sy,-92,gr)-o.wipp*.7+o.kopf+(C[1]+192)*.4+sin(f.t*2)*2+(f.hy||0);r=(f.tilt||0)+gr*(prof?.55:.25)-(prof?wind*.2-o.kopf*.006:0);
     pa=[hx-(prof?42:36)*z,hy-(prof?46:44)*z];th=[hx+(prof?0:16)*z,hy+(prof?50:60)*z];const n=[pa[1]-W[1],W[0]-pa[0]],nl=Math.hypot(...n)||1;cr=[(pa[0]+W[0])/2+n[0]/nl*17,(pa[1]+W[1])/2+n[1]/nl*17];
+    if(prof){SITZ.Z=Z;SITZ.wind=wind;const a=cos(r),b=sin(r);SITZ.maul=[hx+(51*a-72*b)*hs,hy+(51*b+72*a)*hs]}
     HP=[Z(96,-166),Z(52,-206),W,cr,pa,[hx-6,hy],th,[lerp(th[0],C[0],.5)-4,lerp(th[1],C[1],.5)],C,Z(136,-170)];
   }else{
     const Y=Z(84,by)[1]-by;hx=KX+gr*30+o.sx;hy=KY+o.sy+Y*.75+o.kopf+gr*(k==='dog'?118:B?62:100)+(f.hy||0);r=(f.tilt||0)+gr*(prof?.45:.2)-o.nick*.3;W=Z(32,B?-126:-164);C=Z(102,B?-76:-112);
