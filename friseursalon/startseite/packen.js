@@ -6,7 +6,7 @@ if (fs.existsSync(ziel) && fs.readdirSync(ziel).length) { console.error(`${ziel}
 const spiel = path.join(__dirname, '..'), auswahl = path.join(spiel, '../startseite'), D = path.join(ziel, 'spiele/friseursalon');
 fs.mkdirSync(D, { recursive: true });
 for (const f of ['index.html', 'icon.png', 'manifest.webmanifest', 'css', 'fonts', 'js']) fs.cpSync(path.join(spiel, f), path.join(D, f), { recursive: true });
-for (const f of ['index.html', 'projekte.js', 'icon.png', 'bilder']) fs.cpSync(path.join(auswahl, f), path.join(ziel, f), { recursive: true });
+for (const f of ['index.html', 'projekte.js', 'icon.png', 'bilder', 'fonts']) fs.cpSync(path.join(auswahl, f), path.join(ziel, f), { recursive: true });
 
 // Jede Datei bekommt eine Kennung aus ihrem Inhalt, damit Browser nach einem Update nichts Altes zeigen
 const kennung = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 8);

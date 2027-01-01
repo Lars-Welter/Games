@@ -1,5 +1,5 @@
 	{
-		ordner: "spiele/tierhof/", name: "Mein Tierhof", nameEn: "My Pet Farm", art: "Spiel", bild: "tierhof.jpg", stand: "tierhof-save",
+		ordner: "spiele/tierhof/", farbe: "#ffc933", schrift: "#3d1f33", name: "Mein Tierhof", nameEn: "My Pet Farm", art: "Spiel", bild: "tierhof.jpg?v=2", stand: "tierhof-save",
 		text: "Sechs Tiere pflegen, füttern und verkleiden, über 20 Minispiele, Tierbabys, Stickeralbum und eine eigene Tierarztpraxis. Ab 7 Jahren.",
 		en: "Care for six animals, play more than 20 mini games, raise baby animals, collect stickers and run your own vet practice. From age 7.",
 	},
