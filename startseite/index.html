@@ -156,7 +156,7 @@ footer img { width: 84px; height: auto; margin-top: -62px; }
 	<p id="melde" role="status"></p>
 	<button class="knopf" id="ab"></button>
 </form></dialog>
-<script src="projekte.js?v=8"></script>
+<script src="projekte.js?v=9"></script>
 <script>
 // Die Landschaft oben. Jede Figur führt in ihr Spiel. Angaben in Prozent der Szene: x, y (unten), Breite, Ebene, erst breit, dann Handy.
 // Ohne Handy-Angabe fehlt die Figur dort. um: gespiegelt
@@ -181,7 +181,7 @@ footer img { width: 84px; height: auto; margin-top: -62px; }
 		["stadion", "", [27, 24, 31, 2], [24, 33, 52, 2]], ["feld", "", [51, 20, 32, 3], [46, 24, 58, 3]], ["rosa", "", [73, 18, 32, 2]],
 		["grudo", B, [1, 40, 21, 3], [-3, 44, 38, 3], "lugt"], ["blau", "", [-3, 11, 34, 4], [-14, 12, 66, 4]],
 		["lars", B, [14, 15, 13, 8], [13, 17, 28, 8]], ["bly1", B, [3.5, 11, 7.4, 8], [1, 9, 15, 9]],
-		["jubel", F, [29.5, 27, 7.4, 5]], ["kicker", F, [35, 13, 10.4, 8], [41, 18, 18, 8]], ["ball", F, [46.5, 27, 3.4, 8], [60.5, 31, 6, 8], "ball"],
+		["jubel", F, [28, 27, 7.9, 5]], ["kicker", F, [33.2, 13, 15, 8], [38, 18, 26, 8]], ["ball", F, [48.2, 27, 3.4, 8], [63.5, 31, 6, 8], "ball"],
 		["pferd", T, [57, 17, 19.5, 6], [55, 33, 34, 5], "um"], ["katze", T, [52, 5, 9, 9], [51, 5, 17, 9]], ["hund", T, [63, 4, 11.5, 9], null, "um"], ["hase", T, [73.4, 4, 6, 9]],
 		["laden", S, [78.5, 12, 20.5, 5], [70, 15, 32, 6]], ["lena", S, [80.2, 27, 6.4, 6], [72.3, 26, 10.8, 7]], ["loewe", S, [85.5, 27.5, 7.4, 6], [84.5, 25, 13, 7]], ["iro", S, [92, 27, 5.5, 6]], ["theke", S, [78.5, 12, 20.5, 7], [70, 15, 32, 8]],
 	];
@@ -195,7 +195,7 @@ footer img { width: 84px; height: auto; margin-top: -62px; }
 			if (da) { e.className = "hinten"; e.style.zIndex = spiel || 1; } else ["x", "y", "w", "z"].forEach((k, n) => e.style.setProperty("--" + k, o[n]));
 			if (!da && klasse) e.className = klasse;
 			if (spiel && !da) { e.href = "spiele/" + spiel + "/"; e.tabIndex = -1; e.style.setProperty("--d", -i * .47 + "s"); }
-			if (DINGE[bild]) { e.innerHTML = DINGE[bild]; if (spiel && !da) e.style.animation = "none"; } else { const m = new Image(); m.alt = ""; m.draggable = false; m.onerror = () => e.remove(); m.src = "bilder/figuren/" + bild + ".webp"; e.append(m); }
+			if (DINGE[bild]) { e.innerHTML = DINGE[bild]; if (spiel && !da) e.style.animation = "none"; } else { const m = new Image(); m.alt = ""; m.draggable = false; m.onerror = () => e.remove(); m.src = "bilder/figuren/" + bild + ".webp?v=2"; e.append(m); }
 			welt.append(e);
 		});
 	};

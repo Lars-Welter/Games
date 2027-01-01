@@ -100,7 +100,8 @@ Reines HTML, CSS und JavaScript ohne Bauschritt, die 3D-Ansicht zeichnet three.j
 | `js/spiel.js` | Spiellogik ohne Grafik (Laufwege, Schüsse, Torwart, Standards, Fouls, Mauer, Elfmeter) |
 | `js/malen.js` | Wappen, Trikots, Bälle, Rasen, Himmel |
 | `js/modell.js` | Hilfen zum Bauen, Ball, Tore, Stadion mit zwei Rängen, Fans, Choreo, Blockfahne, Videowand und Flutlicht, Funken, Regen und Schnee |
-| `js/figur.js` | 3D-Spieler: Gesichter, Frisuren, Kleidung, Bewegungen, Torjubel |
+| `js/koerper.js` | Körper, Trikotsatz und Skelett als fertige Daten, erzeugt mit `werkzeug/figuren` |
+| `js/figur.js` | 3D-Spieler: Gesichter mit Mimik, Frisuren aus Strähnen, Farben, Bewegungen, Torjubel |
 | `js/ansicht.js` | Kamera, Fingerstrich, Licht und Torwiederholung |
 | `js/ton.js` | im Browser erzeugte Töne |
 | `js/app.js` | Menüs, Shop, Ablauf |
@@ -113,8 +114,8 @@ Das Spiel liegt dort in `spiele/strich-und-tor/`, neben den anderen Spielen der 
 
 `node strich-und-tor/startseite/packen.js <Ziel> <Auswahl>` packt alles zum Hochladen in einen leeren Ordner. `<Auswahl>` ist der Ordner `startseite`. Der Eintrag für das Spiel (`startseite/eintrag.js`) kommt dazu, die anderen Einträge bleiben, und die Browser laden die geänderten Dateien neu. Spielstände liegen im Browser unter `strich-und-tor`.
 
-Verwendet [three.js](https://threejs.org) (MIT) sowie die Schriften Changa One und Figtree (OFL), Lizenzen liegen bei. Alle Vereine sind erfunden.
+Die Körper der Spieler stammen aus den [Universal Base Characters von Quaternius](https://quaternius.com) (CC0), Trikotsatz, Gesichter und die meisten Frisuren sind selbst gebaut. Verwendet [three.js](https://threejs.org) (MIT) sowie die Schriften Changa One und Figtree (OFL), Lizenzen liegen bei. Alle Vereine sind erfunden.
 
 ## Lizenz
 
-© 2026 Lars Welter. Strich und Tor steht unter der Lizenz [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.de), der ganze Text liegt in [LICENSE](LICENSE). Du darfst das Spiel weitergeben und verändern, wenn du den Namen nennst und kein Geld damit verdienst. Mitgelieferte Schriften und three.js behalten ihre eigene Lizenz.
+© 2026 Lars Welter. Strich und Tor steht unter der Lizenz [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.de), der ganze Text liegt in [LICENSE](LICENSE). Du darfst das Spiel weitergeben und verändern, wenn du den Namen nennst und kein Geld damit verdienst. Mitgelieferte Schriften, three.js und die Grundkörper von Quaternius behalten ihre eigene Lizenz.
